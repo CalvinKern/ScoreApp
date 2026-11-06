@@ -57,3 +57,6 @@ perf-traces/
 
 # Results from the regression plan (regression/README.md)
 regression-results/
+
+# Research done that should stay out of the repo
+research_notes/
