@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--Game List Screen-->
+    <string name="gameListTitle">게임</string>
+    <plurals name="playersHolder">
+        <item quantity="other">플레이어 %d명</item>
+    </plurals>
+    <plurals name="roundsHolder">
+        <item quantity="other">%d라운드</item>
+    </plurals>
+    <string name="lastPlayedLabel">마지막 플레이:</string>
+    <string name="gameListEmptyTitle">만든 게임이 없습니다</string>
+    <string name="gameListEmptyMessage">아래의 + 버튼을 눌러 새 게임을 만들어 보세요!</string>
+    <string name="copiedUrl">URL을 복사했습니다</string>
+    <string name="storeToReview">리뷰를 남기려면 앱 스토어를 열어 주세요</string>
+    <string name="changelogUnavailable">변경 내역을 열 수 없습니다</string>
+    <string name="errorGeneric">문제가 발생했습니다</string>
+
+    <!--Common Actions-->
+    <string name="actionClose">닫기</string>
+    <string name="navigateUp">위로 이동</string>
+    <string name="actionSave">저장</string>
+    <string name="actionEdit">편집</string>
+    <string name="actionSearch">검색</string>
+    <string name="actionGraph">그래프 보기</string>
+    <string name="actionPlayerStanding">순위</string>
+    <string name="actionRateApp">앱 평가하기</string>
+    <string name="actionChangelog">변경 내역</string>
+    <string name="actionSettings">설정</string>
+
+    <!--Settings Screen-->
+    <string name="settingsAppearanceHeader">화면</string>
+    <string name="settingsAboutHeader">정보</string>
+    <string name="settingsDynamicColorTitle">배경화면 색상</string>
+    <string name="settingsDynamicColorSummary">앱 색상을 기기 배경화면에 맞춤 (다이내믹 컬러)</string>
+    <string name="settingsTrueBlackTitle">완전한 검은색</string>
+    <string name="settingsTrueBlackSummary">다크 모드에서 완전한 검은색 배경 사용</string>
+    <string name="settingsGamesHeader">게임</string>
+    <string name="settingsAutoLoadSettingsTitle">이전 설정 불러오기</string>
+    <string name="settingsAutoLoadSettingsSummary">이전 게임 이름을 고르면 그 게임의 마지막 설정과 플레이어가 채워집니다</string>
+    <string name="settingsCalculatorDefaultSummary">새 게임은 계산기 키보드가 켜진 상태로 시작합니다</string>
+    <string name="settingsPrivacyHeader">개인정보 보호</string>
+    <string name="settingsShareDataTitle">사용 데이터 공유</string>
+    <string name="settingsShareDataSummary">앱 개선을 위해 사용 통계를 보냅니다. 이름과 점수는 절대 공유되지 않습니다.</string>
+    <string name="settingsCrashReportsTitle">비정상 종료 보고서 보내기</string>
+    <string name="settingsCrashReportsSummary">앱이 비정상 종료되면 문제 해결을 위해 보고서를 보냅니다. 이름과 점수는 절대 공유되지 않습니다.</string>
+    <string name="usageDataConsentTitle">사용 데이터를 공유할까요?</string>
+    <string name="usageDataConsentMessage">앱 개선을 위해 사용 통계와 비정상 종료 보고서를 보낼까요? 이 정보는 Google Firebase에서 수집합니다. 이름과 점수는 절대 공유되지 않습니다.</string>
+    <string name="usageDataConsentAllow">허용</string>
+    <string name="usageDataConsentDeny">허용 안함</string>
+    <string name="settingsChangelogSummary">버전별 새로운 기능 보기</string>
+    <string name="settingsRateSummary">Google Play에 리뷰 남기기</string>
+    <string name="settingsVersionTitle">버전</string>
+
+    <!--Create Game Screen-->
+    <string name="gameCreateTitle">새 게임</string>
+    <string name="gameSettingsTitle">게임 설정</string>
+    <string name="gameNameHint">게임 이름</string>
+    <string name="gamePlayersHeader">플레이어</string>
+    <string name="gamePlayersEmptyTitle">추가된 플레이어가 없습니다</string>
+    <string name="gamePlayersEmptyMessage">게임을 시작하려면 \"편집\" 버튼으로 플레이어를 추가하세요.</string>
+    <string name="dealerLabel">딜러</string>
+    <string name="dealerDescription">팁: 게임에서 플레이어의 점수를 길게 누르면 그 라운드의 딜러를 바꿀 수 있습니다</string>
+    <string name="reversedScoringTitle">점수 반전</string>
+    <string name="reversedScoringDescription">점수가 가장 높은 플레이어 대신 점수가 가장 낮은 플레이어가 이깁니다</string>
+    <string name="showRoundNotesTitle">라운드 메모 표시</string>
+    <string name="showRoundNotesDescription">플레이어 이름을 눌러 라운드별 메모를 보고 편집합니다</string>
+    <string name="useCalculatorTitle">계산기 키보드</string>
+    <string name="useCalculatorDescription">맞춤 계산기 키보드를 사용합니다. 사용하지 않으면 시스템 키보드를 사용합니다.</string>
+    <string name="maxScoreTitle">목표 점수</string>
+    <string name="maxScoreDescription">점수에 도달하면 게임 종료</string>
+    <string name="maxRoundsTitle">목표 라운드</string>
+    <string name="maxRoundsDescription">플레이할 최대 라운드 수</string>
+    <string name="gameNameRequired">게임 이름을 입력하세요</string>
+    <string name="gamePlayersRequired">플레이어를 추가하세요</string>
+    <string name="saveStatusSaving">저장 중…</string>
+    <string name="saveStatusSaved">모든 변경사항이 저장되었습니다</string>
+    <string name="saveStatusNameNotSaved">빈 이름은 저장되지 않습니다</string>
+    <string name="saveStatusPlayersNotSaved">빈 플레이어 목록은 저장되지 않습니다</string>
+    <string name="saveStatusAutomatic">변경사항은 자동으로 저장됩니다</string>
+
+    <!--Select Player Screen-->
+    <string name="pickPlayers">플레이어 선택</string>
+    <string name="playerCreateTitle">새 플레이어</string>
+    <string name="playerEditTitle">플레이어 편집</string>
+    <string name="playerDelete">플레이어 삭제</string>
+    <string name="playerEmptyTitle">추가된 플레이어가 없습니다</string>
+    <string name="playerEmptyMessage">아래의 + 버튼을 눌러 새 플레이어를 추가해 보세요!</string>
+    <string name="playerEmptySearchTitle">일치하는 플레이어가 없습니다</string>
+    <string name="playerEmptySearchMessage">현재 검색 조건과 일치하는 플레이어가 없습니다. 아래의 + 버튼을 눌러 새 플레이어를 추가할 수 있습니다!</string>
+
+    <!--Game Screen-->
+    <string name="addRound">라운드 추가</string>
+    <string name="finishGame">게임 종료</string>
+    <string name="finishGameTitle">목표 달성!</string>
+    <string name="finishGameConfirmation">게임을 종료하고 순위를 볼까요?</string>
+    <string name="finish">종료</string>
+    <string name="continuePlaying">한 라운드 더!</string>
+    <string name="makePlayerDealerMessage">이번 라운드의 딜러를 %s(으)로 지정할까요?</string>
+    <string name="setDealer">딜러 지정</string>
+    <string name="scoreHint">점수</string>
+    <string name="scoreCellHint">%1$s, %2$d라운드</string>
+    <string name="playerTotalDescription">%1$s, 합계 %2$s</string>
+    <string name="leading">선두</string>
+    <string name="editNotes">메모 편집</string>
+    <string name="incomplete">미완료</string>
+    <string name="calculatorNextDescription">다음</string>
+    <string name="calculatorMultiplyDescription">곱하기</string>
+    <string name="calculatorDivideDescription">나누기</string>
+    <string name="calculatorOpenParenDescription">여는 괄호</string>
+    <string name="calculatorCloseParenDescription">닫는 괄호</string>
+    <string name="calculatorDecimalDescription">소수점</string>
+    <string name="calculatorMinusDescription">빼기</string>
+    <string name="calculatorEqualsDescription">같음</string>
+
+    <!--Graph Screen-->
+    <string name="graphByRoundsLabel">라운드별 점수</string>
+    <string name="graphPodiumLabel">시상대</string>
+    <string name="graphSubtitle">통계</string>
+    <string name="graphDescription">라운드별 점수, %1$s. %2$s</string>
+    <string name="graphPlayerRoundsDescription">%1$s: %2$s</string>
+    <string name="podiumDescription">시상대, %1$s. %2$s</string>
+
+    <!--Player Round Dialog-->
+    <string name="playerNotesTitle">%s의 메모</string>
+    <string name="playerRoundNumberFormat">%d라운드:</string>
+    <string name="playerRoundNumberHint">메모</string>
+
+    <!--Player Standing Dialog-->
+    <string name="playerStandingTitle">플레이어 순위</string>
+    <string name="playerStanding">#%d</string>
+    <plurals name="playerStandingRoundsPlayed">
+        <item quantity="other">%d라운드 플레이함</item>
+    </plurals>
+
+    <!--Player dialog-->
+    <string name="playerName">플레이어 이름</string>
+    <string name="playerColor">색상</string>
+    <string name="playerColorInvalid">색상을 1E88E5처럼 16진수 6자리로 입력하세요</string>
+    <string-array name="seatColorNames">
+        <item>초록색</item>
+        <item>파란색</item>
+        <item>노란색</item>
+        <item>빨간색</item>
+        <item>보라색</item>
+        <item>주황색</item>
+        <item>청록색</item>
+        <item>분홍색</item>
+        <item>갈색</item>
+        <item>회색</item>
+    </string-array>
+    <string name="editPlayer">%s 편집</string>
+
+    <!--Game List Delete Dialog-->
+    <string name="deleteGameConfirmation">이 게임을 삭제할까요?</string>
+    <string name="delete">삭제</string>
+    <string name="deleteFailed">삭제하지 못했습니다</string>
+    <string name="deleteSuccessful">%s 삭제됨</string>
+    <string name="undo">실행취소</string>
+
+    <!--Delete Round Dialog-->
+    <string name="deleteRounds">라운드 삭제</string>
+    <string name="deleteRoundItem">%d라운드</string>
+</resources>

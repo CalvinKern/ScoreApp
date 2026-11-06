@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--Game List Screen-->
+    <string name="gameListTitle">Partite</string>
+    <plurals name="playersHolder">
+        <item quantity="one">%d giocatore</item>
+        <item quantity="many">%d giocatori</item>
+        <item quantity="other">%d giocatori</item>
+    </plurals>
+    <plurals name="roundsHolder">
+        <item quantity="one">%d round</item>
+        <item quantity="many">%d round</item>
+        <item quantity="other">%d round</item>
+    </plurals>
+    <string name="lastPlayedLabel">Ultima partita:</string>
+    <string name="gameListEmptyTitle">Nessuna partita creata</string>
+    <string name="gameListEmptyMessage">Inizia toccando il pulsante + qui sotto per creare una nuova partita!</string>
+    <string name="copiedUrl">URL copiato</string>
+    <string name="storeToReview">Apri lo store delle app per lasciare una recensione</string>
+    <string name="changelogUnavailable">Impossibile aprire le novità</string>
+    <string name="errorGeneric">Si è verificato un errore</string>
+
+    <!--Common Actions-->
+    <string name="actionClose">Chiudi</string>
+    <string name="navigateUp">Torna indietro</string>
+    <string name="actionSave">Salva</string>
+    <string name="actionEdit">Modifica</string>
+    <string name="actionSearch">Cerca</string>
+    <string name="actionGraph">Mostra grafico</string>
+    <string name="actionPlayerStanding">Classifica</string>
+    <string name="actionRateApp">Valuta l\'app</string>
+    <string name="actionChangelog">Novità</string>
+    <string name="actionSettings">Impostazioni</string>
+
+    <!--Settings Screen-->
+    <string name="settingsAppearanceHeader">Aspetto</string>
+    <string name="settingsAboutHeader">Informazioni</string>
+    <string name="settingsDynamicColorTitle">Colori dello sfondo</string>
+    <string name="settingsDynamicColorSummary">Abbina i colori dell\'app allo sfondo del dispositivo (colori dinamici)</string>
+    <string name="settingsTrueBlackTitle">Nero puro</string>
+    <string name="settingsTrueBlackSummary">Usa uno sfondo nero puro nel tema scuro</string>
+    <string name="settingsGamesHeader">Partite</string>
+    <string name="settingsAutoLoadSettingsTitle">Carica impostazioni precedenti</string>
+    <string name="settingsAutoLoadSettingsSummary">Scegliendo il nome di una partita precedente vengono inseriti le sue ultime impostazioni e i suoi giocatori</string>
+    <string name="settingsCalculatorDefaultSummary">Le nuove partite iniziano con la tastiera calcolatrice attiva</string>
+    <string name="settingsPrivacyHeader">Privacy</string>
+    <string name="settingsShareDataTitle">Condividi dati di utilizzo</string>
+    <string name="settingsShareDataSummary">Invia statistiche di utilizzo per aiutare a migliorare l\'app. Nomi e punteggi non vengono mai condivisi.</string>
+    <string name="settingsCrashReportsTitle">Invia rapporti sugli arresti anomali</string>
+    <string name="settingsCrashReportsSummary">Invia un rapporto quando l\'app si arresta in modo anomalo, per aiutare a risolvere il problema. Nomi e punteggi non vengono mai condivisi.</string>
+    <string name="usageDataConsentTitle">Condividere i dati di utilizzo?</string>
+    <string name="usageDataConsentMessage">Vuoi inviare statistiche di utilizzo e rapporti sugli arresti anomali per aiutare a migliorare l\'app? Vengono raccolti da Google Firebase. Nomi e punteggi non vengono mai condivisi.</string>
+    <string name="usageDataConsentAllow">Consenti</string>
+    <string name="usageDataConsentDeny">Non consentire</string>
+    <string name="settingsChangelogSummary">Scopri le novità di ogni versione</string>
+    <string name="settingsRateSummary">Lascia una recensione su Google Play</string>
+    <string name="settingsVersionTitle">Versione</string>
+
+    <!--Create Game Screen-->
+    <string name="gameCreateTitle">Nuova partita</string>
+    <string name="gameSettingsTitle">Impostazioni partita</string>
+    <string name="gameNameHint">Nome della partita</string>
+    <string name="gamePlayersHeader">Giocatori</string>
+    <string name="gamePlayersEmptyTitle">Nessun giocatore aggiunto</string>
+    <string name="gamePlayersEmptyMessage">Per iniziare una partita, aggiungi dei giocatori con il pulsante \"Modifica\".</string>
+    <string name="dealerLabel">Mazziere</string>
+    <string name="dealerDescription">Suggerimento: tieni premuto il punteggio di un giocatore durante la partita per cambiare il mazziere di quel round</string>
+    <string name="reversedScoringTitle">Punteggio inverso</string>
+    <string name="reversedScoringDescription">Vince il giocatore con il punteggio più basso, invece di quello con il punteggio più alto</string>
+    <string name="showRoundNotesTitle">Mostra note dei round</string>
+    <string name="showRoundNotesDescription">Tocca il nome di un giocatore per vedere e modificare le note di ogni round</string>
+    <string name="useCalculatorTitle">Tastiera calcolatrice</string>
+    <string name="useCalculatorDescription">Usa la tastiera calcolatrice personalizzata. Se non è attiva, viene usata la tastiera di sistema.</string>
+    <string name="maxScoreTitle">Punteggio obiettivo</string>
+    <string name="maxScoreDescription">Termina la partita quando viene raggiunto il punteggio</string>
+    <string name="maxRoundsTitle">Round obiettivo</string>
+    <string name="maxRoundsDescription">Numero massimo di round da giocare</string>
+    <string name="gameNameRequired">Inserisci un nome per la partita</string>
+    <string name="gamePlayersRequired">Aggiungi un giocatore</string>
+    <string name="saveStatusSaving">Salvataggio…</string>
+    <string name="saveStatusSaved">Tutte le modifiche salvate</string>
+    <string name="saveStatusNameNotSaved">Un nome vuoto non viene salvato</string>
+    <string name="saveStatusPlayersNotSaved">Un elenco di giocatori vuoto non viene salvato</string>
+    <string name="saveStatusAutomatic">Le modifiche vengono salvate automaticamente</string>
+
+    <!--Select Player Screen-->
+    <string name="pickPlayers">Scegli i giocatori</string>
+    <string name="playerCreateTitle">Nuovo giocatore</string>
+    <string name="playerEditTitle">Modifica giocatore</string>
+    <string name="playerDelete">Elimina giocatore</string>
+    <string name="playerEmptyTitle">Nessun giocatore aggiunto</string>
+    <string name="playerEmptyMessage">Inizia toccando il pulsante + qui sotto per aggiungere un nuovo giocatore!</string>
+    <string name="playerEmptySearchTitle">Nessun giocatore corrispondente</string>
+    <string name="playerEmptySearchMessage">Nessun giocatore corrisponde ai criteri di ricerca attuali. Puoi aggiungere un nuovo giocatore toccando il pulsante + qui sotto!</string>
+
+    <!--Game Screen-->
+    <string name="addRound">Aggiungi round</string>
+    <string name="finishGame">Termina partita</string>
+    <string name="finishGameTitle">Obiettivo raggiunto!</string>
+    <string name="finishGameConfirmation">Vuoi terminare la partita e vedere la classifica?</string>
+    <string name="finish">Termina</string>
+    <string name="continuePlaying">Un altro round!</string>
+    <string name="makePlayerDealerMessage">Rendere %s mazziere per questo round?</string>
+    <string name="setDealer">Imposta mazziere</string>
+    <string name="scoreHint">Punteggio</string>
+    <string name="scoreCellHint">%1$s, round %2$d</string>
+    <string name="playerTotalDescription">%1$s, totale %2$s</string>
+    <string name="leading">In testa</string>
+    <string name="editNotes">Modifica note</string>
+    <string name="incomplete">Incompleto</string>
+    <string name="calculatorNextDescription">Avanti</string>
+    <string name="calculatorMultiplyDescription">Per</string>
+    <string name="calculatorDivideDescription">Diviso</string>
+    <string name="calculatorOpenParenDescription">Parentesi aperta</string>
+    <string name="calculatorCloseParenDescription">Parentesi chiusa</string>
+    <string name="calculatorDecimalDescription">Separatore decimale</string>
+    <string name="calculatorMinusDescription">Meno</string>
+    <string name="calculatorEqualsDescription">Uguale</string>
+
+    <!--Graph Screen-->
+    <string name="graphByRoundsLabel">Punteggio per round</string>
+    <string name="graphPodiumLabel">Podio</string>
+    <string name="graphSubtitle">Statistiche</string>
+    <string name="graphDescription">Punteggio per round, %1$s. %2$s</string>
+    <string name="graphPlayerRoundsDescription">%1$s: %2$s</string>
+    <string name="podiumDescription">Podio, %1$s. %2$s</string>
+
+    <!--Player Round Dialog-->
+    <string name="playerNotesTitle">Note per %s</string>
+    <string name="playerRoundNumberFormat">Round %d:</string>
+    <string name="playerRoundNumberHint">Note</string>
+
+    <!--Player Standing Dialog-->
+    <string name="playerStandingTitle">Classifica dei giocatori</string>
+    <string name="playerStanding">#%d</string>
+    <plurals name="playerStandingRoundsPlayed">
+        <item quantity="one">%d round giocato</item>
+        <item quantity="many">%d round giocati</item>
+        <item quantity="other">%d round giocati</item>
+    </plurals>
+
+    <!--Player dialog-->
+    <string name="playerName">Nome del giocatore</string>
+    <string name="playerColor">Colore</string>
+    <string name="playerColorInvalid">Inserisci un colore come 6 cifre esadecimali, ad esempio 1E88E5</string>
+    <string-array name="seatColorNames">
+        <item>Verde</item>
+        <item>Blu</item>
+        <item>Giallo</item>
+        <item>Rosso</item>
+        <item>Viola</item>
+        <item>Arancione</item>
+        <item>Ciano</item>
+        <item>Rosa</item>
+        <item>Marrone</item>
+        <item>Grigio</item>
+    </string-array>
+    <string name="editPlayer">Modifica %s</string>
+
+    <!--Game List Delete Dialog-->
+    <string name="deleteGameConfirmation">Vuoi eliminare questa partita?</string>
+    <string name="delete">Elimina</string>
+    <string name="deleteFailed">Eliminazione non riuscita</string>
+    <string name="deleteSuccessful">Hai eliminato %s</string>
+    <string name="undo">Annulla</string>
+
+    <!--Delete Round Dialog-->
+    <string name="deleteRounds">Elimina round</string>
+    <string name="deleteRoundItem">Round %d</string>
+</resources>
