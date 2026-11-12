@@ -2,8 +2,12 @@ package com.seakernel.android.scoreapp.playerselect
 
 import android.app.Dialog
 import android.os.Bundle
+import android.view.View
 import android.view.WindowManager
 import androidx.core.os.BundleCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsAnimationCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
@@ -45,7 +49,11 @@ class PlayerDialog : DialogFragment() {
         val binding = DialogPlayerNameBinding.inflate(layoutInflater)
         val name = { binding.playerNameEdit.text?.toString().orEmpty() }
         lateinit var colorPicker: PlayerColorPicker
+        val keyboardInset = resources.getDimensionPixelSize(R.dimen.dialog_keyboard_inset_vertical)
         val dialog = MaterialAlertDialogBuilder(requireContext())
+            // With the keyboard up there's little room, and the content scrolls to fit what's left
+            .setBackgroundInsetTop(keyboardInset)
+            .setBackgroundInsetBottom(keyboardInset)
             .setTitle(if (player.id == null) R.string.playerCreateTitle else R.string.playerEditTitle)
             .setView(binding.root)
             .setPositiveButton(android.R.string.ok) { _, _ ->
@@ -75,9 +83,28 @@ class PlayerDialog : DialogFragment() {
             setSelection(player.name.length)
             doAfterTextChanged { updateOk() }
         }
-        dialog.setOnShowListener { updateOk() }
+        dialog.setOnShowListener {
+            updateOk()
+            dialog.window?.decorView?.let(::relayoutWhenKeyboardMoves)
+        }
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
         return dialog
+    }
+
+    /**
+     * The keyboard opens with the dialog, and Android shrinks the dialog's window to fit above it without laying the
+     * dialog out again, so it stays its full height with the buttons under the keyboard. Laying it out once the keyboard
+     * has opened (or closed) fits it to the window, scrolling its fields.
+     */
+    private fun relayoutWhenKeyboardMoves(decorView: View) {
+        val callback = object : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+            override fun onProgress(insets: WindowInsetsCompat, running: List<WindowInsetsAnimationCompat>) = insets
+
+            override fun onEnd(animation: WindowInsetsAnimationCompat) {
+                if (animation.typeMask and WindowInsetsCompat.Type.ime() != 0) decorView.requestLayout()
+            }
+        }
+        ViewCompat.setWindowInsetsAnimationCallback(decorView, callback)
     }
 
     private fun sendResult(player: Player, delete: Boolean) {
