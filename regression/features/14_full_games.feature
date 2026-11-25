@@ -134,10 +134,10 @@ Feature: Full games
       | 5×2    | 0       | 15+5    |
       | 25+25  | 10      | 0       |
     And I tap the name "Lindsay"
-    And I type "Phase 1 ✓" into the "Round 1:" note
+    And I type "Phase 1 ✓" into Lindsay's note for round 1
     # Notes capitalize each word as they're typed, so the note is written that way
-    And I type "Phase 2 ✓, Went Out" into the "Round 2:" note
-    And I tap "Save"
+    And I type "Phase 2 ✓, Went Out" into Lindsay's note for round 2
+    And I tap the name "Lindsay"
     Then the totals are:
       | Calvin | Lindsay | Bob |
       | 60     | 35      | 65  |
@@ -145,8 +145,8 @@ Feature: Full games
     And Bob is the dealer
     And the button after the rounds is "Add Round"
     When I tap the name "Lindsay"
-    Then the "Round 2:" note is "Phase 2 ✓, Went Out"
-    When I tap "Cancel"
+    Then Lindsay's note for round 2 is "Phase 2 ✓, Went Out"
+    When I tap the name "Lindsay"
     And I choose "Standings" from the game menu
     Then the standings are:
       | place | player  | total |
@@ -206,10 +206,10 @@ Feature: Full games
       | 7+3     | 6     |
       | 14      | 21    |
     And I tap the name "Lindsay"
-    And I type "Birds" into the "Round 1:" note
-    And I type "Bonus cards" into the "Round 2:" note
-    And I type "Eggs" into the "Round 3:" note
-    And I tap "Save"
+    And I type "Birds" into Lindsay's note for round 1
+    And I type "Bonus cards" into Lindsay's note for round 2
+    And I type "Eggs" into Lindsay's note for round 3
+    And I tap the name "Lindsay"
     Then the totals are:
       | Lindsay | Priya |
       | 45      | 41    |
