@@ -55,24 +55,24 @@ Feature: Seeded games
       | 27  | Phase 10               | 6      | Calvin 245, Lindsay 260, Grandma Jo 275, Sam 205                                                                                                                                                      | Sam                         | Add Round   | Sam                         |
       | 28  | Quick Game (no rounds) | 1      | Morgan 0, Riley 0, Padfoot 0                                                                                                                                                                          | nobody                      | Add Round   | nobody                      |
 
-  Scenario Outline: Row <row>, <game>, uses the <keyboard> and <notes icon>
+  Scenario Outline: Row <row>, <game>, uses the <keyboard>, with Show Notes <notes button>
     When I open the game in row <row>
     And I tap the first score in the last round
     Then the <keyboard> shows
-    And the notes icon next to each name is <notes icon>
+    And "Show Notes" is <notes button>
 
     Examples:
-      | row | game                   | keyboard                | notes icon |
-      | 1   | Yahtzee                | calculator keyboard     | shown      |
-      | 2   | Phase 10               | calculator keyboard     | shown      |
-      | 4   | Uno                    | calculator keyboard     | hidden     |
-      | 5   | Trivia Night           | system number keyboard  | hidden     |
-      | 9   | Hearts                 | system number keyboard  | hidden     |
-      | 17  | Five Crowns            | system number keyboard  | shown      |
-      | 21  | Mexican Train          | system number keyboard  | shown      |
-      | 22  | Darts 301              | calculator keyboard     | hidden     |
-      | 27  | Phase 10               | system number keyboard  | hidden     |
-      | 30  | Old Hearts Save        | system number keyboard  | hidden     |
+      | row | game            | keyboard               | notes button   |
+      | 1   | Yahtzee         | calculator keyboard    | on the toolbar |
+      | 2   | Phase 10        | calculator keyboard    | on the toolbar |
+      | 4   | Uno             | calculator keyboard    | in the ⋮ menu  |
+      | 5   | Trivia Night    | system number keyboard | in the ⋮ menu  |
+      | 9   | Hearts          | system number keyboard | in the ⋮ menu  |
+      | 17  | Five Crowns     | system number keyboard | on the toolbar |
+      | 21  | Mexican Train   | system number keyboard | on the toolbar |
+      | 22  | Darts 301       | calculator keyboard    | in the ⋮ menu  |
+      | 27  | Phase 10        | system number keyboard | in the ⋮ menu  |
+      | 30  | Old Hearts Save | system number keyboard | in the ⋮ menu  |
 
   Scenario: Every player's scores, even the ones scrolled out of view, add up in a wide game
     When I open the game "Trivia Night"
