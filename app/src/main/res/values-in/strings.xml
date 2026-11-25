@@ -50,9 +50,6 @@
         <item>Cokelat</item>
         <item>Abu-abu</item>
     </string-array>
-    <string name="playerNotesTitle">Catatan untuk %s</string>
-    <string name="playerRoundNumberFormat">Babak %d:</string>
-    <string name="playerRoundNumberHint">Catatan</string>
     <plurals name="playersHolder">
         <item quantity="other">%d Pemain</item>
     </plurals>
@@ -63,7 +60,7 @@
     <string name="reversedScoringDescription">Pemain dengan skor terendah menang, alih-alih memiliki skor tertinggi</string>
     <string name="reversedScoringTitle">Membalikkan Skor</string>
     <string name="scoreHint">Skor</string>
-    <string name="showRoundNotesDescription">Ketuk nama pemain untuk melihat dan mengedit catatan untuk setiap putaran</string>
+    <string name="showRoundNotesDescription">Menambahkan tombol untuk mengganti tabel antara skor dan catatan untuk setiap putaran</string>
     <string name="showRoundNotesTitle">Tampilkan Catatan Bulat</string>
     <string name="copiedUrl">URL disalin</string>
     <string name="storeToReview">Silakan buka toko aplikasi untuk memberi ulasan</string>
@@ -122,7 +119,9 @@
     <string name="scoreCellHint">%1$s, putaran %2$d</string>
     <string name="playerTotalDescription">%1$s, total %2$s</string>
     <string name="leading">Memimpin</string>
-    <string name="editNotes">Edit catatan</string>
+    <string name="showNotes">Tampilkan Catatan</string>
+    <string name="showScores">Tampilkan Skor</string>
+    <string name="noteCellHint">Catatan untuk %1$s, putaran %2$d</string>
     <string name="calculatorNextDescription">Berikutnya</string>
     <string name="calculatorMultiplyDescription">Kali</string>
     <string name="calculatorDivideDescription">Bagi</string>

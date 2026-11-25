@@ -28,19 +28,30 @@ sealed class GameEvent {
         val input: String?,
     ) : GameEvent()
 
+    /** A player's note for a round, typed into the table while it shows notes */
+    data class UpdateNote(val roundId: Long, val playerId: Long, val note: String) : GameEvent()
+
     data class ScoreFocused(val scoreId: Long) : GameEvent()
     data class ScoreFocusLost(val scoreId: Long) : GameEvent()
     data object RequestFinishGame : GameEvent()
+
+    /** Switches the table between showing scores and showing each round's notes */
+    data object ToggleNotes : GameEvent()
 }
 
 sealed class GameEffect {
     data object FetchData : GameEffect()
     data class SaveRound(val gameId: Long, val round: Round) : GameEffect()
     data class SaveScore(val roundId: Long, val score: Score) : GameEffect()
+    data class SaveNote(val roundId: Long, val score: Score) : GameEffect()
     data class NewGame(val gameId: Long, val initialPlayerId: Long?) : GameEffect()
     data object ShowFinishGame : GameEffect()
 }
 
+/**
+ * @param focusedScoreId the score whose cell has focus, the score's or its note's (when [showNotes])
+ * @param showNotes whether the table shows each round's notes instead of the scores
+ */
 data class GameModel(
     val settings: GameSettings = GameSettings(),
     val rounds: List<Round> = emptyList(),
@@ -48,6 +59,7 @@ data class GameModel(
     val leadPlayerIds: List<Long> = emptyList(),
     val focusedScoreId: Long? = null,
     val isGoalReached: Boolean = false,
+    val showNotes: Boolean = false,
 ) {
 
     /**
@@ -275,6 +287,22 @@ data class GameModel(
                         Next.noChange()
                     }
                 }
+                is GameEvent.UpdateNote -> {
+                    val roundIndex = model.rounds.indexOfFirst { it.id == event.roundId }
+                    val round = model.rounds.getOrNull(roundIndex)
+                    val scoreIndex = round?.scores?.indexOfFirst { it.player.id == event.playerId } ?: -1
+                    val score = round?.scores?.getOrNull(scoreIndex)
+                    if (round == null || score == null || score.metadata == event.note) return Next.noChange()
+
+                    // Kept right away (not only once it's saved), so each change is checked against the last one
+                    // typed, even before the save of the one before it finishes
+                    val noted = score.copy(metadata = event.note)
+                    val rounds = model.rounds.toMutableList()
+                    rounds[roundIndex] = round.copy(scores = round.scores.toMutableList().apply { set(scoreIndex, noted) })
+                    Next.next(model.copy(rounds = rounds), Effects.effects(GameEffect.SaveNote(event.roundId, noted)))
+                }
+                // Focus is dropped, so no score or note is focused again as the table changes what it shows
+                GameEvent.ToggleNotes -> Next.next(model.copy(showNotes = !model.showNotes, focusedScoreId = null))
                 is GameEvent.ScoreFocused -> Next.next(model.copy(focusedScoreId = event.scoreId))
                 is GameEvent.ScoreFocusLost -> {
                     if (model.focusedScoreId == event.scoreId) {

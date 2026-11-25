@@ -70,7 +70,7 @@
     <string name="reversedScoringTitle">Reverse Scoring</string>
     <string name="reversedScoringDescription">The player with the lowest score wins, instead of having the highest score</string>
     <string name="showRoundNotesTitle">Show Round Notes</string>
-    <string name="showRoundNotesDescription">Tap a player\'s name to view and edit notes for each round</string>
+    <string name="showRoundNotesDescription">Adds a button to switch the table between scores and notes for each round</string>
     <string name="useCalculatorTitle">Calculator Keyboard</string>
     <string name="useCalculatorDescription">Use the custom calculator keyboard. Will use the system keyboard if not enabled.</string>
     <string name="maxScoreTitle">Target Score</string>
@@ -112,7 +112,11 @@
     <!-- Spoken by screen readers for a player's name at the top of the game, e.g. "Alice, total 12" -->
     <string name="playerTotalDescription">%1$s, total %2$s</string>
     <string name="leading">Leading</string>
-    <string name="editNotes">Edit notes</string>
+    <!-- Switch the score table between the scores and each round's notes -->
+    <string name="showNotes">Show Notes</string>
+    <string name="showScores">Show Scores</string>
+    <!-- Spoken by screen readers for a note cell, e.g. "Note for Alice, round 2" -->
+    <string name="noteCellHint">Note for %1$s, round %2$d</string>
     <string name="incomplete">Incomplete</string>
     <!-- Spoken by screen readers for calculator keys whose symbols don't read well -->
     <string name="calculatorNextDescription">Next</string>
@@ -133,11 +137,6 @@
     <string name="graphPlayerRoundsDescription">%1$s: %2$s</string>
     <!-- Spoken by screen readers for the podium, by score, e.g. "Podium, 3 Rounds. Alice, total 12. Bob, total 9" -->
     <string name="podiumDescription">Podium, %1$s. %2$s</string>
-
-    <!--Player Round Dialog-->
-    <string name="playerNotesTitle">Notes for %s</string>
-    <string name="playerRoundNumberFormat">Round %d:</string>
-    <string name="playerRoundNumberHint">Notes</string>
 
     <!--Player Standing Dialog-->
     <string name="playerStandingTitle">Player Standings</string>

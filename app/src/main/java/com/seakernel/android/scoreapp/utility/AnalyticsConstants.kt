@@ -20,7 +20,7 @@ object AnalyticsConstants {
         const val SHOW_CHANGELOG = "show_changelog"
         const val SHOW_RATING_DIALOG = "show_rating"
         const val SHOW_PLAYER_STANDING_DIALOG = "show_player_standing"
-        const val SHOW_ROUND_NOTES_DIALOG = "show_round_notes"
+        const val SHOW_ROUND_NOTES = "show_round_notes" // The score table switched to the notes
         const val SHOW_ROUND_DELETE_DIALOG = "delete_round_dialog"
         const val TOGGLE_GAME_SETTING = "game_setting_changed"
         const val TOGGLE_DYNAMIC_COLOR = "dynamic_color_changed"

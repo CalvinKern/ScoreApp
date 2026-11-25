@@ -66,7 +66,7 @@
     <string name="reversedScoringTitle">Ters Puanlama</string>
     <string name="reversedScoringDescription">En yüksek puana sahip oyuncu yerine en düşük puana sahip oyuncu kazanır</string>
     <string name="showRoundNotesTitle">Tur Notlarını Göster</string>
-    <string name="showRoundNotesDescription">Her turun notlarını görmek ve düzenlemek için bir oyuncunun adına dokunun</string>
+    <string name="showRoundNotesDescription">Tabloyu puanlar ile her turun notları arasında değiştiren bir düğme ekler</string>
     <string name="useCalculatorTitle">Hesap Makinesi Klavyesi</string>
     <string name="useCalculatorDescription">Özel hesap makinesi klavyesini kullanın. Açık değilse sistem klavyesi kullanılır.</string>
     <string name="maxScoreTitle">Hedef Puan</string>
@@ -104,7 +104,9 @@
     <string name="scoreCellHint">%1$s, tur %2$d</string>
     <string name="playerTotalDescription">%1$s, toplam %2$s</string>
     <string name="leading">Önde</string>
-    <string name="editNotes">Notları düzenle</string>
+    <string name="showNotes">Notları Göster</string>
+    <string name="showScores">Puanları Göster</string>
+    <string name="noteCellHint">%1$s için not, tur %2$d</string>
     <string name="incomplete">Eksik</string>
     <string name="calculatorNextDescription">Sonraki</string>
     <string name="calculatorMultiplyDescription">Çarpı</string>
@@ -122,11 +124,6 @@
     <string name="graphDescription">Turlara göre puan, %1$s. %2$s</string>
     <string name="graphPlayerRoundsDescription">%1$s: %2$s</string>
     <string name="podiumDescription">Kürsü, %1$s. %2$s</string>
-
-    <!--Player Round Dialog-->
-    <string name="playerNotesTitle">Notlar: %s</string>
-    <string name="playerRoundNumberFormat">Tur %d:</string>
-    <string name="playerRoundNumberHint">Notlar</string>
 
     <!--Player Standing Dialog-->
     <string name="playerStandingTitle">Oyuncu Sıralaması</string>

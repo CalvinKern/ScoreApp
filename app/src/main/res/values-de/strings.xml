@@ -51,9 +51,6 @@
         <item>Braun</item>
         <item>Grau</item>
     </string-array>
-    <string name="playerNotesTitle">Notizen für %s</string>
-    <string name="playerRoundNumberFormat">Runde %d:</string>
-    <string name="playerRoundNumberHint">Anmerkungen</string>
     <plurals name="playersHolder">
         <item quantity="one">%d Spieler</item>
         <item quantity="other">%d Spieler</item>
@@ -66,7 +63,7 @@
     <string name="reversedScoringDescription">Der Spieler mit der niedrigsten Punktzahl gewinnt, anstatt die höchste Punktzahl zu erzielen</string>
     <string name="reversedScoringTitle">Reverse Scoring</string>
     <string name="scoreHint">Ergebnis</string>
-    <string name="showRoundNotesDescription">Tippen Sie auf den Namen eines Spielers, um Notizen für jede Runde anzuzeigen und zu bearbeiten</string>
+    <string name="showRoundNotesDescription">Fügt eine Schaltfläche hinzu, um die Tabelle zwischen Punkten und Notizen für jede Runde umzuschalten</string>
     <string name="showRoundNotesTitle">Runde Noten anzeigen</string>
     <string name="copiedUrl">URL kopiert</string>
     <string name="storeToReview">Bitte öffnen Sie den App-Store, um eine Bewertung abzugeben</string>
@@ -125,7 +122,9 @@
     <string name="scoreCellHint">%1$s, Runde %2$d</string>
     <string name="playerTotalDescription">%1$s, gesamt %2$s</string>
     <string name="leading">In Führung</string>
-    <string name="editNotes">Anmerkungen bearbeiten</string>
+    <string name="showNotes">Notizen anzeigen</string>
+    <string name="showScores">Punkte anzeigen</string>
+    <string name="noteCellHint">Notiz für %1$s, Runde %2$d</string>
     <string name="calculatorNextDescription">Weiter</string>
     <string name="calculatorMultiplyDescription">Multiplizieren</string>
     <string name="calculatorDivideDescription">Dividieren</string>

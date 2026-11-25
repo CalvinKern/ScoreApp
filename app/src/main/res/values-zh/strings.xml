@@ -50,8 +50,6 @@
         <item>棕色</item>
         <item>灰色</item>
     </string-array>
-    <string name="playerNotesTitle">%s的注释</string>
-    <string name="playerRoundNumberHint">笔记</string>
     <plurals name="playersHolder">
         <item quantity="other">%d人</item>
     </plurals>
@@ -59,11 +57,10 @@
         <item quantity="other">%d轮</item>
     </plurals>
     <string name="lastPlayedLabel">上次游玩：</string>
-    <string name="playerRoundNumberFormat">第%d回合</string>
     <string name="reversedScoringDescription">得分最低的玩家获胜，而不是得分最高的</string>
     <string name="reversedScoringTitle">反向计分</string>
     <string name="scoreHint">得分了</string>
-    <string name="showRoundNotesDescription">点击玩家的姓名以查看和编辑每一回合的备忘</string>
+    <string name="showRoundNotesDescription">添加一个按钮，在得分和每一回合的笔记之间切换表格</string>
     <string name="showRoundNotesTitle">显示回合笔记</string>
     <string name="playerStanding">#%d</string>
     <string name="playerStandingTitle">球员站立</string>
@@ -122,7 +119,9 @@
     <string name="scoreCellHint">%1$s，第 %2$d 轮</string>
     <string name="playerTotalDescription">%1$s，总分 %2$s</string>
     <string name="leading">领先</string>
-    <string name="editNotes">编辑笔记</string>
+    <string name="showNotes">显示笔记</string>
+    <string name="showScores">显示得分</string>
+    <string name="noteCellHint">%1$s的笔记，第 %2$d 轮</string>
     <string name="calculatorNextDescription">下一个</string>
     <string name="calculatorMultiplyDescription">乘</string>
     <string name="calculatorDivideDescription">除</string>

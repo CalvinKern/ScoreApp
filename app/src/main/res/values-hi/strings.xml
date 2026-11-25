@@ -51,9 +51,6 @@
         <item>भूरा</item>
         <item>धूसर</item>
     </string-array>
-    <string name="playerNotesTitle">%s के लिए नोट्स</string>
-    <string name="playerRoundNumberFormat">दौर %d:</string>
-    <string name="playerRoundNumberHint">टिप्पणियाँ</string>
     <plurals name="playersHolder">
         <item quantity="one">%d खिलाड़ी</item>
         <item quantity="other">%d खिलाड़ी</item>
@@ -66,7 +63,7 @@
     <string name="reversedScoringDescription">उच्चतम स्कोर होने के बजाय सबसे कम स्कोर वाला खिलाड़ी जीतता है</string>
     <string name="reversedScoringTitle">रिवर्स स्कोरिंग</string>
     <string name="scoreHint">स्कोर</string>
-    <string name="showRoundNotesDescription">प्रत्येक दौर के लिए नोट्स देखने और संपादित करने के लिए एक खिलाड़ी के नाम पर टैप करें</string>
+    <string name="showRoundNotesDescription">स्कोर और प्रत्येक दौर के नोट्स के बीच तालिका बदलने के लिए एक बटन जोड़ता है</string>
     <string name="showRoundNotesTitle">राउंड नोट्स दिखाएं</string>
     <string name="playerStanding">#%d</string>
     <string name="playerStandingTitle">खिलाड़ी स्थान</string>
@@ -125,7 +122,9 @@
     <string name="scoreCellHint">%1$s, राउंड %2$d</string>
     <string name="playerTotalDescription">%1$s, कुल %2$s</string>
     <string name="leading">आगे</string>
-    <string name="editNotes">टिप्पणियाँ संपादित करें</string>
+    <string name="showNotes">नोट्स दिखाएं</string>
+    <string name="showScores">स्कोर दिखाएं</string>
+    <string name="noteCellHint">%1$s का नोट, राउंड %2$d</string>
     <string name="calculatorNextDescription">अगला</string>
     <string name="calculatorMultiplyDescription">गुणा करें</string>
     <string name="calculatorDivideDescription">भाग दें</string>

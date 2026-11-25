@@ -52,9 +52,6 @@
         <item>Marron</item>
         <item>Gris</item>
     </string-array>
-    <string name="playerNotesTitle">Remarques pour %s</string>
-    <string name="playerRoundNumberFormat">Tour %d:</string>
-    <string name="playerRoundNumberHint">Remarques</string>
     <plurals name="playersHolder">
         <item quantity="one">%d joueur</item>
         <item quantity="many">%d joueurs</item>
@@ -69,7 +66,7 @@
     <string name="reversedScoringDescription">Le joueur avec le score le plus bas gagne, au lieu d\'avoir le score le plus élevé</string>
     <string name="reversedScoringTitle">Score inversé</string>
     <string name="scoreHint">Score</string>
-    <string name="showRoundNotesDescription">Appuyez sur le nom d\'un joueur pour afficher et modifier les notes de chaque manche</string>
+    <string name="showRoundNotesDescription">Ajoute un bouton pour basculer le tableau entre les scores et les remarques de chaque manche</string>
     <string name="showRoundNotesTitle">Afficher les notes rondes</string>
     <string name="playerStanding">#%d</string>
     <string name="playerStandingTitle">Classement des joueurs</string>
@@ -128,7 +125,9 @@
     <string name="scoreCellHint">%1$s, tour %2$d</string>
     <string name="playerTotalDescription">%1$s, total %2$s</string>
     <string name="leading">En tête</string>
-    <string name="editNotes">Modifier les remarques</string>
+    <string name="showNotes">Afficher les remarques</string>
+    <string name="showScores">Afficher les scores</string>
+    <string name="noteCellHint">Remarque de %1$s, tour %2$d</string>
     <string name="calculatorNextDescription">Suivant</string>
     <string name="calculatorMultiplyDescription">Multiplier</string>
     <string name="calculatorDivideDescription">Diviser</string>

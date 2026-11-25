@@ -52,9 +52,6 @@
         <item>Marrón</item>
         <item>Gris</item>
     </string-array>
-    <string name="playerNotesTitle">Notas para %s</string>
-    <string name="playerRoundNumberFormat">Ronda %d:</string>
-    <string name="playerRoundNumberHint">Notas</string>
     <plurals name="playersHolder">
         <item quantity="one">%d jugador</item>
         <item quantity="many">%d jugadores</item>
@@ -69,7 +66,7 @@
     <string name="reversedScoringTitle">Puntuación inversa</string>
     <string name="reversedScoringDescription">El jugador con el puntaje más bajo gana, en lugar de tener el puntaje más alto</string>
     <string name="scoreHint">Puntuación</string>
-    <string name="showRoundNotesDescription">Toque el nombre de un jugador para ver y editar notas para cada ronda</string>
+    <string name="showRoundNotesDescription">Añade un botón para cambiar la tabla entre las puntuaciones y las notas de cada ronda</string>
     <string name="showRoundNotesTitle">Mostrar notas redondas</string>
     <string name="copiedUrl">URL copiado</string>
     <string name="storeToReview">Abra la tienda de aplicaciones para dejar una reseña</string>
@@ -128,7 +125,9 @@
     <string name="scoreCellHint">%1$s, ronda %2$d</string>
     <string name="playerTotalDescription">%1$s, total %2$s</string>
     <string name="leading">En cabeza</string>
-    <string name="editNotes">Editar notas</string>
+    <string name="showNotes">Mostrar notas</string>
+    <string name="showScores">Mostrar puntuaciones</string>
+    <string name="noteCellHint">Nota de %1$s, ronda %2$d</string>
     <string name="calculatorNextDescription">Siguiente</string>
     <string name="calculatorMultiplyDescription">Multiplicar</string>
     <string name="calculatorDivideDescription">Dividir</string>

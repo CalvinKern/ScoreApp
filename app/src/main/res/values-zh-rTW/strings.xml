@@ -50,9 +50,6 @@
         <item>棕色</item>
         <item>灰色</item>
     </string-array>
-    <string name="playerNotesTitle">%s的註釋</string>
-    <string name="playerRoundNumberFormat">第%d回合</string>
-    <string name="playerRoundNumberHint">筆記</string>
     <plurals name="playersHolder">
         <item quantity="other">%d位玩家</item>
     </plurals>
@@ -63,7 +60,7 @@
     <string name="reversedScoringDescription">得分最低的玩家獲勝，而不是得分最高的</string>
     <string name="reversedScoringTitle">反向計分</string>
     <string name="scoreHint">得分了</string>
-    <string name="showRoundNotesDescription">點擊玩家的姓名以查看和編輯每一回合的備忘</string>
+    <string name="showRoundNotesDescription">新增一個按鈕，在得分和每一回合的筆記之間切換表格</string>
     <string name="showRoundNotesTitle">顯示回合筆記</string>
     <string name="copiedUrl">已複製連結</string>
     <string name="storeToReview">請開啟應用程式商店進行評分</string>
@@ -122,7 +119,9 @@
     <string name="scoreCellHint">%1$s，第 %2$d 輪</string>
     <string name="playerTotalDescription">%1$s，總分 %2$s</string>
     <string name="leading">領先</string>
-    <string name="editNotes">編輯筆記</string>
+    <string name="showNotes">顯示筆記</string>
+    <string name="showScores">顯示得分</string>
+    <string name="noteCellHint">%1$s的筆記，第 %2$d 輪</string>
     <string name="calculatorNextDescription">下一個</string>
     <string name="calculatorMultiplyDescription">乘</string>
     <string name="calculatorDivideDescription">除</string>

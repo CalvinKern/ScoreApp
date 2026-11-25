@@ -64,7 +64,7 @@
     <string name="reversedScoringTitle">점수 반전</string>
     <string name="reversedScoringDescription">점수가 가장 높은 플레이어 대신 점수가 가장 낮은 플레이어가 이깁니다</string>
     <string name="showRoundNotesTitle">라운드 메모 표시</string>
-    <string name="showRoundNotesDescription">플레이어 이름을 눌러 라운드별 메모를 보고 편집합니다</string>
+    <string name="showRoundNotesDescription">점수와 라운드별 메모 사이에서 표를 전환하는 버튼을 추가합니다</string>
     <string name="useCalculatorTitle">계산기 키보드</string>
     <string name="useCalculatorDescription">맞춤 계산기 키보드를 사용합니다. 사용하지 않으면 시스템 키보드를 사용합니다.</string>
     <string name="maxScoreTitle">목표 점수</string>
@@ -102,7 +102,9 @@
     <string name="scoreCellHint">%1$s, %2$d라운드</string>
     <string name="playerTotalDescription">%1$s, 합계 %2$s</string>
     <string name="leading">선두</string>
-    <string name="editNotes">메모 편집</string>
+    <string name="showNotes">메모 보기</string>
+    <string name="showScores">점수 보기</string>
+    <string name="noteCellHint">%1$s의 메모, %2$d라운드</string>
     <string name="incomplete">미완료</string>
     <string name="calculatorNextDescription">다음</string>
     <string name="calculatorMultiplyDescription">곱하기</string>
@@ -120,11 +122,6 @@
     <string name="graphDescription">라운드별 점수, %1$s. %2$s</string>
     <string name="graphPlayerRoundsDescription">%1$s: %2$s</string>
     <string name="podiumDescription">시상대, %1$s. %2$s</string>
-
-    <!--Player Round Dialog-->
-    <string name="playerNotesTitle">%s의 메모</string>
-    <string name="playerRoundNumberFormat">%d라운드:</string>
-    <string name="playerRoundNumberHint">메모</string>
 
     <!--Player Standing Dialog-->
     <string name="playerStandingTitle">플레이어 순위</string>

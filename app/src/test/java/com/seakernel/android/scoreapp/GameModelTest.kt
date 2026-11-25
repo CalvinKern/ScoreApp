@@ -217,6 +217,51 @@ class GameModelTest {
     }
 
     @Test
+    fun toggleNotesSwitchesTheTableAndDropsTheFocus() {
+        val model = GameModel.update(loadGame(settings(), listOf(1.0, 2.0, 3.0)), GameEvent.ScoreFocused(2))
+            .modelUnsafe()
+
+        val notes = GameModel.update(model, GameEvent.ToggleNotes).modelUnsafe()
+        assertTrue(notes.showNotes)
+        assertEquals(null, notes.focusedScoreId)
+
+        assertFalse(GameModel.update(notes, GameEvent.ToggleNotes).modelUnsafe().showNotes)
+    }
+
+    @Test
+    fun updateNoteKeepsTheNoteAndSavesIt() {
+        val model = loadGame(settings(), listOf(1.0, 2.0, 3.0))
+        val next = GameModel.update(model, GameEvent.UpdateNote(roundId = 1, playerId = 2, note = "Phase 3"))
+
+        val noted = model.rounds[0].scores[1].copy(metadata = "Phase 3")
+        assertEquals(noted, next.modelUnsafe().rounds[0].scores[1])
+        assertEquals(setOf(GameEffect.SaveNote(1, noted)), next.effects())
+        // The scores, and so the totals, stay the same
+        assertEquals(model.playerTotals, next.modelUnsafe().playerTotals)
+    }
+
+    @Test
+    fun updateNoteTypedBackBeforeTheSaveFinishesIsSaved() {
+        // "a" is typed and deleted again before its save comes back, and the empty note still has to be saved
+        val model = loadGame(settings(), listOf(1.0, 2.0, 3.0))
+        val typed = GameModel.update(model, GameEvent.UpdateNote(1, 2, "a")).modelUnsafe()
+        val next = GameModel.update(typed, GameEvent.UpdateNote(1, 2, ""))
+
+        assertEquals(setOf(GameEffect.SaveNote(1, model.rounds[0].scores[1])), next.effects())
+    }
+
+    @Test
+    fun updateNoteUnchangedOrForAGoneRoundIsIgnored() {
+        val model = loadGame(settings(), listOf(1.0, 2.0, 3.0))
+
+        listOf(GameEvent.UpdateNote(1, 2, ""), GameEvent.UpdateNote(42, 2, "Gone")).forEach { event ->
+            val next = GameModel.update(model, event)
+            assertFalse(next.hasModel())
+            assertTrue(next.effects().isEmpty())
+        }
+    }
+
+    @Test
     fun scoreSavedForARemovedPlayerIsIgnored() {
         // The player was taken out of the game before their score finished saving
         val model = loadGame(settings(), listOf(1.0, 2.0, 3.0))

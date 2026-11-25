@@ -50,9 +50,6 @@
         <item>茶</item>
         <item>グレー</item>
     </string-array>
-    <string name="playerNotesTitle">%sへのノート</string>
-    <string name="playerRoundNumberFormat">ラウンド%d：</string>
-    <string name="playerRoundNumberHint">ノート</string>
     <plurals name="playersHolder">
         <item quantity="other">%d人の選手</item>
     </plurals>
@@ -63,7 +60,7 @@
     <string name="reversedScoringDescription">最高得点ではなく、最低得点の選手が勝ちます</string>
     <string name="reversedScoringTitle">逆スコアリング</string>
     <string name="scoreHint">スコア</string>
-    <string name="showRoundNotesDescription">選手の名前を押して、各ラウンドのノートを表示および編集します</string>
+    <string name="showRoundNotesDescription">スコアと各ラウンドのノートを切り替えるボタンを追加します</string>
     <string name="showRoundNotesTitle">ラウンドのノート見せる</string>
     <string name="playerStanding">#%d</string>
     <string name="playerStandingTitle">プレーヤーの順位</string>
@@ -122,7 +119,9 @@
     <string name="scoreCellHint">%1$s、ラウンド%2$d</string>
     <string name="playerTotalDescription">%1$s、合計%2$s</string>
     <string name="leading">首位</string>
-    <string name="editNotes">ノートを編集</string>
+    <string name="showNotes">ノートを表示</string>
+    <string name="showScores">スコアを表示</string>
+    <string name="noteCellHint">%1$sのノート、ラウンド%2$d</string>
     <string name="calculatorNextDescription">次へ</string>
     <string name="calculatorMultiplyDescription">掛ける</string>
     <string name="calculatorDivideDescription">割る</string>

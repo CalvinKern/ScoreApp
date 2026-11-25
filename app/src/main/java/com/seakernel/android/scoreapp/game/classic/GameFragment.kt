@@ -1,12 +1,16 @@
 package com.seakernel.android.scoreapp.game.classic
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
+import androidx.core.view.MenuItemCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.ViewGroupCompat
 import androidx.core.view.isVisible
@@ -25,7 +29,6 @@ import com.seakernel.android.scoreapp.data.Score
 import com.seakernel.android.scoreapp.databinding.FragmentGameBinding
 import com.seakernel.android.scoreapp.game.DeleteRoundDialog
 import com.seakernel.android.scoreapp.game.FinishGameDialog
-import com.seakernel.android.scoreapp.game.PlayerRoundNotesDialog
 import com.seakernel.android.scoreapp.game.PlayerStandingDialog
 import com.seakernel.android.scoreapp.repository.GameRepository
 import com.seakernel.android.scoreapp.repository.RoundRepository
@@ -36,6 +39,7 @@ import com.seakernel.android.scoreapp.utility.applyWindowInsetsNavigationPadding
 import com.seakernel.android.scoreapp.utility.logEvent
 import com.seakernel.android.scoreapp.utility.logScreenView
 import com.seakernel.android.scoreapp.utility.setOptionalIconsVisible
+import com.seakernel.android.scoreapp.utility.themeColor
 import com.spotify.mobius.Connection
 import com.spotify.mobius.First
 import com.spotify.mobius.android.MobiusAndroid
@@ -105,6 +109,19 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
         roundRepository = null
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // The table keeps showing the notes after rotating (the loop starts again with a new model)
+        if (savedInstanceState?.getBoolean(STATE_SHOW_NOTES) == true) {
+            controller.replaceModel(controller.model.copy(showNotes = true))
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_SHOW_NOTES, controller.model.showNotes)
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -147,6 +164,10 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                     arguments?.getLong(ARG_GAME_ID)?.let { gameId ->
                         listener?.onGraphSelected(gameId)
                     }
+                    true
+                }
+                R.id.actionNotes -> {
+                    toggleNotes()
                     true
                 }
                 R.id.actionStanding -> {
@@ -233,14 +254,43 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
 
         val adapter = PlayersAdapter(
             settings.showRoundNotes,
+            model.showNotes,
             players,
             object :
                 PlayerViewHolder.PlayerHolderClickedListener {
                 override fun playerHolderClicked(player: Player) {
-                    showRoundNotesDialog(player, settings.id!!)
+                    toggleNotes()
                 }
             })
         binding.nameRow.swapAdapter(adapter, false)
+    }
+
+    /**
+     * The toolbar's notes action switches the table between scores and notes. It's on the toolbar for games that
+     * Show Round Notes, and while the notes show (to get back to the scores), and in the menu otherwise.
+     */
+    private fun updateNotesAction(model: GameModel) {
+        val item = binding.toolbar.menu.findItem(R.id.actionNotes) ?: return
+        item.setTitle(if (model.showNotes) R.string.showScores else R.string.showNotes)
+        item.setShowAsAction(
+            if (model.settings.showRoundNotes || model.showNotes) MenuItem.SHOW_AS_ACTION_IF_ROOM
+            else MenuItem.SHOW_AS_ACTION_NEVER
+        )
+        // Highlighted while the notes show
+        val tint = if (model.showNotes) R.attr.colorPrimary else R.attr.colorOnSurfaceVariant
+        MenuItemCompat.setIconTintList(item, ColorStateList.valueOf(requireContext().themeColor(tint)))
+    }
+
+    /** Switches the table between scores and notes, done with the cell being edited first (which saves it) */
+    private fun toggleNotes() {
+        val binding = _binding ?: return
+        binding.scoreRows.findFocus()?.let { focused ->
+            focused.clearFocus()
+            (requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
+                ?.hideSoftInputFromWindow(focused.windowToken, 0)
+        }
+        if (!controller.model.showNotes) logEvent(AnalyticsConstants.Event.SHOW_ROUND_NOTES)
+        eventConsumer?.accept(GameEvent.ToggleNotes)
     }
 
     private fun updateTableWidth(playerCount: Int) {
@@ -342,12 +392,6 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
         dialog.show(parentFragmentManager, PlayerStandingDialog::class.java.name)
     }
 
-    private fun showRoundNotesDialog(player: Player, gameId: Long) {
-        logEvent(AnalyticsConstants.Event.SHOW_ROUND_NOTES_DIALOG)
-        val dialog = PlayerRoundNotesDialog.newInstance(player, gameId)
-        dialog.show(parentFragmentManager, PlayerRoundNotesDialog::class.java.name)
-    }
-
     private fun showRoundDeleteDialog(gameId: Long) {
         logEvent(AnalyticsConstants.Event.SHOW_ROUND_DELETE_DIALOG)
         val appContext = requireContext().applicationContext // Can't be read off the main thread
@@ -414,11 +458,13 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                     // Opening the game, or changing its target, doesn't count as reaching it
                     wasGoalScoreReached = model.hasReachedGoalScore()
                 }
+                val notesChanged = model.showNotes != lastModel?.showNotes
+                if (model.settings != lastModel?.settings || notesChanged) updateNotesAction(model)
 
                 var manager = binding.scoreRows.layoutManager as? GridLayoutManager
                 val oldSpanCount = manager?.spanCount
                 if (model.settings.players.isNotEmpty()) {
-                    if (model.settings != lastModel?.settings) {
+                    if (model.settings != lastModel?.settings || notesChanged) {
                         setupHeaderAndFooter(model)
                     }
 
@@ -449,6 +495,7 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                         model.isGoalReached,
                         eventConsumer,
                         ::addRoundButtonOffset,
+                        model.showNotes,
                     ) { score -> binding.calculatorKeyboard.setInput(score) }, false
                 )
                 val newCount = binding.scoreRows.adapter!!.itemCount
@@ -606,6 +653,12 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                         }
                     }
 
+                    is GameEffect.SaveNote -> {
+                        roundRepository?.updateNote(effect.score)?.let {
+                            eventConsumer.accept(GameEvent.ScoreSaved(effect.roundId, it))
+                        }
+                    }
+
                     is GameEffect.NewGame -> runWhenStarted {
                         listener?.onNewGame(effect.gameId, effect.initialPlayerId)
                         logEvent(AnalyticsConstants.Event.NEW_GAME_CLICKED)
@@ -631,6 +684,7 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
         private const val MIN_COLUMN_WIDTH_DP = 48f // A touch target wide at the default text size
 
         private const val ARG_GAME_ID = "game_id"
+        private const val STATE_SHOW_NOTES = "show_notes"
 
         const val REQUEST_DELETE_ROUND = "DELETE_ROUND"
         const val REQUEST_NEW_GAME = "NEW_GAME"

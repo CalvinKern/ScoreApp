@@ -2,7 +2,6 @@ package com.seakernel.android.scoreapp.repository
 
 import android.content.Context
 import com.seakernel.android.scoreapp.data.GameSettings
-import com.seakernel.android.scoreapp.data.Player
 import com.seakernel.android.scoreapp.data.Round
 import com.seakernel.android.scoreapp.data.Score
 import com.seakernel.android.scoreapp.database.AppDatabase
@@ -17,34 +16,6 @@ import org.threeten.bp.ZonedDateTime
 class RoundRepository(val context: Context) {
     private val database = AppDatabase.getInstance(context)
     private val roundDao = database.roundDao()
-
-//    fun getNotesForPlayer(player: Player, gameId: Long): List<Round> {
-    fun getNotesForPlayer(player: Player, gameId: Long): List<PlayerRoundNote> {
-        val rounds = roundDao.getNotesForPlayer(player.id!!, gameId)
-        return rounds.mapIndexed { index, round ->
-            PlayerRoundNote(
-                roundId = round.score.roundId,
-                // Newest first, so the first note is for the last round in the game
-                roundNumber = rounds.size - 1 - index,
-                score = Score(id = round.score.id, player = player, value = round.score.score, metadata = round.score.scoreData)
-            )
-        }
-//        return rounds.map {
-//            Round(
-//                id = it.round.id,
-//                dealer = null,
-//                number = it.round.roundNumber,
-//                scores = listOf(it.score.let { score ->
-//                    Score(
-//                        id = score.id,
-//                        player = player,
-//                        value = score.score,
-//                        metadata = score.scoreData
-//                    )
-//                })
-//            )
-//        }
-    }
 
     fun getRoundIds(gameId: Long): List<Long> {
         return roundDao.getRoundIds(gameId)
@@ -71,10 +42,10 @@ class RoundRepository(val context: Context) {
         return score.copy()
     }
 
-    fun updatePlayerNotes(roundNotes: List<PlayerRoundNote>) {
-        roundNotes.forEach { round ->
-            roundDao.updateScoreNote(round.score.id, round.score.metadata)
-        }
+    /** Saves the score's note (its metadata), leaving the rest of it as it is */
+    fun updateNote(score: Score): Score {
+        roundDao.updateScoreNote(score.id, score.metadata)
+        return score.copy()
     }
 
     private fun updateRound(gameId: Long, round: Round): Round {
@@ -130,9 +101,3 @@ class RoundRepository(val context: Context) {
         roundDao.deleteRoundsById(longArrayOf(*roundIds))
     }
 }
-
-/**
- * @param roundNumber the round's position in the game, starting at 0. Rounds are labeled by where they are in the game
- * (instead of their saved number, which keeps gaps after rounds are deleted), the same as everywhere else.
- */
-data class PlayerRoundNote(val roundId: Long, val roundNumber: Int, val score: Score)

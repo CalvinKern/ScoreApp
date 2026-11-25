@@ -68,7 +68,7 @@
     <string name="reversedScoringTitle">Punteggio inverso</string>
     <string name="reversedScoringDescription">Vince il giocatore con il punteggio più basso, invece di quello con il punteggio più alto</string>
     <string name="showRoundNotesTitle">Mostra note dei round</string>
-    <string name="showRoundNotesDescription">Tocca il nome di un giocatore per vedere e modificare le note di ogni round</string>
+    <string name="showRoundNotesDescription">Aggiunge un pulsante per passare la tabella dai punteggi alle note di ogni round</string>
     <string name="useCalculatorTitle">Tastiera calcolatrice</string>
     <string name="useCalculatorDescription">Usa la tastiera calcolatrice personalizzata. Se non è attiva, viene usata la tastiera di sistema.</string>
     <string name="maxScoreTitle">Punteggio obiettivo</string>
@@ -106,7 +106,9 @@
     <string name="scoreCellHint">%1$s, round %2$d</string>
     <string name="playerTotalDescription">%1$s, totale %2$s</string>
     <string name="leading">In testa</string>
-    <string name="editNotes">Modifica note</string>
+    <string name="showNotes">Mostra note</string>
+    <string name="showScores">Mostra punteggi</string>
+    <string name="noteCellHint">Nota di %1$s, round %2$d</string>
     <string name="incomplete">Incompleto</string>
     <string name="calculatorNextDescription">Avanti</string>
     <string name="calculatorMultiplyDescription">Per</string>
@@ -124,11 +126,6 @@
     <string name="graphDescription">Punteggio per round, %1$s. %2$s</string>
     <string name="graphPlayerRoundsDescription">%1$s: %2$s</string>
     <string name="podiumDescription">Podio, %1$s. %2$s</string>
-
-    <!--Player Round Dialog-->
-    <string name="playerNotesTitle">Note per %s</string>
-    <string name="playerRoundNumberFormat">Round %d:</string>
-    <string name="playerRoundNumberHint">Note</string>
 
     <!--Player Standing Dialog-->
     <string name="playerStandingTitle">Classifica dei giocatori</string>

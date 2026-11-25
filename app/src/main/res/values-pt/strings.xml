@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="showRoundNotesTitle">Mostrar notas redondas</string>
-    <string name="showRoundNotesDescription">Toque no nome de um jogador para ver e editar notas para cada rodada</string>
+    <string name="showRoundNotesDescription">Adiciona um botão para alternar a tabela entre os pontos e as notas de cada rodada</string>
     <string name="scoreHint">Ponto</string>
     <string name="reversedScoringTitle">Pontuação Reversa</string>
     <string name="reversedScoringDescription">O jogador com a menor pontuação vence, em vez de ter a maior pontuação</string>
@@ -16,9 +16,6 @@
         <item quantity="other">%d rodadas</item>
     </plurals>
     <string name="lastPlayedLabel">Última partida:</string>
-    <string name="playerRoundNumberHint">notas</string>
-    <string name="playerRoundNumberFormat">rodada %d:</string>
-    <string name="playerNotesTitle">Notas para %s</string>
     <plurals name="playerStandingRoundsPlayed">
         <item quantity="one">%d Ronda Jogada</item>
         <item quantity="many">%d Rondas Jogadas</item>
@@ -128,7 +125,9 @@
     <string name="scoreCellHint">%1$s, rodada %2$d</string>
     <string name="playerTotalDescription">%1$s, total %2$s</string>
     <string name="leading">Na liderança</string>
-    <string name="editNotes">Editar notas</string>
+    <string name="showNotes">Mostrar notas</string>
+    <string name="showScores">Mostrar pontos</string>
+    <string name="noteCellHint">Nota de %1$s, rodada %2$d</string>
     <string name="calculatorNextDescription">Próximo</string>
     <string name="calculatorMultiplyDescription">Multiplicar</string>
     <string name="calculatorDivideDescription">Dividir</string>
