@@ -252,17 +252,7 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
             binding.nameRow.layoutManager = GridLayoutManager(requireContext(), players.size)
         }
 
-        val adapter = PlayersAdapter(
-            settings.showRoundNotes,
-            model.showNotes,
-            players,
-            object :
-                PlayerViewHolder.PlayerHolderClickedListener {
-                override fun playerHolderClicked(player: Player) {
-                    toggleNotes()
-                }
-            })
-        binding.nameRow.swapAdapter(adapter, false)
+        binding.nameRow.swapAdapter(PlayersAdapter(players), false)
     }
 
     /**
@@ -464,7 +454,7 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                 var manager = binding.scoreRows.layoutManager as? GridLayoutManager
                 val oldSpanCount = manager?.spanCount
                 if (model.settings.players.isNotEmpty()) {
-                    if (model.settings != lastModel?.settings || notesChanged) {
+                    if (model.settings != lastModel?.settings) {
                         setupHeaderAndFooter(model)
                     }
 

@@ -105,6 +105,7 @@
     <string name="showNotes">메모 보기</string>
     <string name="showScores">점수 보기</string>
     <string name="noteCellHint">%1$s의 메모, %2$d라운드</string>
+    <string name="noteHint">메모 #%d</string>
     <string name="incomplete">미완료</string>
     <string name="calculatorNextDescription">다음</string>
     <string name="calculatorMultiplyDescription">곱하기</string>

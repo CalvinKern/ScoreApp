@@ -128,6 +128,7 @@
     <string name="showNotes">Afficher les remarques</string>
     <string name="showScores">Afficher les scores</string>
     <string name="noteCellHint">Remarque de %1$s, tour %2$d</string>
+    <string name="noteHint">Remarque n° %d</string>
     <string name="calculatorNextDescription">Suivant</string>
     <string name="calculatorMultiplyDescription">Multiplier</string>
     <string name="calculatorDivideDescription">Diviser</string>

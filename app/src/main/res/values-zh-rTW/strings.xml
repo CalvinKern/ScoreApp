@@ -122,6 +122,7 @@
     <string name="showNotes">顯示筆記</string>
     <string name="showScores">顯示得分</string>
     <string name="noteCellHint">%1$s的筆記，第 %2$d 輪</string>
+    <string name="noteHint">筆記 #%d</string>
     <string name="calculatorNextDescription">下一個</string>
     <string name="calculatorMultiplyDescription">乘</string>
     <string name="calculatorDivideDescription">除</string>

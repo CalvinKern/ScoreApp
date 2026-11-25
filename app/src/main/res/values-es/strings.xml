@@ -128,6 +128,7 @@
     <string name="showNotes">Mostrar notas</string>
     <string name="showScores">Mostrar puntuaciones</string>
     <string name="noteCellHint">Nota de %1$s, ronda %2$d</string>
+    <string name="noteHint">Nota n.º %d</string>
     <string name="calculatorNextDescription">Siguiente</string>
     <string name="calculatorMultiplyDescription">Multiplicar</string>
     <string name="calculatorDivideDescription">Dividir</string>

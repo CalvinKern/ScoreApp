@@ -20,8 +20,7 @@ data class GameSettings(
     val reversedScoring: Boolean = false,
     val maxScore: Double? = null,
     val maxRounds: Int? = null,
-    // Only puts the notes button on the toolbar and the notes icon by each name. The notes can always be shown, from
-    // the menu or a player's name.
+    // Only puts the notes button on the toolbar. Without it, the notes can still be shown from the menu.
     val showRoundNotes: Boolean = false,
     val useCalculator: Boolean = false,
     val roundCount: Int = 0, // Only loaded for the game list and game settings

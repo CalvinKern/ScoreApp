@@ -122,6 +122,7 @@
     <string name="showNotes">显示笔记</string>
     <string name="showScores">显示得分</string>
     <string name="noteCellHint">%1$s的笔记，第 %2$d 轮</string>
+    <string name="noteHint">笔记 #%d</string>
     <string name="calculatorNextDescription">下一个</string>
     <string name="calculatorMultiplyDescription">乘</string>
     <string name="calculatorDivideDescription">除</string>

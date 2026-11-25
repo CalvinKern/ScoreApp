@@ -122,6 +122,7 @@
     <string name="showNotes">ノートを表示</string>
     <string name="showScores">スコアを表示</string>
     <string name="noteCellHint">%1$sのノート、ラウンド%2$d</string>
+    <string name="noteHint">ノート#%d</string>
     <string name="calculatorNextDescription">次へ</string>
     <string name="calculatorMultiplyDescription">掛ける</string>
     <string name="calculatorDivideDescription">割る</string>

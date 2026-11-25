@@ -151,16 +151,7 @@ class GameScoreAdapter(
     }
 }
 
-/**
- * @param showNotesIcon whether each name has the notes icon, from the Show Round Notes setting
- * @param notesShown whether the table shows notes instead of scores
- */
-class PlayersAdapter(
-    private val showNotesIcon: Boolean,
-    private val notesShown: Boolean,
-    private val players: List<Player>,
-    private val playerHolderClickedListener: PlayerViewHolder.PlayerHolderClickedListener
-) : RecyclerView.Adapter<PlayerViewHolder>() {
+class PlayersAdapter(private val players: List<Player>) : RecyclerView.Adapter<PlayerViewHolder>() {
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PlayerViewHolder =
         PlayerViewHolder(
             HolderScoreRowHeaderBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -171,7 +162,7 @@ class PlayersAdapter(
     }
 
     override fun onBindViewHolder(holder: PlayerViewHolder, position: Int) {
-        holder.bind(showNotesIcon, notesShown, players[position], playerHolderClickedListener)
+        holder.bind(players[position])
     }
 }
 
@@ -226,33 +217,9 @@ class TotalsAdapter(
 class PlayerViewHolder(private val binding: HolderScoreRowHeaderBinding) :
     RecyclerView.ViewHolder(binding.root) {
 
-    interface PlayerHolderClickedListener {
-        fun playerHolderClicked(player: Player)
-    }
-
-    fun bind(
-        showNotesIcon: Boolean,
-        notesShown: Boolean,
-        player: Player,
-        clickListener: PlayerHolderClickedListener,
-    ) {
+    /** Just the name: screen readers hear the totals row for everyone's total and who's leading */
+    fun bind(player: Player) {
         binding.playerNameHeader.text = player.name
-        binding.playerNameNoteIcon.setVisible(showNotesIcon)
-
-        // Screen readers hear just the name here, the totals row reads everyone's total and who's leading
-        val context = itemView.context
-        ViewCompat.replaceAccessibilityAction(
-            itemView,
-            AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
-            context.getString(if (notesShown) R.string.showScores else R.string.showNotes),
-            null,
-        )
-
-        // Switches the table between scores and notes. The Show Round Notes setting only shows the notes icon as a
-        // hint. Tapping a name switches either way on purpose, so notes are always reachable, even in games that
-        // don't use them much.
-        itemView.setOnClickListener { clickListener.playerHolderClicked(player) }
-        itemView.setOnLongClickListener { clickListener.playerHolderClicked(player); true }
     }
 }
 
@@ -683,7 +650,8 @@ class NoteViewHolder(parent: ViewGroup) : BaseViewHolder<HolderScoreRowNoteBindi
         decorateCell(itemView, binding.playerBorder, hasDealer && score.player == round.dealer, isCurrentDealer, roundNumber)
 
         val note = binding.playerNote
-        val imeAction = if (score.id == rounds.last().scores.last().id) EditorInfo.IME_ACTION_DONE else EditorInfo.IME_ACTION_NEXT
+        note.hint = itemView.context.getString(R.string.noteHint, roundNumber)
+        val imeAction =if (score.id == rounds.last().scores.last().id) EditorInfo.IME_ACTION_DONE else EditorInfo.IME_ACTION_NEXT
         if (note.imeOptions != imeAction) note.imeOptions = imeAction
         // Leave the text alone while it's being edited
         if (!note.hasFocus()) setNoteText(score.metadata)

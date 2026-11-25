@@ -109,6 +109,7 @@
     <string name="showNotes">Mostra note</string>
     <string name="showScores">Mostra punteggi</string>
     <string name="noteCellHint">Nota di %1$s, round %2$d</string>
+    <string name="noteHint">Nota n. %d</string>
     <string name="incomplete">Incompleto</string>
     <string name="calculatorNextDescription">Avanti</string>
     <string name="calculatorMultiplyDescription">Per</string>

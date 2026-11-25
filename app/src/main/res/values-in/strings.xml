@@ -122,6 +122,7 @@
     <string name="showNotes">Tampilkan Catatan</string>
     <string name="showScores">Tampilkan Skor</string>
     <string name="noteCellHint">Catatan untuk %1$s, putaran %2$d</string>
+    <string name="noteHint">Catatan #%d</string>
     <string name="calculatorNextDescription">Berikutnya</string>
     <string name="calculatorMultiplyDescription">Kali</string>
     <string name="calculatorDivideDescription">Bagi</string>

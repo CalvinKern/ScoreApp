@@ -125,6 +125,7 @@
     <string name="showNotes">Notizen anzeigen</string>
     <string name="showScores">Punkte anzeigen</string>
     <string name="noteCellHint">Notiz für %1$s, Runde %2$d</string>
+    <string name="noteHint">Notiz Nr. %d</string>
     <string name="calculatorNextDescription">Weiter</string>
     <string name="calculatorMultiplyDescription">Multiplizieren</string>
     <string name="calculatorDivideDescription">Dividieren</string>

@@ -16,7 +16,7 @@
         android:id="@+id/actionNotes"
         android:title="@string/showNotes"
         app:showAsAction="never"
-        android:icon="@drawable/ic_notes_black"
+        android:icon="@drawable/ic_edit_note"
         app:iconTint="?attr/colorOnSurfaceVariant"
         />
 

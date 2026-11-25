@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A player's note for a round, in the score table while it shows notes. Long notes wrap (see NoteViewHolder), and the
-     round's row grows to fit the longest. -->
+     round's row grows to fit the longest. Every note in the row fills it, so all of a cell takes a tap. An empty note
+     hints its round (set in code). -->
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -11,13 +12,13 @@
     <FrameLayout
         android:id="@+id/playerBorder"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         >
 
         <EditText
             android:id="@+id/playerNote"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:minHeight="@dimen/min_touch_size"
             android:paddingTop="10dp"
             android:paddingBottom="10dp"
@@ -25,9 +26,10 @@
             android:background="@drawable/selectable_bordered"
             android:gravity="center"
             android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:inputType="textCapWords"
+            android:inputType="textCapSentences"
             android:imeOptions="actionNext"
             android:importantForAutofill="no"
+            tools:hint="Note #3"
             tools:text="Phase 3 done"
             />
     </FrameLayout>

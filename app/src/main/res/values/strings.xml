@@ -117,6 +117,8 @@
     <string name="showScores">Show Scores</string>
     <!-- Spoken by screen readers for a note cell, e.g. "Note for Alice, round 2" -->
     <string name="noteCellHint">Note for %1$s, round %2$d</string>
+    <!-- Shown in an empty note, with its round, e.g. "Note #3" -->
+    <string name="noteHint">Note #%d</string>
     <string name="incomplete">Incomplete</string>
     <!-- Spoken by screen readers for calculator keys whose symbols don't read well -->
     <string name="calculatorNextDescription">Next</string>

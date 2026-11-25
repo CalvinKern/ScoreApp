@@ -125,6 +125,7 @@
     <string name="showNotes">नोट्स दिखाएं</string>
     <string name="showScores">स्कोर दिखाएं</string>
     <string name="noteCellHint">%1$s का नोट, राउंड %2$d</string>
+    <string name="noteHint">नोट #%d</string>
     <string name="calculatorNextDescription">अगला</string>
     <string name="calculatorMultiplyDescription">गुणा करें</string>
     <string name="calculatorDivideDescription">भाग दें</string>

@@ -107,6 +107,7 @@
     <string name="showNotes">Notları Göster</string>
     <string name="showScores">Puanları Göster</string>
     <string name="noteCellHint">%1$s için not, tur %2$d</string>
+    <string name="noteHint">Not #%d</string>
     <string name="incomplete">Eksik</string>
     <string name="calculatorNextDescription">Sonraki</string>
     <string name="calculatorMultiplyDescription">Çarpı</string>
