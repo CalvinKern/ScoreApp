@@ -490,7 +490,9 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                 )
                 val newCount = binding.scoreRows.adapter!!.itemCount
 
-                if ((isFirstLoad && newCount > 0) || (oldCount in 2 until newCount && oldSpanCount == model.settings.players.size)) {
+                // Switching from the notes back to the scores brings back the add round button, which isn't a new round
+                val addedRound = !notesChanged && oldCount in 2 until newCount
+                if ((isFirstLoad && newCount > 0) || (addedRound && oldSpanCount == model.settings.players.size)) {
                     // When a new round is being inserted, or it's the first load, scroll to the bottom so that new rounds can be added (likely action when loading up the game again)
                     binding.scoreRows.post {
                         _binding?.let {
