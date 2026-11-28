@@ -651,7 +651,7 @@ class NoteViewHolder(parent: ViewGroup) : BaseViewHolder<HolderScoreRowNoteBindi
 
         val note = binding.playerNote
         note.hint = itemView.context.getString(R.string.noteHint, roundNumber)
-        val imeAction =if (score.id == rounds.last().scores.last().id) EditorInfo.IME_ACTION_DONE else EditorInfo.IME_ACTION_NEXT
+        val imeAction = if (score.id == rounds.last().scores.last().id) EditorInfo.IME_ACTION_DONE else EditorInfo.IME_ACTION_NEXT
         if (note.imeOptions != imeAction) note.imeOptions = imeAction
         // Leave the text alone while it's being edited
         if (!note.hasFocus()) setNoteText(score.metadata)
