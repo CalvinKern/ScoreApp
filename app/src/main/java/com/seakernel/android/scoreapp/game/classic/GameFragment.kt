@@ -479,6 +479,8 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
 
                 // If count is not empty (account for empty with add round row), and new count is greater (added a row)
                 val oldCount = binding.scoreRows.adapter?.itemCount ?: 0
+                // The keypad callback checks the view is still there: a cell can gain focus from work it queued before
+                // this screen's view was destroyed
                 binding.scoreRows.swapAdapter(
                     GameScoreAdapter(
                         model.settings.hasDealer,
@@ -489,7 +491,7 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                         eventConsumer,
                         ::addRoundButtonOffset,
                         model.showNotes,
-                    ) { score -> binding.calculatorKeyboard.setInput(score) }, false
+                    ) { score -> _binding?.calculatorKeyboard?.setInput(score) }, false
                 )
                 val newCount = binding.scoreRows.adapter!!.itemCount
 
