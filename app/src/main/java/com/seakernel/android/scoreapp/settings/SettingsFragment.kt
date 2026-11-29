@@ -1,5 +1,7 @@
 package com.seakernel.android.scoreapp.settings
 
+import android.content.ActivityNotFoundException
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -7,12 +9,15 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import android.widget.CompoundButton
 import android.widget.Switch
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.ViewGroupCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import com.google.android.material.color.DynamicColors
+import com.google.android.material.snackbar.Snackbar
 import com.seakernel.android.scoreapp.BuildConfig
 import com.seakernel.android.scoreapp.R
 import com.seakernel.android.scoreapp.databinding.FragmentSettingsBinding
@@ -26,6 +31,7 @@ import com.seakernel.android.scoreapp.utility.logScreenView
 import com.seakernel.android.scoreapp.utility.openChangelog
 import com.seakernel.android.scoreapp.utility.rateApp
 import com.seakernel.android.scoreapp.utility.setVisible
+import org.threeten.bp.LocalDateTime
 
 /**
  * App-wide settings and information about the app
@@ -37,6 +43,14 @@ class SettingsFragment : Fragment() {
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
+
+    private val exportViewModel: DataExportViewModel by viewModels()
+
+    // The system's save dialog, one per file type. Registered with the screen, so a file picked while the screen was
+    // being recreated (like rotating) still exports.
+    private val chooseBackupFile = registerForActivityResult(
+        ActivityResultContracts.CreateDocument(DataExport.BACKUP.mimeType)
+    ) { uri -> exportTo(DataExport.BACKUP, uri) }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -63,6 +77,7 @@ class SettingsFragment : Fragment() {
         initGames()
         initAppearance()
         initPrivacy()
+        initBackup()
         initAbout()
     }
 
@@ -106,6 +121,57 @@ class SettingsFragment : Fragment() {
         binding.calculatorDefaultRow.actAsSwitch(binding.calculatorDefaultSwitch, ::setCalculatorDefaultEnabled)
     }
 
+    private fun initBackup() {
+        binding.exportBackupRow.setOnClickWhileShown { chooseExportFile(DataExport.BACKUP) }
+
+        // One export at a time, they're quick
+        exportViewModel.isExporting().observe(viewLifecycleOwner) { exporting ->
+            for (row in listOf(binding.exportBackupRow)) {
+                row.isEnabled = !exporting
+                row.alpha = if (exporting) DISABLED_ALPHA else 1f
+            }
+        }
+        exportViewModel.getResult().observe(viewLifecycleOwner) { result -> result?.let(::showExportResult) }
+    }
+
+    private fun chooseExportFile(export: DataExport) {
+        val launcher = when (export) {
+            DataExport.BACKUP -> chooseBackupFile
+        }
+        try {
+            launcher.launch(export.fileName(LocalDateTime.now()))
+        } catch (e: ActivityNotFoundException) {
+            // Some devices (like TVs) have no save dialog
+            Snackbar.make(binding.root, R.string.exportFailed, Snackbar.LENGTH_LONG).show()
+        }
+    }
+
+    /** Called with no file when the save dialog was canceled, which does nothing */
+    private fun exportTo(export: DataExport, uri: Uri?) {
+        if (uri == null) return
+        logEvent(AnalyticsConstants.Event.DATA_EXPORT_STARTED) {
+            putString(AnalyticsConstants.Param.EXPORT_TYPE, export.analyticsName)
+        }
+        exportViewModel.export(export, uri)
+    }
+
+    private fun showExportResult(result: DataExportViewModel.Result) {
+        val event =
+            if (result.succeeded) AnalyticsConstants.Event.DATA_EXPORT_SUCCEEDED else AnalyticsConstants.Event.DATA_EXPORT_FAILED
+        logEvent(event) {
+            putString(AnalyticsConstants.Param.EXPORT_TYPE, result.export.analyticsName)
+        }
+        val message = if (result.succeeded) {
+            when (result.export) {
+                DataExport.BACKUP -> R.string.exportBackupSaved
+            }
+        } else {
+            R.string.exportFailed
+        }
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+        exportViewModel.resultShown()
+    }
+
     private fun initAbout() {
         binding.changelogRow.setOnClickListener { openChangelog() }
         binding.rateRow.setOnClickListener { rateApp() }
@@ -145,6 +211,11 @@ class SettingsFragment : Fragment() {
         AppPreferences.setCalculatorDefaultEnabled(requireContext(), enabled)
     }
 
+    /** A tap queued before the screen went away is dropped once it's gone, like the switches' (see [actAsSwitch]) */
+    private fun View.setOnClickWhileShown(onClick: () -> Unit) {
+        setOnClickListener { if (_binding != null) onClick() }
+    }
+
     /**
      * Tapping the row toggles its switch, and screen readers hear the row as that switch: its text, then whether it's
      * on. Otherwise, they'd stop on the row without hearing the switch's state, and then on the switch on its own.
@@ -177,6 +248,9 @@ class SettingsFragment : Fragment() {
     }
 
     companion object {
+        // Material's opacity for disabled content
+        private const val DISABLED_ALPHA = 0.38f
+
         fun newInstance() = SettingsFragment()
     }
 }

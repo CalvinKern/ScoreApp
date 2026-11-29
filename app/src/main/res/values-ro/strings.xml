@@ -150,4 +150,9 @@
     <string name="usageDataConsentMessage">Trimiteți statistici de utilizare și rapoarte de erori pentru a ajuta la îmbunătățirea aplicației? Acestea sunt colectate de Google Firebase. Numele și scorurile nu sunt partajate niciodată.</string>
     <string name="usageDataConsentAllow">Permiteți</string>
     <string name="usageDataConsentDeny">Nu permiteți</string>
+    <string name="settingsBackupHeader">Backup și export</string>
+    <string name="settingsExportBackupTitle">Exportă backupul</string>
+    <string name="settingsExportBackupSummary">Salvează o copie a tuturor jocurilor</string>
+    <string name="exportBackupSaved">Backup salvat</string>
+    <string name="exportFailed">Exportul a eșuat. Încercați din nou.</string>
 </resources>

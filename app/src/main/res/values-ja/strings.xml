@@ -144,4 +144,9 @@
     <string name="usageDataConsentMessage">アプリの改善のために、使用状況の統計とクラッシュレポートを送信しますか？これらは Google Firebase によって収集されます。名前とスコアが共有されることはありません。</string>
     <string name="usageDataConsentAllow">許可</string>
     <string name="usageDataConsentDeny">許可しない</string>
+    <string name="settingsBackupHeader">バックアップとエクスポート</string>
+    <string name="settingsExportBackupTitle">バックアップをエクスポート</string>
+    <string name="settingsExportBackupSummary">すべてのゲームのコピーを保存</string>
+    <string name="exportBackupSaved">バックアップを保存しました</string>
+    <string name="exportFailed">エクスポートできませんでした。もう一度お試しください。</string>
 </resources>

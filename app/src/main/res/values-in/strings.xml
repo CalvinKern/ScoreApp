@@ -144,4 +144,9 @@
     <string name="usageDataConsentMessage">Kirim statistik penggunaan dan laporan error untuk membantu meningkatkan aplikasi? Data ini dikumpulkan oleh Google Firebase. Nama dan skor tidak pernah dibagikan.</string>
     <string name="usageDataConsentAllow">Izinkan</string>
     <string name="usageDataConsentDeny">Jangan izinkan</string>
+    <string name="settingsBackupHeader">Cadangan &amp; Ekspor</string>
+    <string name="settingsExportBackupTitle">Ekspor Cadangan</string>
+    <string name="settingsExportBackupSummary">Simpan salinan semua permainan Anda</string>
+    <string name="exportBackupSaved">Cadangan disimpan</string>
+    <string name="exportFailed">Gagal mengekspor. Coba lagi.</string>
 </resources>

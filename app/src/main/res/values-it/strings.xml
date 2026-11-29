@@ -169,4 +169,9 @@
     <string name="deleteRoundScoresDescription">Round %1$d: %2$s</string>
     <string name="playerScoreDescription">%1$s %2$s</string>
     <string name="roundDeleted">Round %d eliminato</string>
+    <string name="settingsBackupHeader">Backup ed esportazione</string>
+    <string name="settingsExportBackupTitle">Esporta backup</string>
+    <string name="settingsExportBackupSummary">Salva una copia di tutte le partite</string>
+    <string name="exportBackupSaved">Backup salvato</string>
+    <string name="exportFailed">Esportazione non riuscita. Riprova.</string>
 </resources>

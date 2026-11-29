@@ -31,6 +31,10 @@ object AnalyticsConstants {
         const val TOGGLE_CALCULATOR_DEFAULT = "calculator_default_changed"
         const val GAME_SETTINGS_AUTO_LOADED = "game_settings_auto_loaded"
         const val NEW_GAME_CLICKED = "new_game_clicked"
+        // A file was picked to export to, and the export finished. Never with the file name or any data.
+        const val DATA_EXPORT_STARTED = "data_export_started"
+        const val DATA_EXPORT_SUCCEEDED = "data_export_succeeded"
+        const val DATA_EXPORT_FAILED = "data_export_failed"
     }
 
 
@@ -39,6 +43,7 @@ object AnalyticsConstants {
         const val ITEM_NAME = FirebaseAnalytics.Param.ITEM_NAME
         const val MESSAGE = FirebaseAnalytics.Param.CONTENT
         const val ENABLED = "enabled"
+        const val EXPORT_TYPE = "export_type" // Which export, like backup (see DataExport)
     }
 
     sealed class ScreenName(val value: String) {

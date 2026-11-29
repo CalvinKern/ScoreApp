@@ -147,4 +147,9 @@
     <string name="usageDataConsentMessage">Nutzungsstatistiken und Absturzberichte senden, um die App zu verbessern? Sie werden von Google Firebase erfasst. Namen und Punktzahlen werden nie geteilt.</string>
     <string name="usageDataConsentAllow">Zulassen</string>
     <string name="usageDataConsentDeny">Nicht zulassen</string>
+    <string name="settingsBackupHeader">Sicherung &amp; Export</string>
+    <string name="settingsExportBackupTitle">Sicherung exportieren</string>
+    <string name="settingsExportBackupSummary">Eine Kopie aller Spiele speichern</string>
+    <string name="exportBackupSaved">Sicherung gespeichert</string>
+    <string name="exportFailed">Export fehlgeschlagen. Bitte erneut versuchen.</string>
 </resources>

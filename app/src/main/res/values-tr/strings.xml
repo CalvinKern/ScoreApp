@@ -166,4 +166,9 @@
     <string name="deleteRoundScoresDescription">%1$d. tur: %2$s</string>
     <string name="playerScoreDescription">%1$s %2$s</string>
     <string name="roundDeleted">%d. tur silindi</string>
+    <string name="settingsBackupHeader">Yedekleme ve Dışa Aktarma</string>
+    <string name="settingsExportBackupTitle">Yedeği Dışa Aktar</string>
+    <string name="settingsExportBackupSummary">Tüm oyunlarınızın bir kopyasını kaydedin</string>
+    <string name="exportBackupSaved">Yedek kaydedildi</string>
+    <string name="exportFailed">Dışa aktarılamadı. Tekrar deneyin.</string>
 </resources>

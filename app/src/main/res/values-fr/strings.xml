@@ -150,4 +150,9 @@
     <string name="usageDataConsentMessage">Envoyer des statistiques d\'utilisation et des rapports de plantage pour aider à améliorer l\'application ? Ils sont collectés par Google Firebase. Les noms et les scores ne sont jamais partagés.</string>
     <string name="usageDataConsentAllow">Autoriser</string>
     <string name="usageDataConsentDeny">Ne pas autoriser</string>
+    <string name="settingsBackupHeader">Sauvegarde et export</string>
+    <string name="settingsExportBackupTitle">Exporter une sauvegarde</string>
+    <string name="settingsExportBackupSummary">Enregistrer une copie de toutes les parties</string>
+    <string name="exportBackupSaved">Sauvegarde enregistrée</string>
+    <string name="exportFailed">Échec de l\'export. Réessayez.</string>
 </resources>

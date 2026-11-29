@@ -163,4 +163,9 @@
     <string name="deleteRoundScoresDescription">%1$d라운드: %2$s</string>
     <string name="playerScoreDescription">%1$s %2$s</string>
     <string name="roundDeleted">%d라운드 삭제됨</string>
+    <string name="settingsBackupHeader">백업 및 내보내기</string>
+    <string name="settingsExportBackupTitle">백업 내보내기</string>
+    <string name="settingsExportBackupSummary">모든 게임의 사본 저장</string>
+    <string name="exportBackupSaved">백업을 저장했습니다</string>
+    <string name="exportFailed">내보내지 못했습니다. 다시 시도하세요.</string>
 </resources>

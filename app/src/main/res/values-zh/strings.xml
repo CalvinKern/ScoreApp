@@ -144,4 +144,9 @@
     <string name="usageDataConsentMessage">发送使用情况统计信息和崩溃报告以帮助改进应用？这些数据由 Google Firebase 收集。我们绝不会分享姓名和分数。</string>
     <string name="usageDataConsentAllow">允许</string>
     <string name="usageDataConsentDeny">不允许</string>
+    <string name="settingsBackupHeader">备份和导出</string>
+    <string name="settingsExportBackupTitle">导出备份</string>
+    <string name="settingsExportBackupSummary">保存所有游戏的副本</string>
+    <string name="exportBackupSaved">备份已保存</string>
+    <string name="exportFailed">导出失败，请重试。</string>
 </resources>

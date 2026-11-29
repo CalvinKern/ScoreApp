@@ -286,6 +286,41 @@
                     />
             </LinearLayout>
 
+            <!-- Backup & export. Import will join these rows later. -->
+            <TextView
+                style="@style/AppTheme.SettingsSubheader"
+                android:text="@string/settingsBackupHeader"
+                />
+
+            <LinearLayout
+                android:id="@+id/exportBackupRow"
+                style="@style/AppTheme.SettingsRow"
+                >
+
+                <ImageView
+                    style="@style/AppTheme.SettingsRowIcon"
+                    android:src="@drawable/ic_save"
+                    tools:ignore="ContentDescription"
+                    />
+
+                <LinearLayout style="@style/AppTheme.SettingsRowText">
+
+                    <TextView
+                        style="@style/AppTheme.TextListHeadline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settingsExportBackupTitle"
+                        />
+
+                    <TextView
+                        style="@style/AppTheme.TextListSupporting"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settingsExportBackupSummary"
+                        />
+                </LinearLayout>
+            </LinearLayout>
+
             <!-- About -->
             <TextView
                 style="@style/AppTheme.SettingsSubheader"

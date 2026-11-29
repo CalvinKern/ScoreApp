@@ -150,4 +150,9 @@
     <string name="usageDataConsentMessage">Enviar estatísticas de uso e relatórios de falhas para ajudar a melhorar o aplicativo? Eles são coletados pelo Google Firebase. Nomes e pontuações nunca são compartilhados.</string>
     <string name="usageDataConsentAllow">Permitir</string>
     <string name="usageDataConsentDeny">Não permitir</string>
+    <string name="settingsBackupHeader">Backup e exportação</string>
+    <string name="settingsExportBackupTitle">Exportar backup</string>
+    <string name="settingsExportBackupSummary">Salvar uma cópia de todos os jogos</string>
+    <string name="exportBackupSaved">Backup salvo</string>
+    <string name="exportFailed">Falha ao exportar. Tente novamente.</string>
 </resources>
