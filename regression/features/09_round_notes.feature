@@ -123,11 +123,26 @@ Feature: Round notes
     And I type "Second" into Calvin's note for round 2
     And I choose "Show Scores" from the game menu
     When I choose "Delete Rounds" from the game menu
-    And I check "Round 1"
-    And I tap "Delete"
+    And I delete round 1
+    And I tap "Done"
     And I choose "Show Notes" from the game menu
     Then the game has 1 rounds
     And Calvin's note for round 1 is "Second"
+
+  Scenario: Undo puts a deleted round's notes back, and the notes show again once done
+    Given a game "Note Undo" with players "Calvin"
+    And I tap "Add Round"
+    And I choose "Show Notes" from the game menu
+    And I type "First" into Calvin's note for round 1
+    And I type "Second" into Calvin's note for round 2
+    When I choose "Delete Rounds" from the game menu
+    Then the table shows the scores
+    When I delete round 1
+    And I tap "Undo"
+    And I tap "Done"
+    Then the table shows the notes
+    And Calvin's note for round 1 is "First"
+    And Calvin's note for round 2 is "Second"
 
   @seed
   Scenario: Seeded notes

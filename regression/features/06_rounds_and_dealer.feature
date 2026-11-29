@@ -1,5 +1,5 @@
 Feature: Rounds and the dealer
-  "Add Round" adds a row of scores, the calculator's "->" moves to the next score, and "Delete Rounds" removes rows.
+  "Add Round" adds a row of scores, the calculator's "->" moves to the next score, and "Delete Rounds" gives each round a delete button.
   In games with a dealer, the dealer moves one seat each round and can be changed for any round.
 
   @smoke
@@ -70,11 +70,10 @@ Feature: Rounds and the dealer
       | 20     | 2       |
       | 30     | 3       |
     When I choose "Delete Rounds" from the game menu
-    Then I see "Delete Rounds"
-    And I see "Round 1", "Round 2", and "Round 3"
-    When I check "Round 2"
-    And I tap "Delete"
-    Then the game has 2 rounds
+    Then the title is "Delete Rounds"
+    When I delete round 2
+    Then I see "Deleted round 2"
+    And the game has 2 rounds
     And the round 2 scores are:
       | Calvin | Lindsay |
       | 30     | 3       |
@@ -82,7 +81,19 @@ Feature: Rounds and the dealer
       | Calvin | Lindsay |
       | 40     | 4       |
 
-  Scenario: Deleting several rounds at once
+  Scenario: While deleting rounds, deleting is all the table does
+    Given a game "Delete Only" with players "Calvin, Lindsay"
+    And I play these rounds:
+      | Calvin | Lindsay |
+      | 10     | 1       |
+    When I choose "Delete Rounds" from the game menu
+    Then the only toolbar action is "Done"
+    And the scores can't be edited
+    And I don't see "Add Round"
+    When I tap the round 1 score for Calvin
+    Then the calculator keyboard doesn't show
+
+  Scenario: Deleting several rounds
     Given a game "Delete Several" with players "Calvin"
     And I play these rounds:
       | Calvin |
@@ -91,10 +102,10 @@ Feature: Rounds and the dealer
       | 3      |
       | 4      |
     When I choose "Delete Rounds" from the game menu
-    And I check "Round 1"
-    And I check "Round 4"
-    And I tap "Delete"
-    Then the totals are:
+    And I delete round 4
+    And I delete round 1
+    Then the game has 2 rounds
+    And the totals are:
       | Calvin |
       | 5      |
 
@@ -105,27 +116,79 @@ Feature: Rounds and the dealer
       | 10     | 1       |
       | 20     | 2       |
     When I choose "Delete Rounds" from the game menu
-    And I check "Round 1"
-    And I check "Round 2"
-    And I tap "Delete"
+    And I delete round 2
+    And I delete round 1
     Then the game has 1 round
     And the totals are:
       | Calvin | Lindsay |
       | 0      | 0       |
 
-  Scenario: Closing Delete Rounds, or deleting nothing, keeps every round
-    Given a game "Delete None" with players "Calvin"
+  @smoke
+  Scenario: Undo puts a deleted round back in its place
+    Given a game "Delete Undo" with players "Calvin, Lindsay"
+    And I play these rounds:
+      | Calvin | Lindsay |
+      | 10     | 1       |
+      | 20     | 2       |
+      | 30     | 3       |
+    When I choose "Delete Rounds" from the game menu
+    And I delete round 2
+    And I tap "Undo"
+    Then the game has 3 rounds
+    And the round 2 scores are:
+      | Calvin | Lindsay |
+      | 20     | 2       |
+    And the totals are:
+      | Calvin | Lindsay |
+      | 60     | 6       |
+
+  Scenario: Undoing the only round's delete puts it back instead of the empty round
+    Given a game "Undo Only" with players "Calvin"
+    And I play these rounds:
+      | Calvin |
+      | 7      |
+    When I choose "Delete Rounds" from the game menu
+    And I delete round 1
+    And I tap "Undo"
+    Then the game has 1 round
+    And the totals are:
+      | Calvin |
+      | 7      |
+
+  Scenario: Done, or going back, finishes deleting rounds
+    Given a game "Delete Done" with players "Calvin"
     And I play these rounds:
       | Calvin |
       | 1      |
       | 2      |
     When I choose "Delete Rounds" from the game menu
-    And I check "Round 1"
-    And I tap "Close"
-    Then the game has 2 rounds
+    And I tap "Done"
+    Then the title is "Delete Done"
+    And the game has 2 rounds
+    And the button after the rounds is "Add Round"
     When I choose "Delete Rounds" from the game menu
-    And I tap "Delete"
-    Then the game has 2 rounds
+    And I go back
+    Then the title is "Delete Done"
+    And the game has 2 rounds
+    And the calculator keyboard doesn't show
+
+  @landscape
+  Scenario: Deleting rounds keeps going after rotating
+    Given a game "Delete Rotate" with players "Calvin, Lindsay"
+    And I play these rounds:
+      | Calvin | Lindsay |
+      | 10     | 1       |
+      | 20     | 2       |
+    When I choose "Delete Rounds" from the game menu
+    And I rotate the device to landscape
+    Then the title is "Delete Rounds"
+    When I delete round 1
+    And I rotate the device to portrait
+    Then the title is "Delete Rounds"
+    And the game has 1 round
+    And the totals are:
+      | Calvin | Lindsay |
+      | 20     | 2       |
 
   @visual @smoke
   Scenario: The dealer moves one seat each round and wraps around
