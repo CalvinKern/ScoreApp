@@ -229,6 +229,111 @@ class GameModelTest {
     }
 
     @Test
+    fun toggleDeleteRoundsSwitchesTheModeAndDropsTheFocus() {
+        val model = GameModel.update(loadGame(settings(), listOf(1.0, 2.0, 3.0)), GameEvent.ScoreFocused(2))
+            .modelUnsafe()
+
+        val deleting = GameModel.update(model, GameEvent.ToggleDeleteRounds).modelUnsafe()
+        assertTrue(deleting.isDeletingRounds)
+        assertEquals(null, deleting.focusedScoreId)
+
+        assertFalse(GameModel.update(deleting, GameEvent.ToggleDeleteRounds).modelUnsafe().isDeletingRounds)
+    }
+
+    @Test
+    fun toggleDeleteRoundsKeepsTheNotesShowingForAfterward() {
+        val notes = GameModel.update(loadGame(settings(), listOf(1.0, 2.0, 3.0)), GameEvent.ToggleNotes).modelUnsafe()
+        val deleting = GameModel.update(notes, GameEvent.ToggleDeleteRounds).modelUnsafe()
+        val done = GameModel.update(deleting, GameEvent.ToggleDeleteRounds).modelUnsafe()
+
+        assertTrue(done.showNotes)
+    }
+
+    @Test
+    fun deleteRoundTakesItOutOfTheTotalsAndDeletesIt() {
+        val model = loadGame(settings(), listOf(1.0, 2.0, 3.0), listOf(10.0, 20.0, 30.0), listOf(5.0, 0.0, 0.0))
+        val next = GameModel.update(model, GameEvent.DeleteRound(2))
+
+        assertEquals(listOf(1L, 3L), next.modelUnsafe().rounds.map { it.id })
+        assertEquals(mapOf(1L to 6.0, 2L to 2.0, 3L to 3.0), next.modelUnsafe().playerTotals)
+        // Carol led before, with the deleted round
+        assertEquals(listOf(carol.id), model.leadPlayerIds)
+        assertEquals(listOf(alice.id), next.modelUnsafe().leadPlayerIds)
+        assertEquals(setOf(GameEffect.DeleteRound(model.rounds[1], 2, wasLastRound = false)), next.effects())
+    }
+
+    @Test
+    fun deletingTheLastRoundAsksForANewOne() {
+        val model = loadGame(settings(), listOf(1.0, 2.0, 3.0))
+        val next = GameModel.update(model, GameEvent.DeleteRound(1))
+
+        assertTrue(next.modelUnsafe().rounds.isEmpty())
+        assertEquals(setOf(GameEffect.DeleteRound(model.rounds[0], 1, wasLastRound = true)), next.effects())
+    }
+
+    @Test
+    fun deletingARoundAlreadyDeletedDoesNothing() {
+        val model = loadGame(settings(), listOf(1.0, 2.0, 3.0), listOf(10.0, 20.0, 30.0))
+        val deleted = GameModel.update(model, GameEvent.DeleteRound(2)).modelUnsafe()
+        val next = GameModel.update(deleted, GameEvent.DeleteRound(2))
+
+        assertFalse(next.hasModel())
+        assertTrue(next.effects().isEmpty())
+    }
+
+    @Test
+    fun deletingARoundCanUndoReachingTheTarget() {
+        val model = loadGame(settings(maxScore = 20.0), listOf(5.0, 0.0, 0.0), listOf(20.0, 0.0, 0.0))
+        assertTrue(model.isGoalReached)
+
+        assertFalse(GameModel.update(model, GameEvent.DeleteRound(2)).modelUnsafe().isGoalReached)
+    }
+
+    @Test
+    fun undoDeleteRoundRestoresIt() {
+        val model = loadGame(settings(), listOf(1.0, 2.0, 3.0), listOf(10.0, 20.0, 30.0))
+        val round = model.rounds[1]
+        val deleted = GameModel.update(model, GameEvent.DeleteRound(2)).modelUnsafe()
+        val next = GameModel.update(deleted, GameEvent.UndoDeleteRound(round, wasLastRound = false))
+
+        assertFalse(next.hasModel())
+        assertEquals(setOf(GameEffect.RestoreRound(1, round, replaceRoundId = null)), next.effects())
+    }
+
+    @Test
+    fun undoDeletingTheLastRoundReplacesTheEmptyRoundLeftInItsPlace() {
+        val model = loadGame(settings(), listOf(1.0, 2.0, 3.0))
+        val round = model.rounds[0]
+        // The game loads again with a new empty round once its last round is deleted
+        val empty = loadGame(settings(), listOf(0.0, 0.0, 0.0))
+        val next = GameModel.update(empty, GameEvent.UndoDeleteRound(round, wasLastRound = true))
+
+        assertEquals(setOf(GameEffect.RestoreRound(1, round, replaceRoundId = empty.rounds[0].id)), next.effects())
+    }
+
+    @Test
+    fun undoKeepsAnEmptyRoundThePlayerAdded() {
+        // The round after the deleted one was added and not played yet, so it's left alone
+        val model = loadGame(settings(), listOf(1.0, 2.0, 3.0), listOf(0.0, 0.0, 0.0))
+        val round = model.rounds[0]
+        val deleted = GameModel.update(model, GameEvent.DeleteRound(round.id!!)).modelUnsafe()
+        val next = GameModel.update(deleted, GameEvent.UndoDeleteRound(round, wasLastRound = false))
+
+        assertEquals(setOf(GameEffect.RestoreRound(1, round, replaceRoundId = null)), next.effects())
+    }
+
+    @Test
+    fun undoKeepsAnEmptyRoundThatHasANote() {
+        val model = loadGame(settings(), listOf(1.0, 2.0, 3.0))
+        val round = model.rounds[0]
+        val empty = loadGame(settings(), listOf(0.0, 0.0, 0.0))
+        val noted = GameModel.update(empty, GameEvent.UpdateNote(empty.rounds[0].id!!, bob.id!!, "Skipped")).modelUnsafe()
+        val next = GameModel.update(noted, GameEvent.UndoDeleteRound(round, wasLastRound = true))
+
+        assertEquals(setOf(GameEffect.RestoreRound(1, round, replaceRoundId = null)), next.effects())
+    }
+
+    @Test
     fun updateNoteKeepsTheNoteAndSavesIt() {
         val model = loadGame(settings(), listOf(1.0, 2.0, 3.0))
         val next = GameModel.update(model, GameEvent.UpdateNote(roundId = 1, playerId = 2, note = "Phase 3"))

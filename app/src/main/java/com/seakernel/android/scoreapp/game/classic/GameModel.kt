@@ -37,6 +37,19 @@ sealed class GameEvent {
 
     /** Switches the table between showing scores and showing each round's notes */
     data object ToggleNotes : GameEvent()
+
+    /** Starts or stops deleting rounds, where the table is read-only and each round has a delete button */
+    data object ToggleDeleteRounds : GameEvent()
+
+    /** Deletes a round, tapped while deleting rounds */
+    data class DeleteRound(val roundId: Long) : GameEvent()
+
+    /**
+     * Puts back a deleted round, from the deleted round's undo
+     *
+     * @param wasLastRound whether it was the game's last round, so an empty round took its place
+     */
+    data class UndoDeleteRound(val round: Round, val wasLastRound: Boolean) : GameEvent()
 }
 
 sealed class GameEffect {
@@ -46,11 +59,26 @@ sealed class GameEffect {
     data class SaveNote(val roundId: Long, val score: Score) : GameEffect()
     data class NewGame(val gameId: Long, val initialPlayerId: Long?) : GameEffect()
     data object ShowFinishGame : GameEffect()
+
+    /**
+     * @param roundNumber the round's position in the game, starting at 1, as the table showed it
+     * @param wasLastRound whether no rounds are left, so the game needs a new empty round
+     */
+    data class DeleteRound(val round: Round, val roundNumber: Int, val wasLastRound: Boolean) : GameEffect()
+
+    /**
+     * Saves the deleted round again as a new round, with its own number so it goes back in its place
+     *
+     * @param replaceRoundId the empty round that took the place of the last round deleted, deleted in its place
+     */
+    data class RestoreRound(val gameId: Long, val round: Round, val replaceRoundId: Long?) : GameEffect()
 }
 
 /**
  * @param focusedScoreId the score whose cell has focus, the score's or its note's (when [showNotes])
  * @param showNotes whether the table shows each round's notes instead of the scores
+ * @param isDeletingRounds whether the table is read-only, with a button to delete each round. The table shows the
+ * scores then, and goes back to the scores or the notes ([showNotes]) once done.
  */
 data class GameModel(
     val settings: GameSettings = GameSettings(),
@@ -60,6 +88,7 @@ data class GameModel(
     val focusedScoreId: Long? = null,
     val isGoalReached: Boolean = false,
     val showNotes: Boolean = false,
+    val isDeletingRounds: Boolean = false,
 ) {
 
     /**
@@ -73,6 +102,9 @@ data class GameModel(
     }
 
     companion object {
+
+        /** Nothing was entered for the score: no score, no input, and no note */
+        private fun Score.isBlank() = value == 0.0 && input == null && metadata.isEmpty()
 
         private fun calculateTotals(rounds: List<Round>): Map<Long, Double> {
             val totalsMap = mutableMapOf<Long, Double>()
@@ -303,6 +335,27 @@ data class GameModel(
                 }
                 // Focus is dropped, so no score or note is focused again as the table changes what it shows
                 GameEvent.ToggleNotes -> Next.next(model.copy(showNotes = !model.showNotes, focusedScoreId = null))
+                GameEvent.ToggleDeleteRounds ->
+                    Next.next(model.copy(isDeletingRounds = !model.isDeletingRounds, focusedScoreId = null))
+                is GameEvent.DeleteRound -> {
+                    // Taken out right away, so a second tap on the same round (before it's deleted) does nothing
+                    val index = model.rounds.indexOfFirst { it.id == event.roundId }
+                    if (index < 0) return Next.noChange()
+                    val rounds = model.rounds.toMutableList()
+                    val round = rounds.removeAt(index)
+                    Next.next(
+                        updateComputedFields(model.copy(rounds = rounds)),
+                        Effects.effects(GameEffect.DeleteRound(round, index + 1, rounds.isEmpty())),
+                    )
+                }
+                is GameEvent.UndoDeleteRound -> {
+                    val gameId = model.settings.id ?: return Next.noChange()
+                    // Deleting the last round left an empty one in its place, which the round goes back over (unless
+                    // it was played since). Any other empty round was added by the player, and stays.
+                    val placeholder = model.rounds.singleOrNull()
+                        ?.takeIf { round -> event.wasLastRound && round.scores.all { it.isBlank() } }
+                    Next.dispatch(Effects.effects(GameEffect.RestoreRound(gameId, event.round, placeholder?.id)))
+                }
                 is GameEvent.ScoreFocused -> Next.next(model.copy(focusedScoreId = event.scoreId))
                 is GameEvent.ScoreFocusLost -> {
                     if (model.focusedScoreId == event.scoreId) {

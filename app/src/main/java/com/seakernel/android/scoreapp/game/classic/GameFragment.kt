@@ -663,6 +663,20 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                         FinishGameDialog.newInstance()
                             .show(parentFragmentManager, FinishGameDialog::class.java.name)
                     }
+
+                    is GameEffect.DeleteRound -> {
+                        val repository = roundRepository ?: return // The screen closed first
+                        effect.round.id?.let { repository.deleteRounds(it) }
+                        // A game always has a round, so loading it again starts a new empty one
+                        if (effect.wasLastRound) eventConsumer.accept(GameEvent.RequestLoad)
+                        Unit
+                    }
+
+                    is GameEffect.RestoreRound -> {
+                        val repository = roundRepository ?: return
+                        repository.restoreRound(effect.gameId, effect.round, effect.replaceRoundId)
+                        eventConsumer.accept(GameEvent.RequestLoad)
+                    }
                 }.hashCode() // Exhaustive call
             }
 

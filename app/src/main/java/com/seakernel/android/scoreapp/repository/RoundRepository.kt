@@ -97,6 +97,16 @@ class RoundRepository(val context: Context) {
         )
     }
 
+    /**
+     * Saves a deleted round again, as a new round with new scores (keeping its number, dealer, scores and notes)
+     *
+     * @param replaceRoundId a round deleted in the same transaction, so the game is never left without a round
+     */
+    fun restoreRound(gameId: Long, round: Round, replaceRoundId: Long?): Round = database.runInTransaction<Round> {
+        replaceRoundId?.let { roundDao.deleteRoundsById(longArrayOf(it)) }
+        createRound(gameId, round)
+    }
+
     fun deleteRounds(vararg roundIds: Long) {
         roundDao.deleteRoundsById(longArrayOf(*roundIds))
     }
