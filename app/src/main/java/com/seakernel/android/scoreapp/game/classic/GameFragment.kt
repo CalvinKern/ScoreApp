@@ -44,6 +44,7 @@ import com.spotify.mobius.Connection
 import com.spotify.mobius.First
 import com.spotify.mobius.android.MobiusAndroid
 import com.spotify.mobius.functions.Consumer
+import com.spotify.mobius.runners.WorkRunners
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -87,7 +88,9 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
     private val binding get() = _binding!!
 
     init {
-        loop = createLoop(GameModel.Companion::update)
+        // Effects run one at a time, in the order they're made, instead of each on its own thread. Notes save with
+        // each letter typed, and saves finishing out of order could leave an older note saved.
+        loop = createLoop(GameModel.Companion::update).effectRunner { WorkRunners.singleThread() }
         controller = MobiusAndroid.controller(
             loop,
             GameModel.createDefault(),
@@ -645,11 +648,9 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                         }
                     }
 
-                    is GameEffect.SaveNote -> {
-                        roundRepository?.updateNote(effect.score)?.let {
-                            eventConsumer.accept(GameEvent.ScoreSaved(effect.roundId, it))
-                        }
-                    }
+                    // The model already has the note (see GameEvent.UpdateNote). Sending it back once saved would put
+                    // this note over any typed since, until their saves came back too.
+                    is GameEffect.SaveNote -> roundRepository?.updateNote(effect.score)
 
                     is GameEffect.NewGame -> runWhenStarted {
                         listener?.onNewGame(effect.gameId, effect.initialPlayerId)
