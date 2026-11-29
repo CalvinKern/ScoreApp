@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 >
 
-                <androidx.recyclerview.widget.RecyclerView
+                <com.seakernel.android.scoreapp.ui.LayoutSafeRecyclerView
                     android:id="@+id/nameRow"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -83,7 +83,7 @@
                 android:orientation="vertical"
                 >
 
-                <androidx.recyclerview.widget.RecyclerView
+                <com.seakernel.android.scoreapp.ui.LayoutSafeRecyclerView
                     android:id="@+id/scoreRows"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
@@ -101,7 +101,7 @@
                     />
 
                 <!-- Screen readers hear all the totals as one item, right after the add round button (see TotalsAdapter) -->
-                <androidx.recyclerview.widget.RecyclerView
+                <com.seakernel.android.scoreapp.ui.LayoutSafeRecyclerView
                     android:id="@+id/totalsRow"
                     android:importantForAccessibility="yes"
                     android:layout_width="match_parent"
