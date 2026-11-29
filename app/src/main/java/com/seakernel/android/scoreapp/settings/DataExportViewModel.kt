@@ -16,20 +16,24 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.threeten.bp.LocalDateTime
+import org.threeten.bp.ZonedDateTime
 import timber.log.Timber
 import java.io.IOException
 import java.io.OutputStream
 
 /** The files Settings can export the app's data to */
 enum class DataExport(val mimeType: String, val analyticsName: String) {
-    BACKUP(DatabaseExporter.BACKUP_MIME_TYPE, "backup");
+    BACKUP(DatabaseExporter.BACKUP_MIME_TYPE, "backup"),
+    SPREADSHEETS(DatabaseExporter.SPREADSHEETS_MIME_TYPE, "spreadsheets");
 
     fun fileName(time: LocalDateTime): String = when (this) {
         BACKUP -> ExportFileNames.backup(time)
+        SPREADSHEETS -> ExportFileNames.spreadsheets(time)
     }
 
     fun write(exporter: DatabaseExporter, out: OutputStream) = when (this) {
         BACKUP -> exporter.exportBackup(out)
+        SPREADSHEETS -> exporter.exportSpreadsheets(out, ZonedDateTime.now())
     }
 }
 

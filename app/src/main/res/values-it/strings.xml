@@ -174,4 +174,7 @@
     <string name="settingsExportBackupSummary">Salva una copia di tutte le partite</string>
     <string name="exportBackupSaved">Backup salvato</string>
     <string name="exportFailed">Esportazione non riuscita. Riprova.</string>
+    <string name="settingsExportSpreadsheetTitle">Esporta per fogli di calcolo (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">Da visualizzare in un foglio di calcolo. Non può essere reimportato in Score Pad.</string>
+    <string name="exportSpreadsheetSaved">Esportazione per fogli di calcolo salvata</string>
 </resources>

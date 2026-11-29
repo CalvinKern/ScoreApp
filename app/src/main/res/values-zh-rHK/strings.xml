@@ -149,4 +149,7 @@
     <string name="settingsExportBackupSummary">儲存所有遊戲的副本</string>
     <string name="exportBackupSaved">已儲存備份</string>
     <string name="exportFailed">匯出失敗，請重試。</string>
+    <string name="settingsExportSpreadsheetTitle">匯出為試算表 (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">用於在試算表應用程式中查看，無法匯入回 Score Pad。</string>
+    <string name="exportSpreadsheetSaved">已儲存試算表匯出</string>
 </resources>

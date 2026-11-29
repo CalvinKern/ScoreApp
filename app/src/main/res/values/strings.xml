@@ -62,6 +62,9 @@
     <string name="settingsExportBackupSummary">Save a copy of all your games</string>
     <string name="exportBackupSaved">Backup saved</string>
     <string name="exportFailed">Couldn\'t export. Try again.</string>
+    <string name="settingsExportSpreadsheetTitle">Export for Spreadsheets (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">To view in a spreadsheet app. Can\'t be imported back into Score Pad.</string>
+    <string name="exportSpreadsheetSaved">Spreadsheet export saved</string>
 
     <!--Create Game Screen-->
     <string name="gameCreateTitle">New Game</string>

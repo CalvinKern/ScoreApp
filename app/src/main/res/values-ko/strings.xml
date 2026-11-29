@@ -168,4 +168,7 @@
     <string name="settingsExportBackupSummary">모든 게임의 사본 저장</string>
     <string name="exportBackupSaved">백업을 저장했습니다</string>
     <string name="exportFailed">내보내지 못했습니다. 다시 시도하세요.</string>
+    <string name="settingsExportSpreadsheetTitle">스프레드시트용으로 내보내기(CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">스프레드시트 앱에서 보기 위한 파일입니다. Score Pad로 다시 가져올 수 없습니다.</string>
+    <string name="exportSpreadsheetSaved">스프레드시트용 파일을 저장했습니다</string>
 </resources>

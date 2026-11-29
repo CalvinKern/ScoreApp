@@ -149,4 +149,7 @@
     <string name="settingsExportBackupSummary">すべてのゲームのコピーを保存</string>
     <string name="exportBackupSaved">バックアップを保存しました</string>
     <string name="exportFailed">エクスポートできませんでした。もう一度お試しください。</string>
+    <string name="settingsExportSpreadsheetTitle">スプレッドシート用にエクスポート (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">スプレッドシートアプリで見るためのものです。Score Pad に再びインポートすることはできません。</string>
+    <string name="exportSpreadsheetSaved">スプレッドシート用のエクスポートを保存しました</string>
 </resources>

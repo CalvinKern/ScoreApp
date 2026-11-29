@@ -155,4 +155,7 @@
     <string name="settingsExportBackupSummary">Salvar uma cópia de todos os jogos</string>
     <string name="exportBackupSaved">Backup salvo</string>
     <string name="exportFailed">Falha ao exportar. Tente novamente.</string>
+    <string name="settingsExportSpreadsheetTitle">Exportar para planilhas (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">Para ver em um app de planilhas. Não pode ser importado de volta no Score Pad.</string>
+    <string name="exportSpreadsheetSaved">Exportação para planilhas salva</string>
 </resources>

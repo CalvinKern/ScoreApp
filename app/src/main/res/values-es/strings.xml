@@ -155,4 +155,7 @@
     <string name="settingsExportBackupSummary">Guardar una copia de todos los juegos</string>
     <string name="exportBackupSaved">Copia de seguridad guardada</string>
     <string name="exportFailed">No se pudo exportar. Inténtalo de nuevo.</string>
+    <string name="settingsExportSpreadsheetTitle">Exportar para hojas de cálculo (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">Para ver en una hoja de cálculo. No se puede volver a importar en Score Pad.</string>
+    <string name="exportSpreadsheetSaved">Exportación para hojas de cálculo guardada</string>
 </resources>

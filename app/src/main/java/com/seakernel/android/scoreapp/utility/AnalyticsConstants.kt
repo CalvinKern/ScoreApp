@@ -43,7 +43,7 @@ object AnalyticsConstants {
         const val ITEM_NAME = FirebaseAnalytics.Param.ITEM_NAME
         const val MESSAGE = FirebaseAnalytics.Param.CONTENT
         const val ENABLED = "enabled"
-        const val EXPORT_TYPE = "export_type" // Which export, like backup (see DataExport)
+        const val EXPORT_TYPE = "export_type" // Which export: backup or spreadsheets (see DataExport)
     }
 
     sealed class ScreenName(val value: String) {

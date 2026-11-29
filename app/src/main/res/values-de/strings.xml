@@ -152,4 +152,7 @@
     <string name="settingsExportBackupSummary">Eine Kopie aller Spiele speichern</string>
     <string name="exportBackupSaved">Sicherung gespeichert</string>
     <string name="exportFailed">Export fehlgeschlagen. Bitte erneut versuchen.</string>
+    <string name="settingsExportSpreadsheetTitle">Für Tabellen exportieren (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">Zum Ansehen in einer Tabellen-App. Kann nicht wieder in Score Pad importiert werden.</string>
+    <string name="exportSpreadsheetSaved">Tabellen-Export gespeichert</string>
 </resources>

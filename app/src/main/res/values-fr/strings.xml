@@ -155,4 +155,7 @@
     <string name="settingsExportBackupSummary">Enregistrer une copie de toutes les parties</string>
     <string name="exportBackupSaved">Sauvegarde enregistrée</string>
     <string name="exportFailed">Échec de l\'export. Réessayez.</string>
+    <string name="settingsExportSpreadsheetTitle">Exporter pour tableur (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">Pour consulter dans un tableur. Ne peut pas être réimporté dans Score Pad.</string>
+    <string name="exportSpreadsheetSaved">Export pour tableur enregistré</string>
 </resources>

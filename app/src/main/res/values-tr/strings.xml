@@ -171,4 +171,7 @@
     <string name="settingsExportBackupSummary">Tüm oyunlarınızın bir kopyasını kaydedin</string>
     <string name="exportBackupSaved">Yedek kaydedildi</string>
     <string name="exportFailed">Dışa aktarılamadı. Tekrar deneyin.</string>
+    <string name="settingsExportSpreadsheetTitle">Elektronik Tablolar İçin Dışa Aktar (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">Bir elektronik tablo uygulamasında görüntülemek için. Score Pad\'e geri aktarılamaz.</string>
+    <string name="exportSpreadsheetSaved">Elektronik tablo dışa aktarımı kaydedildi</string>
 </resources>

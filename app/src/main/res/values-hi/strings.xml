@@ -152,4 +152,7 @@
     <string name="settingsExportBackupSummary">अपने सभी खेलों की एक कॉपी सहेजें</string>
     <string name="exportBackupSaved">बैकअप सहेजा गया</string>
     <string name="exportFailed">एक्सपोर्ट नहीं हो सका। फिर से कोशिश करें।</string>
+    <string name="settingsExportSpreadsheetTitle">स्प्रेडशीट के लिए एक्सपोर्ट करें (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">स्प्रेडशीट ऐप में देखने के लिए। इसे Score Pad में वापस इंपोर्ट नहीं किया जा सकता।</string>
+    <string name="exportSpreadsheetSaved">स्प्रेडशीट एक्सपोर्ट सहेजा गया</string>
 </resources>

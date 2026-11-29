@@ -155,4 +155,7 @@
     <string name="settingsExportBackupSummary">Salvează o copie a tuturor jocurilor</string>
     <string name="exportBackupSaved">Backup salvat</string>
     <string name="exportFailed">Exportul a eșuat. Încercați din nou.</string>
+    <string name="settingsExportSpreadsheetTitle">Exportă pentru foi de calcul (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">Pentru vizualizare într-o foaie de calcul. Nu poate fi importat înapoi în Score Pad.</string>
+    <string name="exportSpreadsheetSaved">Exportul pentru foi de calcul a fost salvat</string>
 </resources>

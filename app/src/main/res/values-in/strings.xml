@@ -149,4 +149,7 @@
     <string name="settingsExportBackupSummary">Simpan salinan semua permainan Anda</string>
     <string name="exportBackupSaved">Cadangan disimpan</string>
     <string name="exportFailed">Gagal mengekspor. Coba lagi.</string>
+    <string name="settingsExportSpreadsheetTitle">Ekspor untuk Spreadsheet (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">Untuk dilihat di aplikasi spreadsheet. Tidak dapat diimpor kembali ke Score Pad.</string>
+    <string name="exportSpreadsheetSaved">Ekspor spreadsheet disimpan</string>
 </resources>

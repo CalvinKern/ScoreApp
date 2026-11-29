@@ -149,4 +149,7 @@
     <string name="settingsExportBackupSummary">保存所有游戏的副本</string>
     <string name="exportBackupSaved">备份已保存</string>
     <string name="exportFailed">导出失败，请重试。</string>
+    <string name="settingsExportSpreadsheetTitle">导出为电子表格 (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">用于在电子表格应用中查看，无法导入回 Score Pad。</string>
+    <string name="exportSpreadsheetSaved">电子表格导出已保存</string>
 </resources>

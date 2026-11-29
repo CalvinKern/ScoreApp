@@ -51,6 +51,9 @@ class SettingsFragment : Fragment() {
     private val chooseBackupFile = registerForActivityResult(
         ActivityResultContracts.CreateDocument(DataExport.BACKUP.mimeType)
     ) { uri -> exportTo(DataExport.BACKUP, uri) }
+    private val chooseSpreadsheetsFile = registerForActivityResult(
+        ActivityResultContracts.CreateDocument(DataExport.SPREADSHEETS.mimeType)
+    ) { uri -> exportTo(DataExport.SPREADSHEETS, uri) }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -123,10 +126,11 @@ class SettingsFragment : Fragment() {
 
     private fun initBackup() {
         binding.exportBackupRow.setOnClickWhileShown { chooseExportFile(DataExport.BACKUP) }
+        binding.exportSpreadsheetsRow.setOnClickWhileShown { chooseExportFile(DataExport.SPREADSHEETS) }
 
         // One export at a time, they're quick
         exportViewModel.isExporting().observe(viewLifecycleOwner) { exporting ->
-            for (row in listOf(binding.exportBackupRow)) {
+            for (row in listOf(binding.exportBackupRow, binding.exportSpreadsheetsRow)) {
                 row.isEnabled = !exporting
                 row.alpha = if (exporting) DISABLED_ALPHA else 1f
             }
@@ -137,6 +141,7 @@ class SettingsFragment : Fragment() {
     private fun chooseExportFile(export: DataExport) {
         val launcher = when (export) {
             DataExport.BACKUP -> chooseBackupFile
+            DataExport.SPREADSHEETS -> chooseSpreadsheetsFile
         }
         try {
             launcher.launch(export.fileName(LocalDateTime.now()))
@@ -164,6 +169,7 @@ class SettingsFragment : Fragment() {
         val message = if (result.succeeded) {
             when (result.export) {
                 DataExport.BACKUP -> R.string.exportBackupSaved
+                DataExport.SPREADSHEETS -> R.string.exportSpreadsheetSaved
             }
         } else {
             R.string.exportFailed
