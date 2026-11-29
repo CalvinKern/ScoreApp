@@ -494,10 +494,10 @@ class ScoreViewHolder(
      * saved as 0, and showing the input in the error color makes the mistake easy to spot and fix.
      */
     private fun showSavedScore(score: Score) {
-        val input = score.input
-        hasInvalidInput = input != null && CalculatorUtils.eval(input) == null
-        if (input != null && hasInvalidInput) {
-            setScoreText(CalculatorUtils.toDisplayInput(input, itemView.context))
+        val invalidInput = score.invalidInput()
+        hasInvalidInput = invalidInput != null
+        if (invalidInput != null) {
+            setScoreText(CalculatorUtils.toDisplayInput(invalidInput, itemView.context))
             binding.playerScore.setTextColor(itemView.context.themeColor(R.attr.colorError))
         } else {
             setScoreText(formatScore(score.value))
@@ -712,7 +712,7 @@ class NoteViewHolder(parent: ViewGroup) : BaseViewHolder<HolderScoreRowNoteBindi
  *
  * @param roundNumber the round's position in the game, starting at 1
  */
-private fun decorateCell(cell: View, border: View, isDealer: Boolean, isCurrentDealer: Boolean, roundNumber: Int) {
+internal fun decorateCell(cell: View, border: View, isDealer: Boolean, isCurrentDealer: Boolean, roundNumber: Int) {
     border.setBackgroundResource(
         when {
             !isDealer -> 0
@@ -720,6 +720,14 @@ private fun decorateCell(cell: View, border: View, isDealer: Boolean, isCurrentD
             else -> R.drawable.border_dealer_past
         }
     )
+    decorateRow(cell, roundNumber)
+}
+
+/** What was typed for the score when it couldn't be calculated (e.g. dividing by zero), which saves it as 0 */
+internal fun Score.invalidInput(): String? = input?.takeIf { CalculatorUtils.eval(it) == null }
+
+/** Every other row a slightly gray background, see [decorateCell] */
+internal fun decorateRow(row: View, roundNumber: Int) {
     val background = if (roundNumber % 2 == 1) R.attr.colorSurfaceContainer else R.attr.colorSurface
-    cell.setBackgroundColor(cell.context.themeColor(background))
+    row.setBackgroundColor(row.context.themeColor(background))
 }

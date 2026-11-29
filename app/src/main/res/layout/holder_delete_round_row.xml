@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A round while deleting rounds: its delete button, then its scores, read-only (see DeleteRoundsAdapter) -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    >
+
+    <!-- As wide as the space kept before the names and totals, so each name stays above its scores -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/deleteRoundButton"
+        style="@style/Widget.Material3Expressive.Button.IconButton.Standard"
+        android:layout_width="@dimen/min_touch_size"
+        android:layout_height="@dimen/min_touch_size"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        app:icon="@drawable/ic_delete"
+        app:iconGravity="textStart"
+        app:iconTint="?attr/colorError"
+        tools:ignore="ContentDescription"
+        />
+
+    <!-- Filled with a cell for each player's score (holder_score_row_data) -->
+    <LinearLayout
+        android:id="@+id/scoreCells"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        />
+</LinearLayout>

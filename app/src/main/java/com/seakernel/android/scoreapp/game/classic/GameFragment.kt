@@ -16,10 +16,13 @@ import androidx.core.view.ViewGroupCompat
 import androidx.core.view.isVisible
 import androidx.core.view.marginEnd
 import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePaddingRelative
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.seakernel.android.scoreapp.R
 import com.seakernel.android.scoreapp.calculator.CalculatorKeyboardView
 import com.seakernel.android.scoreapp.data.Game
@@ -77,6 +80,9 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
 
     // The number of players the score table is sized for
     private var tablePlayerCount = 0
+
+    // The width of the column before the players, for the delete buttons while deleting rounds
+    private var tableStartWidth = 0
 
     // The window's keyboard mode before this screen hid the keyboard, restored when leaving
     private var originalSoftInputMode: Int? = null
@@ -292,6 +298,37 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
     }
 
     /**
+     * Makes room before the names and totals for the column of delete buttons while deleting rounds, so each name
+     * stays above its scores
+     */
+    private fun updateTableStart(isDeletingRounds: Boolean) {
+        val binding = _binding ?: return
+        // The delete button's width (holder_delete_round_row)
+        tableStartWidth = if (isDeletingRounds) resources.getDimensionPixelSize(R.dimen.min_touch_size) else 0
+        listOf(binding.nameRow, binding.totalsRow).forEach { row -> row.updatePaddingRelative(start = tableStartWidth) }
+        applyTableWidth()
+    }
+
+    /** The round at the top of the table, and how far its row is from the top (negative when partly scrolled away) */
+    private fun firstVisibleRound(): Pair<Int, Int>? {
+        val rows = _binding?.scoreRows ?: return null
+        val manager = rows.layoutManager as? LinearLayoutManager ?: return null
+        val position = manager.findFirstVisibleItemPosition().takeIf { it != RecyclerView.NO_POSITION } ?: return null
+        val top = manager.findViewByPosition(position)?.top ?: return null
+        return position / manager.positionsPerRound to top - rows.paddingTop
+    }
+
+    /** Scrolls the table back to [firstVisibleRound]'s round, now laid out the other way */
+    private fun scrollToRound(roundIndex: Int, offset: Int, roundCount: Int) {
+        val manager = _binding?.scoreRows?.layoutManager as? LinearLayoutManager ?: return
+        if (roundCount == 0) return
+        manager.scrollToPositionWithOffset(roundIndex.coerceAtMost(roundCount - 1) * manager.positionsPerRound, offset)
+    }
+
+    /** A position for each score in the grid of scores, or one for each round's row while deleting rounds */
+    private val LinearLayoutManager.positionsPerRound get() = (this as? GridLayoutManager)?.spanCount ?: 1
+
+    /**
      * For the keypad beside the table: shows its container only together with it (an empty one would still keep
      * clear of the screen edge), and moves the end of the names and scores to the keypad's side while it shows
      */
@@ -339,7 +376,7 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
 
         // Scaled by the font scale directly, since large sp values barely grow with nonlinear font scaling
         val minColumnWidth = MIN_COLUMN_WIDTH_DP * resources.displayMetrics.density * resources.configuration.fontScale
-        val tableWidth = max(screenWidth, (tablePlayerCount * minColumnWidth).toInt())
+        val tableWidth = max(screenWidth, tableStartWidth + (tablePlayerCount * minColumnWidth).toInt())
         listOf(binding.nameRow, binding.scoreRows, binding.totalsRow).forEach { row ->
             if (row.layoutParams.width != tableWidth) {
                 row.updateLayoutParams { width = tableWidth }
@@ -454,13 +491,90 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                 val notesChanged = model.showNotes != lastModel?.showNotes
                 if (model.settings != lastModel?.settings || notesChanged) updateNotesAction(model)
 
+                if (model.settings.players.isNotEmpty() && model.settings != lastModel?.settings) {
+                    setupHeaderAndFooter(model)
+                }
+
+                // Switching between deleting rounds and the scores keeps the same rounds at the top of the table
+                val deletingChanged = model.isDeletingRounds != lastModel?.isDeletingRounds
+                val firstRound = if (deletingChanged && lastModel != null) firstVisibleRound() else null
+                if (deletingChanged) updateTableStart(model.isDeletingRounds)
+
+                if (model.isDeletingRounds) {
+                    showDeleteRounds(model, eventConsumer, isFirstLoad)
+                } else {
+                    showScores(model, eventConsumer, isFirstLoad, notesChanged || deletingChanged)
+                }
+                firstRound?.let { (roundIndex, offset) -> scrollToRound(roundIndex, offset, model.rounds.size) }
+
+                val totalsAdapter = TotalsAdapter(
+                    model.settings.players,
+                    model.playerTotals,
+                    model.leadPlayerIds,
+                )
+                binding.totalsRow.swapAdapter(totalsAdapter, false)
+                binding.totalsRow.contentDescription = totalsAdapter.describe(requireContext())
+                lastLeadPlayerIds = model.leadPlayerIds
+
+                val currentSingleLeadId = if (lastLeadPlayerIds.size == 1) lastLeadPlayerIds[0] else null
+                pendingSingleLeadId = currentSingleLeadId
+
+                if (isFirstLoad || model.isDeletingRounds || deletingChanged) {
+                    // Deleting a round can change who leads, or reach the target (by deleting a negative round),
+                    // which isn't worth celebrating
+                    lastCelebratedPlayerId = currentSingleLeadId
+                    if (!isFirstLoad) {
+                        confettiJob?.cancel()
+                        wasGoalScoreReached = model.hasReachedGoalScore()
+                    }
+                } else {
+                    val focusLost = lastModel?.focusedScoreId != null && model.focusedScoreId == null
+                    val scoreChanged = model.rounds != lastModel?.rounds
+
+                    if (focusLost) {
+                        confettiJob?.cancel()
+                        // The keypad hides a moment after the score loses focus, moving the totals down, so the
+                        // confetti waits for that to come from where the total ends up
+                        triggerConfettiIfChanged(celebrateAfterMs = CalculatorKeyboardView.HIDE_DELAY_MS)
+                    } else if (scoreChanged) {
+                        confettiJob?.cancel()
+                        confettiJob = lifecycleScope.launch {
+                            delay(CONFETTI_DEBOUNCE_MS.milliseconds)
+                            triggerConfettiIfChanged()
+                        }
+                    }
+                }
+
+                lastModel = model
+            }
+
+            /** The table while deleting rounds: a row for each round, with its delete button (see DeleteRoundsAdapter) */
+            private fun showDeleteRounds(model: GameModel, eventConsumer: Consumer<GameEvent>, isFirstLoad: Boolean) {
+                val rows = binding.scoreRows
+                if (rows.layoutManager == null || rows.layoutManager is GridLayoutManager) {
+                    rows.layoutManager = LinearLayoutManager(requireContext())
+                }
+                rows.swapAdapter(DeleteRoundsAdapter(model.settings.hasDealer, model.rounds, eventConsumer), false)
+                if (isFirstLoad && model.rounds.isNotEmpty()) {
+                    // The same as the scores: the last rounds are the likely ones to delete
+                    rows.post { _binding?.scoreRows?.scrollToPosition(model.rounds.lastIndex) }
+                }
+            }
+
+            /**
+             * The table of scores (or notes) to play with
+             *
+             * @param tableSwitched whether the table showed the notes, or was deleting rounds, which aren't rounds added
+             */
+            private fun showScores(
+                model: GameModel,
+                eventConsumer: Consumer<GameEvent>,
+                isFirstLoad: Boolean,
+                tableSwitched: Boolean,
+            ) {
                 var manager = binding.scoreRows.layoutManager as? GridLayoutManager
                 val oldSpanCount = manager?.spanCount
                 if (model.settings.players.isNotEmpty()) {
-                    if (model.settings != lastModel?.settings) {
-                        setupHeaderAndFooter(model)
-                    }
-
                     val spanCount = model.settings.players.size
                     if (oldSpanCount != spanCount) {
                         // Reset the layout manager if the number of players has changed
@@ -495,8 +609,8 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                 )
                 val newCount = binding.scoreRows.adapter!!.itemCount
 
-                // Switching from the notes back to the scores brings back the add round button, which isn't a new round
-                val addedRound = !notesChanged && oldCount in 2 until newCount
+                // The add round button coming back with the scores isn't a new round either
+                val addedRound = !tableSwitched && oldCount in 2 until newCount
                 if ((isFirstLoad && newCount > 0) || (addedRound && oldSpanCount == model.settings.players.size)) {
                     // When a new round is being inserted, or it's the first load, scroll to the bottom so that new rounds can be added (likely action when loading up the game again)
                     binding.scoreRows.post {
@@ -505,40 +619,6 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                         }
                     }
                 }
-
-                val totalsAdapter = TotalsAdapter(
-                    model.settings.players,
-                    model.playerTotals,
-                    model.leadPlayerIds,
-                )
-                binding.totalsRow.swapAdapter(totalsAdapter, false)
-                binding.totalsRow.contentDescription = totalsAdapter.describe(requireContext())
-                lastLeadPlayerIds = model.leadPlayerIds
-
-                val currentSingleLeadId = if (lastLeadPlayerIds.size == 1) lastLeadPlayerIds[0] else null
-                pendingSingleLeadId = currentSingleLeadId
-
-                if (isFirstLoad) {
-                    lastCelebratedPlayerId = currentSingleLeadId
-                } else {
-                    val focusLost = lastModel?.focusedScoreId != null && model.focusedScoreId == null
-                    val scoreChanged = model.rounds != lastModel?.rounds
-
-                    if (focusLost) {
-                        confettiJob?.cancel()
-                        // The keypad hides a moment after the score loses focus, moving the totals down, so the
-                        // confetti waits for that to come from where the total ends up
-                        triggerConfettiIfChanged(celebrateAfterMs = CalculatorKeyboardView.HIDE_DELAY_MS)
-                    } else if (scoreChanged) {
-                        confettiJob?.cancel()
-                        confettiJob = lifecycleScope.launch {
-                            delay(CONFETTI_DEBOUNCE_MS.milliseconds)
-                            triggerConfettiIfChanged()
-                        }
-                    }
-                }
-
-                lastModel = model
             }
 
             /**
