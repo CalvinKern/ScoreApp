@@ -409,8 +409,9 @@ class ScoreViewHolder(
                 if (scoreId != _focusedScoreId) {
                     // Wait one frame, then double check if the cell still has focus
                     //  If a deleted round was focused, it will be  given to the first cell in the recycler view, when we should wait for the intended cell to be focused
+                    // The table may be gone by then too (see below), and its game no longer listens
                     binding.playerScore.post {
-                        if (binding.playerScore.hasFocus()) {
+                        if (binding.playerScore.isAttachedToWindow && binding.playerScore.hasFocus()) {
                             _eventConsumer?.accept(GameEvent.ScoreFocused(scoreId))
                         }
                     }
@@ -430,9 +431,12 @@ class ScoreViewHolder(
         // Handle Focus Persistence and Automatic Focus
         if (score.id == focusedScoreId) {
             if (!binding.playerScore.hasFocus()) {
+                // Leaving the game can take the table off the screen before this runs (it isn't recycled then, so it
+                // still has its score). A cell off the screen doesn't take focus.
                 binding.playerScore.post {
-                    if (_score?.id == _focusedScoreId && !binding.playerScore.hasFocus()) {
-                        binding.playerScore.requestFocus()
+                    val cell = binding.playerScore
+                    if (cell.isAttachedToWindow && _score?.id == _focusedScoreId && !cell.hasFocus()) {
+                        cell.requestFocus()
                     }
                 }
             }
@@ -624,7 +628,9 @@ class NoteViewHolder(parent: ViewGroup) : BaseViewHolder<HolderScoreRowNoteBindi
             if (hasFocus) {
                 note.setSelection(note.length())
                 // Once the focus has settled (see ScoreViewHolder)
-                note.post { if (note.hasFocus()) _eventConsumer?.accept(GameEvent.ScoreFocused(score.id)) }
+                note.post {
+                    if (note.isAttachedToWindow && note.hasFocus()) _eventConsumer?.accept(GameEvent.ScoreFocused(score.id))
+                }
             } else {
                 _eventConsumer?.accept(GameEvent.ScoreFocusLost(score.id))
             }
@@ -659,7 +665,9 @@ class NoteViewHolder(parent: ViewGroup) : BaseViewHolder<HolderScoreRowNoteBindi
         // Keeps the focus on the same note as the table changes (see ScoreViewHolder)
         if (score.id == focusedScoreId) {
             if (!note.hasFocus()) {
-                note.post { if (_score?.id == _focusedScoreId && !note.hasFocus()) note.requestFocus() }
+                note.post {
+                    if (note.isAttachedToWindow && _score?.id == _focusedScoreId && !note.hasFocus()) note.requestFocus()
+                }
             }
         } else if (focusedScoreId != null && note.hasFocus()) {
             note.clearFocus()
