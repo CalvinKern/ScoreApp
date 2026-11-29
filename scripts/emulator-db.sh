@@ -29,6 +29,7 @@ DEVICE_TMP="/data/local/tmp/$DB_NAME.restore"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKUP_DIR="${BACKUP_DIR:-$REPO_ROOT/db-backups}"
+BACKUP_PREFIX="score_pad" # The app's name as users see it, rather than the database's name
 SEED_SQL="$REPO_ROOT/scripts/test-data/seed.sql"
 SCHEMA_DIR="$REPO_ROOT/app/schemas/com.seakernel.android.scoreapp.database.AppDatabase"
 
@@ -138,7 +139,7 @@ cmd_backup() {
     device_has_db || die "The app has no database yet, open it once first."
     mkdir -p "$BACKUP_DIR"
 
-    file="$BACKUP_DIR/$DB_NAME-$(date +%Y%m%d-%H%M%S).db"
+    file="$BACKUP_DIR/$BACKUP_PREFIX-$(date +%Y%m%d-%H%M%S).db"
     pull_db "$file"
     version="$(db_version "$file")"
     local named="${file%.db}-v$version${label:+-$label}.db"
