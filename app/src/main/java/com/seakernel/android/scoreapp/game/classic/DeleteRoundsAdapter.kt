@@ -38,12 +38,20 @@ class DeleteRoundsAdapter(
 
     override fun getItemCount(): Int = rounds.size
 
+    // The table's views are kept for reuse when it switches adapters, so this can't be a score cell's type
+    override fun getItemViewType(position: Int): Int = VIEW_TYPE_DELETE_ROUND
+
     override fun getItemId(position: Int): Long = rounds[position].id ?: RecyclerView.NO_ID
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = DeleteRoundViewHolder(parent)
 
     override fun onBindViewHolder(holder: DeleteRoundViewHolder, position: Int) {
         holder.bind(hasDealer, rounds, position, eventConsumer)
+    }
+
+    private companion object {
+        // After GameScoreAdapter's view types
+        const val VIEW_TYPE_DELETE_ROUND = 100
     }
 }
 

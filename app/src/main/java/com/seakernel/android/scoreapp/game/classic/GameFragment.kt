@@ -14,6 +14,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.core.view.MenuItemCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.ViewGroupCompat
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import androidx.core.view.marginEnd
@@ -343,6 +344,19 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
         applyTableWidth()
     }
 
+    /**
+     * Lets go of the focus in the table as it switches between deleting rounds and the scores. Otherwise the table
+     * hands it to whatever ends up in the same place, e.g. from a delete button (focused with a keyboard, or by Back's
+     * key) to a score, which would then be edited without being tapped.
+     */
+    private fun dropTableFocus() {
+        val rows = _binding?.scoreRows ?: return
+        rows.findFocus()?.clearFocus()
+        rows.preserveFocusAfterLayout = false
+        // Back to keeping the focused score as the table changes, once it has laid out the other way
+        rows.doOnNextLayout { rows.preserveFocusAfterLayout = true }
+    }
+
     /** The round at the top of the table, and how far its row is from the top (negative when partly scrolled away) */
     private fun firstVisibleRound(): Pair<Int, Int>? {
         val rows = _binding?.scoreRows ?: return null
@@ -537,7 +551,10 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
 
                 // Switching between deleting rounds and the scores keeps the same rounds at the top of the table
                 val firstRound = if (deletingChanged && lastModel != null) firstVisibleRound() else null
-                if (deletingChanged) updateTableStart(model.isDeletingRounds)
+                if (deletingChanged) {
+                    updateTableStart(model.isDeletingRounds)
+                    if (lastModel != null) dropTableFocus()
+                }
 
                 if (model.isDeletingRounds) {
                     showDeleteRounds(model, eventConsumer, isFirstLoad)
