@@ -12,7 +12,9 @@ import com.seakernel.android.scoreapp.data.Round
 import com.seakernel.android.scoreapp.databinding.HolderDeleteRoundRowBinding
 import com.seakernel.android.scoreapp.databinding.HolderScoreRowDataBinding
 import com.seakernel.android.scoreapp.ui.BaseViewHolder
+import com.seakernel.android.scoreapp.utility.AnalyticsConstants
 import com.seakernel.android.scoreapp.utility.ScoreFormat
+import com.seakernel.android.scoreapp.utility.logEvent
 import com.seakernel.android.scoreapp.utility.themeColor
 import com.spotify.mobius.functions.Consumer
 
@@ -87,7 +89,9 @@ class DeleteRoundViewHolder(parent: ViewGroup) : BaseViewHolder<HolderDeleteRoun
             },
         )
         binding.deleteRoundButton.setOnClickListener {
-            round.id?.let { eventConsumer?.accept(GameEvent.DeleteRound(it)) }
+            val roundId = round.id ?: return@setOnClickListener
+            logEvent(AnalyticsConstants.Event.ROUND_DELETED)
+            eventConsumer?.accept(GameEvent.DeleteRound(roundId))
         }
     }
 

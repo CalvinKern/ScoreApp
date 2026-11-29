@@ -36,6 +36,16 @@
         app:iconTint="?attr/colorOnSurfaceVariant"
         />
 
+    <!-- The only action while deleting rounds, and hidden otherwise (see GameFragment) -->
+    <item
+        android:id="@+id/actionDoneDeletingRounds"
+        android:title="@string/doneDeletingRounds"
+        android:visible="false"
+        app:showAsAction="always"
+        android:icon="@drawable/ic_check"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        />
+
     <item
         android:id="@+id/actionDeleteRounds"
         android:title="@string/deleteRounds"

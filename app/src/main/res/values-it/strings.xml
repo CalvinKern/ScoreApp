@@ -164,5 +164,4 @@
 
     <!--Delete Round Dialog-->
     <string name="deleteRounds">Elimina round</string>
-    <string name="deleteRoundItem">Round %d</string>
 </resources>

@@ -161,5 +161,4 @@
 
     <!--Delete Round Dialog-->
     <string name="deleteRounds">Turları Sil</string>
-    <string name="deleteRoundItem">Tur %d</string>
 </resources>

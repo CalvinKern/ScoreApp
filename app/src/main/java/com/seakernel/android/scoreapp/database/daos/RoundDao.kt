@@ -24,9 +24,6 @@ interface RoundDao {
     @Query("SELECT * FROM ${RoundEntity.TABLE_NAME} WHERE ${RoundEntity.COLUMN_ID} = :id")
     fun getRound(id: Long): RoundEntity
 
-    @Query("SELECT ${RoundEntity.COLUMN_ID} FROM ${RoundEntity.TABLE_NAME} WHERE ${RoundEntity.COLUMN_GAME_ID} = :gameId ORDER BY ${RoundEntity.COLUMN_ROUND_NUMBER}, ${RoundEntity.COLUMN_ID}")
-    fun getRoundIds(gameId: Long): List<Long>
-
     @Update(onConflict = OnConflictStrategy.REPLACE)
     fun update(round: RoundEntity)
 

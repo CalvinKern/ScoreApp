@@ -17,10 +17,6 @@ class RoundRepository(val context: Context) {
     private val database = AppDatabase.getInstance(context)
     private val roundDao = database.roundDao()
 
-    fun getRoundIds(gameId: Long): List<Long> {
-        return roundDao.getRoundIds(gameId)
-    }
-
     /** Saves the round and its scores together, so a failure can't leave a round with missing scores */
     fun addOrUpdateRound(gameId: Long, round: Round): Round = database.runInTransaction<Round> {
         if (round.id == null) {

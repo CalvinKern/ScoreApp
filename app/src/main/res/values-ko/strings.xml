@@ -158,5 +158,4 @@
 
     <!--Delete Round Dialog-->
     <string name="deleteRounds">라운드 삭제</string>
-    <string name="deleteRoundItem">%d라운드</string>
 </resources>

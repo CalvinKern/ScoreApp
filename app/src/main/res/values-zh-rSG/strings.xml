@@ -98,7 +98,6 @@
     <string name="settingsVersionTitle">版本</string>
     <string name="undo">撤消</string>
     <string name="deleteRounds">删除回合</string>
-    <string name="deleteRoundItem">第 %d 轮</string>
     <string name="incomplete">不完整</string>
     <string name="maxScoreTitle">目标分数</string>
     <string name="maxScoreDescription">达到该分数后结束游戏</string>

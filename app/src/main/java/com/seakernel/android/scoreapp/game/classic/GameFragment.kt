@@ -10,9 +10,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
+import androidx.activity.OnBackPressedCallback
 import androidx.core.view.MenuItemCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.ViewGroupCompat
+import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import androidx.core.view.marginEnd
 import androidx.core.view.updateLayoutParams
@@ -30,7 +32,6 @@ import com.seakernel.android.scoreapp.data.Player
 import com.seakernel.android.scoreapp.data.Round
 import com.seakernel.android.scoreapp.data.Score
 import com.seakernel.android.scoreapp.databinding.FragmentGameBinding
-import com.seakernel.android.scoreapp.game.DeleteRoundDialog
 import com.seakernel.android.scoreapp.game.FinishGameDialog
 import com.seakernel.android.scoreapp.game.PlayerStandingDialog
 import com.seakernel.android.scoreapp.repository.GameRepository
@@ -48,11 +49,9 @@ import com.spotify.mobius.First
 import com.spotify.mobius.android.MobiusAndroid
 import com.spotify.mobius.functions.Consumer
 import com.spotify.mobius.runners.WorkRunners
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -87,6 +86,13 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
     // The window's keyboard mode before this screen hid the keyboard, restored when leaving
     private var originalSoftInputMode: Int? = null
 
+    // Back finishes deleting rounds, while deleting them (see updateDeleteRoundsMode)
+    private val deleteRoundsBackCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            eventConsumer?.accept(GameEvent.ToggleDeleteRounds)
+        }
+    }
+
     private var _binding: FragmentGameBinding? = null
 
     // This property is only valid between onCreateView and
@@ -120,15 +126,21 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The table keeps showing the notes after rotating (the loop starts again with a new model)
-        if (savedInstanceState?.getBoolean(STATE_SHOW_NOTES) == true) {
-            controller.replaceModel(controller.model.copy(showNotes = true))
+        // The table keeps showing the notes, or deleting rounds, after rotating (the loop starts again with a new model)
+        if (savedInstanceState != null) {
+            controller.replaceModel(
+                controller.model.copy(
+                    showNotes = savedInstanceState.getBoolean(STATE_SHOW_NOTES),
+                    isDeletingRounds = savedInstanceState.getBoolean(STATE_DELETING_ROUNDS),
+                )
+            )
         }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_SHOW_NOTES, controller.model.showNotes)
+        outState.putBoolean(STATE_DELETING_ROUNDS, controller.model.isDeletingRounds)
     }
 
     override fun onCreateView(
@@ -186,9 +198,13 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                     true
                 }
                 R.id.actionDeleteRounds -> {
-                    arguments?.getLong(ARG_GAME_ID)?.let { gameId ->
-                        showRoundDeleteDialog(gameId)
-                    }
+                    endEditing()
+                    logEvent(AnalyticsConstants.Event.SHOW_DELETE_ROUNDS)
+                    eventConsumer?.accept(GameEvent.ToggleDeleteRounds)
+                    true
+                }
+                R.id.actionDoneDeletingRounds -> {
+                    eventConsumer?.accept(GameEvent.ToggleDeleteRounds)
                     true
                 }
                 R.id.actionNewGame -> {
@@ -199,11 +215,11 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
             }
         }
 
+        // Back (and the toolbar's up arrow, which goes back) finishes deleting rounds instead of leaving the game
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, deleteRoundsBackCallback)
+
         val resultListener = fun(key: String, _: Bundle) {
             when (key) {
-                REQUEST_DELETE_ROUND -> {
-                    eventConsumer?.accept(GameEvent.RequestLoad)
-                }
                 REQUEST_NEW_GAME -> {
                     eventConsumer?.accept(GameEvent.RequestNewGame)
                 }
@@ -282,14 +298,31 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
 
     /** Switches the table between scores and notes, done with the cell being edited first (which saves it) */
     private fun toggleNotes() {
+        endEditing()
+        if (!controller.model.showNotes) logEvent(AnalyticsConstants.Event.SHOW_ROUND_NOTES)
+        eventConsumer?.accept(GameEvent.ToggleNotes)
+    }
+
+    /** Done with the score or note being edited (which saves it), before the table changes what it shows */
+    private fun endEditing() {
         val binding = _binding ?: return
         binding.scoreRows.findFocus()?.let { focused ->
             focused.clearFocus()
             (requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
                 ?.hideSoftInputFromWindow(focused.windowToken, 0)
         }
-        if (!controller.model.showNotes) logEvent(AnalyticsConstants.Event.SHOW_ROUND_NOTES)
-        eventConsumer?.accept(GameEvent.ToggleNotes)
+    }
+
+    /**
+     * While deleting rounds, the toolbar is only for finishing: its title says what the table is for, and every other
+     * action is hidden, since deleting is all that's done until then
+     */
+    private fun updateDeleteRoundsMode(model: GameModel) {
+        val toolbar = _binding?.toolbar ?: return
+        val deleting = model.isDeletingRounds
+        toolbar.title = if (deleting) getString(R.string.deleteRounds) else model.settings.name
+        toolbar.menu.forEach { item -> item.isVisible = (item.itemId == R.id.actionDoneDeletingRounds) == deleting }
+        deleteRoundsBackCallback.isEnabled = deleting
     }
 
     private fun updateTableWidth(playerCount: Int) {
@@ -422,18 +455,6 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
         dialog.show(parentFragmentManager, PlayerStandingDialog::class.java.name)
     }
 
-    private fun showRoundDeleteDialog(gameId: Long) {
-        logEvent(AnalyticsConstants.Event.SHOW_ROUND_DELETE_DIALOG)
-        val appContext = requireContext().applicationContext // Can't be read off the main thread
-        lifecycleScope.launch(Dispatchers.IO) {
-            val ids = RoundRepository(appContext).getRoundIds(gameId)
-            withContext(Dispatchers.Main) {
-                val dialog = DeleteRoundDialog.newInstance(ids)
-                dialog.show(parentFragmentManager, DeleteRoundDialog::class.java.name)
-            }
-        }
-    }
-
     override fun onResume() {
         super.onResume()
         logScreenView(AnalyticsConstants.ScreenName.GameFragment)
@@ -481,9 +502,10 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
             override fun accept(model: GameModel) {
                 if (model == lastModel) return
                 val isFirstLoad = lastModel?.settings?.id == null
+                val deletingChanged = model.isDeletingRounds != lastModel?.isDeletingRounds
 
+                if (model.settings != lastModel?.settings || deletingChanged) updateDeleteRoundsMode(model)
                 if (model.settings != lastModel?.settings) {
-                    binding.toolbar.title = model.settings.name
                     binding.calculatorKeyboard.isCalculatorEnabled = model.settings.useCalculator
                     // Opening the game, or changing its target, doesn't count as reaching it
                     wasGoalScoreReached = model.hasReachedGoalScore()
@@ -496,7 +518,6 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                 }
 
                 // Switching between deleting rounds and the scores keeps the same rounds at the top of the table
-                val deletingChanged = model.isDeletingRounds != lastModel?.isDeletingRounds
                 val firstRound = if (deletingChanged && lastModel != null) firstVisibleRound() else null
                 if (deletingChanged) updateTableStart(model.isDeletingRounds)
 
@@ -774,15 +795,14 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
 
         private const val ARG_GAME_ID = "game_id"
         private const val STATE_SHOW_NOTES = "show_notes"
+        private const val STATE_DELETING_ROUNDS = "deleting_rounds"
 
-        const val REQUEST_DELETE_ROUND = "DELETE_ROUND"
         const val REQUEST_NEW_GAME = "NEW_GAME"
         const val REQUEST_CHART = "CHART"
         const val REQUEST_FINISH_GAME = "FINISH_GAME"
         const val REQUEST_CONTINUE_GAME = "CONTINUE_GAME"
 
         val requests = listOf(
-            REQUEST_DELETE_ROUND,
             REQUEST_NEW_GAME,
             REQUEST_CHART,
             REQUEST_FINISH_GAME,

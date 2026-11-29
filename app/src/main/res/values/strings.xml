@@ -178,7 +178,6 @@
 
     <!--Delete Rounds, where the score table is read-only with a delete button for each round-->
     <string name="deleteRounds">Delete Rounds</string>
-    <string name="deleteRoundItem">Round %d</string>
     <!-- Finishes deleting rounds, back to the game -->
     <string name="doneDeletingRounds">Done</string>
     <!-- Spoken by screen readers for a round's delete button, e.g. "Delete round 3" -->
