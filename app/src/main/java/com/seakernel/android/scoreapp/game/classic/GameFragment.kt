@@ -25,6 +25,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import com.seakernel.android.scoreapp.R
 import com.seakernel.android.scoreapp.calculator.CalculatorKeyboardView
 import com.seakernel.android.scoreapp.data.Game
@@ -455,6 +456,23 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
         dialog.show(parentFragmentManager, PlayerStandingDialog::class.java.name)
     }
 
+    /**
+     * Says which round was deleted, with an undo that saves it again. The undo goes to the loop the way a tap does,
+     * since the loop's effect handlers are let go of each time the screen stops (e.g. turning it off), while the
+     * snackbar can still be showing once it starts again.
+     */
+    private fun showRoundDeleted(effect: GameEffect.DeleteRound) {
+        val binding = _binding ?: return
+        Snackbar.make(binding.root, getString(R.string.roundDeleted, effect.roundNumber), Snackbar.LENGTH_LONG)
+            // Above the totals, which change with the round deleted, and back again with the undo
+            .setAnchorView(binding.totalsRow)
+            .setAction(R.string.undo) {
+                logEvent(AnalyticsConstants.Event.ROUND_DELETE_UNDONE)
+                eventConsumer?.accept(GameEvent.UndoDeleteRound(effect.round, effect.wasLastRound))
+            }
+            .show()
+    }
+
     override fun onResume() {
         super.onResume()
         logScreenView(AnalyticsConstants.ScreenName.GameFragment)
@@ -770,7 +788,7 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                         effect.round.id?.let { repository.deleteRounds(it) }
                         // A game always has a round, so loading it again starts a new empty one
                         if (effect.wasLastRound) eventConsumer.accept(GameEvent.RequestLoad)
-                        Unit
+                        runWhenStarted { showRoundDeleted(effect) }
                     }
 
                     is GameEffect.RestoreRound -> {
@@ -782,7 +800,8 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
             }
 
             override fun dispose() {
-                // TODO("not implemented")
+                // Nothing to let go of: the repositories go with the fragment, and work on the screen waits for it to
+                // start (runWhenStarted), or is dropped with it
             }
         }
     }
