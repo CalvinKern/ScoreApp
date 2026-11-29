@@ -32,7 +32,7 @@ import com.seakernel.android.scoreapp.database.migrations.Migration_12_13
  * Copyright © 2018 SeaKernel. All rights reserved.
  */
 @Database(
-    version = 13,
+    version = AppDatabase.VERSION,
     entities = [PlayerEntity::class, GameEntity::class, GamePlayerJoin::class, RoundEntity::class, ScoreEntity::class]
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -43,6 +43,9 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         const val DB_NAME: String = "score_app"
+
+        /** The schema version, which Room also stores as the database file's user_version. Bump it with each migration. */
+        const val VERSION = 13
         private var db: AppDatabase? = null
 
         @Synchronized
