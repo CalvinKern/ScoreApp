@@ -68,12 +68,10 @@ class SettingsFragment : Fragment() {
 
     private fun initPrivacy() {
         binding.shareUsageDataSwitch.isChecked = AppPreferences.isShareUsageDataEnabled(requireContext())
-        binding.shareUsageDataSwitch.setOnCheckedChangeListener { _, isChecked -> setShareUsageDataEnabled(isChecked) }
-        binding.shareUsageDataRow.actAsSwitch(binding.shareUsageDataSwitch)
+        binding.shareUsageDataRow.actAsSwitch(binding.shareUsageDataSwitch, ::setShareUsageDataEnabled)
 
         binding.shareCrashReportsSwitch.isChecked = AppPreferences.isShareCrashReportsEnabled(requireContext())
-        binding.shareCrashReportsSwitch.setOnCheckedChangeListener { _, isChecked -> setShareCrashReportsEnabled(isChecked) }
-        binding.shareCrashReportsRow.actAsSwitch(binding.shareCrashReportsSwitch)
+        binding.shareCrashReportsRow.actAsSwitch(binding.shareCrashReportsSwitch, ::setShareCrashReportsEnabled)
     }
 
     private fun setShareUsageDataEnabled(enabled: Boolean) {
@@ -94,22 +92,18 @@ class SettingsFragment : Fragment() {
         binding.dynamicColorRow.setVisible(DynamicColors.isDynamicColorAvailable())
 
         binding.dynamicColorSwitch.isChecked = AppPreferences.isDynamicColorEnabled(requireContext())
-        binding.dynamicColorSwitch.setOnCheckedChangeListener { _, isChecked -> setDynamicColorEnabled(isChecked) }
-        binding.dynamicColorRow.actAsSwitch(binding.dynamicColorSwitch)
+        binding.dynamicColorRow.actAsSwitch(binding.dynamicColorSwitch, ::setDynamicColorEnabled)
 
         binding.trueBlackSwitch.isChecked = AppPreferences.isTrueBlackEnabled(requireContext())
-        binding.trueBlackSwitch.setOnCheckedChangeListener { _, isChecked -> setTrueBlackEnabled(isChecked) }
-        binding.trueBlackRow.actAsSwitch(binding.trueBlackSwitch)
+        binding.trueBlackRow.actAsSwitch(binding.trueBlackSwitch, ::setTrueBlackEnabled)
     }
 
     private fun initGames() {
         binding.autoLoadSettingsSwitch.isChecked = AppPreferences.isAutoLoadGameSettingsEnabled(requireContext())
-        binding.autoLoadSettingsSwitch.setOnCheckedChangeListener { _, isChecked -> setAutoLoadSettingsEnabled(isChecked) }
-        binding.autoLoadSettingsRow.actAsSwitch(binding.autoLoadSettingsSwitch)
+        binding.autoLoadSettingsRow.actAsSwitch(binding.autoLoadSettingsSwitch, ::setAutoLoadSettingsEnabled)
 
         binding.calculatorDefaultSwitch.isChecked = AppPreferences.isCalculatorDefaultEnabled(requireContext())
-        binding.calculatorDefaultSwitch.setOnCheckedChangeListener { _, isChecked -> setCalculatorDefaultEnabled(isChecked) }
-        binding.calculatorDefaultRow.actAsSwitch(binding.calculatorDefaultSwitch)
+        binding.calculatorDefaultRow.actAsSwitch(binding.calculatorDefaultSwitch, ::setCalculatorDefaultEnabled)
     }
 
     private fun initAbout() {
@@ -154,8 +148,12 @@ class SettingsFragment : Fragment() {
     /**
      * Tapping the row toggles its switch, and screen readers hear the row as that switch: its text, then whether it's
      * on. Otherwise, they'd stop on the row without hearing the switch's state, and then on the switch on its own.
+     *
+     * [onToggled] saves the switch's new state, but only while this screen's view is up: a tap queued before the screen
+     * went away can still toggle a switch once it's gone, and the screen has no context to save it with then.
      */
-    private fun View.actAsSwitch(switch: CompoundButton) {
+    private fun View.actAsSwitch(switch: CompoundButton, onToggled: (Boolean) -> Unit) {
+        switch.setOnCheckedChangeListener { _, isChecked -> if (_binding != null) onToggled(isChecked) }
         setOnClickListener { switch.toggle() }
         switch.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
