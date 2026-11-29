@@ -164,4 +164,9 @@
 
     <!--Delete Round Dialog-->
     <string name="deleteRounds">Elimina round</string>
+    <string name="doneDeletingRounds">Fine</string>
+    <string name="deleteRoundDescription">Elimina round %d</string>
+    <string name="deleteRoundScoresDescription">Round %1$d: %2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">Round %d eliminato</string>
 </resources>

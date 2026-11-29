@@ -98,6 +98,11 @@
     <string name="useCalculatorDescription">Gunakan keyboard kalkulator khusus. Akan menggunakan keyboard sistem jika tidak diaktifkan.</string>
     <string name="undo">Membuka</string>
     <string name="deleteRounds">Hapus Putaran</string>
+    <string name="doneDeletingRounds">Selesai</string>
+    <string name="deleteRoundDescription">Hapus putaran %d</string>
+    <string name="deleteRoundScoresDescription">Putaran %1$d: %2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">Putaran %d dihapus</string>
     <string name="incomplete">Tidak lengkap</string>
     <string name="maxScoreTitle">Skor Target</string>
     <string name="maxScoreDescription">Akhiri permainan setelah skor tercapai</string>

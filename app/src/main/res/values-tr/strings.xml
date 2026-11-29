@@ -161,4 +161,9 @@
 
     <!--Delete Round Dialog-->
     <string name="deleteRounds">Turları Sil</string>
+    <string name="doneDeletingRounds">Bitti</string>
+    <string name="deleteRoundDescription">%d. turu sil</string>
+    <string name="deleteRoundScoresDescription">%1$d. tur: %2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">%d. tur silindi</string>
 </resources>

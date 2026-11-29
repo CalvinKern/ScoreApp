@@ -101,6 +101,11 @@
     <string name="useCalculatorDescription">Verwenden Sie die benutzerdefinierte Taschenrechner-Tastatur. Verwendet die Systemtastatur, wenn sie nicht aktiviert ist.</string>
     <string name="undo">cancel</string>
     <string name="deleteRounds">Runden löschen</string>
+    <string name="doneDeletingRounds">Fertig</string>
+    <string name="deleteRoundDescription">Runde %d löschen</string>
+    <string name="deleteRoundScoresDescription">Runde %1$d: %2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">Runde %d gelöscht</string>
     <string name="incomplete">Unvollständig</string>
     <string name="maxScoreTitle">Zielpunktzahl</string>
     <string name="maxScoreDescription">Spiel beenden, sobald die Punktzahl erreicht ist</string>

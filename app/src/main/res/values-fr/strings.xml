@@ -104,6 +104,11 @@
     <string name="settingsVersionTitle">Version</string>
     <string name="undo">annuler</string>
     <string name="deleteRounds">Supprimer les rondes</string>
+    <string name="doneDeletingRounds">Terminé</string>
+    <string name="deleteRoundDescription">Supprimer le tour %d</string>
+    <string name="deleteRoundScoresDescription">Tour %1$d : %2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">Tour %d supprimé</string>
     <string name="incomplete">Incomplète</string>
     <string name="maxScoreTitle">Score cible</string>
     <string name="maxScoreDescription">Terminer la partie une fois le score atteint</string>

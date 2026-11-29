@@ -98,6 +98,11 @@
     <string name="settingsVersionTitle">バージョン</string>
     <string name="undo">元に戻す</string>
     <string name="deleteRounds">ラウンドを削除</string>
+    <string name="doneDeletingRounds">完了</string>
+    <string name="deleteRoundDescription">ラウンド%dを削除</string>
+    <string name="deleteRoundScoresDescription">ラウンド%1$d：%2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">ラウンド%dを削除しました</string>
     <string name="incomplete">不完全な</string>
     <string name="maxScoreTitle">目標スコア</string>
     <string name="maxScoreDescription">スコアに達したらゲームを終了します</string>

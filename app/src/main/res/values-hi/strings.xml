@@ -101,6 +101,11 @@
     <string name="settingsVersionTitle">संस्करण</string>
     <string name="undo">पूर्ववत</string>
     <string name="deleteRounds">राउंड हटाएं</string>
+    <string name="doneDeletingRounds">हो गया</string>
+    <string name="deleteRoundDescription">राउंड %d हटाएं</string>
+    <string name="deleteRoundScoresDescription">राउंड %1$d: %2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">राउंड %d हटाया गया</string>
     <string name="incomplete">अधूरा</string>
     <string name="maxScoreTitle">लक्ष्य स्कोर</string>
     <string name="maxScoreDescription">स्कोर पूरा होने पर गेम समाप्त करें</string>

@@ -158,4 +158,9 @@
 
     <!--Delete Round Dialog-->
     <string name="deleteRounds">라운드 삭제</string>
+    <string name="doneDeletingRounds">완료</string>
+    <string name="deleteRoundDescription">%d라운드 삭제</string>
+    <string name="deleteRoundScoresDescription">%1$d라운드: %2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">%d라운드 삭제됨</string>
 </resources>

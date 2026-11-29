@@ -104,6 +104,11 @@
     <string name="useCalculatorDescription">Utilice el teclado de la calculadora personalizado. Utilizará el teclado del sistema si no está habilitado.</string>
     <string name="undo">Deshacer</string>
     <string name="deleteRounds">Eliminar rondas</string>
+    <string name="doneDeletingRounds">Listo</string>
+    <string name="deleteRoundDescription">Eliminar ronda %d</string>
+    <string name="deleteRoundScoresDescription">Ronda %1$d: %2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">Ronda %d eliminada</string>
     <string name="incomplete">Incompleta</string>
     <string name="maxScoreTitle">Puntuación objetivo</string>
     <string name="maxScoreDescription">Terminar la partida al alcanzar la puntuación</string>

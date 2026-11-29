@@ -104,6 +104,11 @@
     <string name="settingsVersionTitle">Versiune</string>
     <string name="undo">Anula</string>
     <string name="deleteRounds">Ștergeți rundele</string>
+    <string name="doneDeletingRounds">Gata</string>
+    <string name="deleteRoundDescription">Ștergeți runda %d</string>
+    <string name="deleteRoundScoresDescription">Runda %1$d: %2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">Runda %d a fost ștearsă</string>
     <string name="incomplete">Incomplet</string>
     <string name="maxScoreTitle">Scor țintă</string>
     <string name="maxScoreDescription">Termină jocul când scorul este atins</string>
