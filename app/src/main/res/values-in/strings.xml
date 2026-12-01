@@ -147,6 +147,7 @@
     <string name="settingsBackupHeader">Cadangan &amp; Ekspor</string>
     <string name="settingsExportBackupTitle">Ekspor Cadangan</string>
     <string name="settingsExportBackupSummary">Simpan salinan semua permainan Anda</string>
+    <string name="settingsBackupNote">Jika pencadangan perangkat Android aktif, permainan Anda juga disimpan secara otomatis.</string>
     <string name="exportBackupSaved">Cadangan disimpan</string>
     <string name="exportFailed">Gagal mengekspor. Coba lagi.</string>
     <string name="settingsExportSpreadsheetTitle">Ekspor untuk Spreadsheet (CSV)</string>

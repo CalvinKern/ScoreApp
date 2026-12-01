@@ -153,6 +153,7 @@
     <string name="settingsBackupHeader">Sauvegarde et export</string>
     <string name="settingsExportBackupTitle">Exporter une sauvegarde</string>
     <string name="settingsExportBackupSummary">Enregistrer une copie de toutes les parties</string>
+    <string name="settingsBackupNote">Si la sauvegarde de l\'appareil Android est activée, elle enregistre aussi les parties automatiquement.</string>
     <string name="exportBackupSaved">Sauvegarde enregistrée</string>
     <string name="exportFailed">Échec de l\'export. Réessayez.</string>
     <string name="settingsExportSpreadsheetTitle">Exporter pour tableur (CSV)</string>

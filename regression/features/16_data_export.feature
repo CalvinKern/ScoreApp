@@ -38,11 +38,12 @@ Feature: Backup and export
     And the last row of "games.csv" has name "CSV Check"
     And "README.txt" says "Database schema version: 13"
 
-  Scenario: The spreadsheet export says it can't be imported
+  Scenario: Backup & Export says what each option does
     Given I am on the game list
     When I tap the Settings icon
     Then I see "Backup & Export"
     And I see "Save a copy of all your games"
+    And I see "Android's device backup, if it's on, also saves your games automatically."
     And I see "To view in a spreadsheet app. Can't be imported back into Score Pad."
 
   Scenario: Commas in names stay in one spreadsheet cell

@@ -350,6 +350,12 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- Android's own backup needs nothing from the user, unlike the exports above -->
+            <TextView
+                style="@style/AppTheme.SettingsFootnote"
+                android:text="@string/settingsBackupNote"
+                />
+
             <!-- About -->
             <TextView
                 style="@style/AppTheme.SettingsSubheader"

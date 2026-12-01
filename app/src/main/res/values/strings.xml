@@ -60,6 +60,7 @@
     <string name="settingsBackupHeader">Backup &amp; Export</string>
     <string name="settingsExportBackupTitle">Export Backup</string>
     <string name="settingsExportBackupSummary">Save a copy of all your games</string>
+    <string name="settingsBackupNote">Android\'s device backup, if it\'s on, also saves your games automatically.</string>
     <string name="exportBackupSaved">Backup saved</string>
     <string name="exportFailed">Couldn\'t export. Try again.</string>
     <string name="settingsExportSpreadsheetTitle">Export for Spreadsheets (CSV)</string>

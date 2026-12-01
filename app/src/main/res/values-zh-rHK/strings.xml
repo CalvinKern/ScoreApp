@@ -147,6 +147,7 @@
     <string name="settingsBackupHeader">備份及匯出</string>
     <string name="settingsExportBackupTitle">匯出備份</string>
     <string name="settingsExportBackupSummary">儲存所有遊戲的副本</string>
+    <string name="settingsBackupNote">如果已開啟 Android 裝置備份，遊戲亦會自動備份。</string>
     <string name="exportBackupSaved">已儲存備份</string>
     <string name="exportFailed">匯出失敗，請重試。</string>
     <string name="settingsExportSpreadsheetTitle">匯出為試算表 (CSV)</string>

@@ -172,6 +172,7 @@
     <string name="settingsBackupHeader">Backup ed esportazione</string>
     <string name="settingsExportBackupTitle">Esporta backup</string>
     <string name="settingsExportBackupSummary">Salva una copia di tutte le partite</string>
+    <string name="settingsBackupNote">Se il backup del dispositivo Android è attivo, salva anche le partite automaticamente.</string>
     <string name="exportBackupSaved">Backup salvato</string>
     <string name="exportFailed">Esportazione non riuscita. Riprova.</string>
     <string name="settingsExportSpreadsheetTitle">Esporta per fogli di calcolo (CSV)</string>

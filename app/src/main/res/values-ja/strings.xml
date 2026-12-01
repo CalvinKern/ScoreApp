@@ -147,6 +147,7 @@
     <string name="settingsBackupHeader">バックアップとエクスポート</string>
     <string name="settingsExportBackupTitle">バックアップをエクスポート</string>
     <string name="settingsExportBackupSummary">すべてのゲームのコピーを保存</string>
+    <string name="settingsBackupNote">Android のデバイスバックアップがオンの場合、ゲームも自動的に保存されます。</string>
     <string name="exportBackupSaved">バックアップを保存しました</string>
     <string name="exportFailed">エクスポートできませんでした。もう一度お試しください。</string>
     <string name="settingsExportSpreadsheetTitle">スプレッドシート用にエクスポート (CSV)</string>

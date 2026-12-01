@@ -169,6 +169,7 @@
     <string name="settingsBackupHeader">Yedekleme ve Dışa Aktarma</string>
     <string name="settingsExportBackupTitle">Yedeği Dışa Aktar</string>
     <string name="settingsExportBackupSummary">Tüm oyunlarınızın bir kopyasını kaydedin</string>
+    <string name="settingsBackupNote">Android cihaz yedeklemesi açıksa oyunlarınız da otomatik olarak kaydedilir.</string>
     <string name="exportBackupSaved">Yedek kaydedildi</string>
     <string name="exportFailed">Dışa aktarılamadı. Tekrar deneyin.</string>
     <string name="settingsExportSpreadsheetTitle">Elektronik Tablolar İçin Dışa Aktar (CSV)</string>

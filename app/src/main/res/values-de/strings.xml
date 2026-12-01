@@ -150,6 +150,7 @@
     <string name="settingsBackupHeader">Sicherung &amp; Export</string>
     <string name="settingsExportBackupTitle">Sicherung exportieren</string>
     <string name="settingsExportBackupSummary">Eine Kopie aller Spiele speichern</string>
+    <string name="settingsBackupNote">Wenn die Gerätesicherung von Android aktiviert ist, werden die Spiele auch dort automatisch gesichert.</string>
     <string name="exportBackupSaved">Sicherung gespeichert</string>
     <string name="exportFailed">Export fehlgeschlagen. Bitte erneut versuchen.</string>
     <string name="settingsExportSpreadsheetTitle">Für Tabellen exportieren (CSV)</string>

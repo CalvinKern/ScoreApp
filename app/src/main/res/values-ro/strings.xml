@@ -153,6 +153,7 @@
     <string name="settingsBackupHeader">Backup și export</string>
     <string name="settingsExportBackupTitle">Exportă backupul</string>
     <string name="settingsExportBackupSummary">Salvează o copie a tuturor jocurilor</string>
+    <string name="settingsBackupNote">Dacă backupul dispozitivului Android este activat, acesta salvează și jocurile automat.</string>
     <string name="exportBackupSaved">Backup salvat</string>
     <string name="exportFailed">Exportul a eșuat. Încercați din nou.</string>
     <string name="settingsExportSpreadsheetTitle">Exportă pentru foi de calcul (CSV)</string>

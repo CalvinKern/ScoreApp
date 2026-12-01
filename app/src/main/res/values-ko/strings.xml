@@ -166,6 +166,7 @@
     <string name="settingsBackupHeader">백업 및 내보내기</string>
     <string name="settingsExportBackupTitle">백업 내보내기</string>
     <string name="settingsExportBackupSummary">모든 게임의 사본 저장</string>
+    <string name="settingsBackupNote">Android 기기 백업이 켜져 있으면 게임도 자동으로 저장됩니다.</string>
     <string name="exportBackupSaved">백업을 저장했습니다</string>
     <string name="exportFailed">내보내지 못했습니다. 다시 시도하세요.</string>
     <string name="settingsExportSpreadsheetTitle">스프레드시트용으로 내보내기(CSV)</string>
