@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.ContentResolver
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -18,6 +19,7 @@ import kotlinx.coroutines.withContext
 import org.threeten.bp.LocalDateTime
 import org.threeten.bp.ZonedDateTime
 import timber.log.Timber
+import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.OutputStream
 
@@ -72,17 +74,45 @@ class DataExportViewModel(application: Application) : AndroidViewModel(applicati
 
     private fun write(export: DataExport, uri: Uri): Boolean {
         val resolver = getApplication<Application>().contentResolver
+        var opened = false
         return try {
-            val out = resolver.openOutputStream(uri, "w") ?: throw IOException("The file couldn't be opened")
+            val out = openEmptied(resolver, uri)
+            opened = true
             // Closing it can fail too, like a cloud provider that can't upload, so that's part of the export
             out.use { export.write(DatabaseExporter.forApp(getApplication()), it) }
             true
         } catch (e: Exception) {
             Timber.e(e, "Couldn't export the %s", export.analyticsName)
             FirebaseCrashlytics.getInstance().recordException(e)
-            deleteFile(resolver, uri)
+            // A file this started writing is broken, so it goes. One it couldn't open is left alone, since it can be
+            // an older export the user picked to replace, but not an empty one the save dialog made for it.
+            if (opened || isEmpty(resolver, uri)) deleteFile(resolver, uri)
             false
         }
+    }
+
+    /**
+     * Opens the file to write from its start, emptied first. The user can pick an older export in the save dialog to
+     * replace, and "w" doesn't empty it from Android 10, which would leave the end of a longer file after the new one
+     * (and break a zip). "wt" does, but not every provider takes it.
+     */
+    private fun openEmptied(resolver: ContentResolver, uri: Uri): OutputStream {
+        val out = try {
+            resolver.openOutputStream(uri, "wt")
+        } catch (e: IllegalArgumentException) {
+            resolver.openOutputStream(uri, "w")
+        } catch (e: FileNotFoundException) {
+            resolver.openOutputStream(uri, "w")
+        }
+        return out ?: throw IOException("The file couldn't be opened")
+    }
+
+    private fun isEmpty(resolver: ContentResolver, uri: Uri): Boolean = try {
+        resolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+            cursor.moveToFirst() && !cursor.isNull(0) && cursor.getLong(0) == 0L
+        } ?: false
+    } catch (e: Exception) {
+        false
     }
 
     /** Removes a file that failed partway, so a broken backup isn't left behind */
