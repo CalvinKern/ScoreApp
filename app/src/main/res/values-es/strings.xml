@@ -159,4 +159,20 @@
     <string name="settingsExportSpreadsheetTitle">Exportar para hojas de cálculo (CSV)</string>
     <string name="settingsExportSpreadsheetSummary">Para ver en una hoja de cálculo. No se puede volver a importar en Score Pad.</string>
     <string name="exportSpreadsheetSaved">Exportación para hojas de cálculo guardada</string>
+    <string name="settingsImportBackupTitle">Importar copia de seguridad</string>
+    <string name="settingsImportBackupSummary">Reemplaza o añade partidas desde una copia de seguridad de Score Pad (.db)</string>
+    <string name="importDialogTitle">¿Importar copia de seguridad?</string>
+    <string name="importDialogMessage">Reemplazar: tus partidas pasan a ser las de la copia. Combinar: las partidas de la copia se añaden a las tuyas. Tus datos actuales se guardan antes, así que puedes deshacerlo.</string>
+    <string name="importReplace">Reemplazar</string>
+    <string name="importMerge">Combinar</string>
+    <string name="settingsUndoImportTitle">Deshacer la última importación</string>
+    <string name="settingsUndoImportSummary">Restaura tus datos de antes de la importación del %1$s</string>
+    <string name="undoImportDialogTitle">¿Deshacer la importación?</string>
+    <string name="undoImportDialogMessage">Tus datos vuelven a como estaban el %1$s. Se pierden los cambios posteriores.</string>
+    <string name="undoImportConfirm">Deshacer</string>
+    <string name="importSucceeded">Copia de seguridad importada</string>
+    <string name="importUndone">Importación deshecha</string>
+    <string name="importNotABackup">Este archivo no es una copia de seguridad de Score Pad</string>
+    <string name="importTooNew">Esta copia es de una versión más nueva de Score Pad. Actualiza la app para importarla.</string>
+    <string name="importFailed">No se pudo importar la copia de seguridad</string>
 </resources>

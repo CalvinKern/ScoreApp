@@ -153,4 +153,20 @@
     <string name="settingsExportSpreadsheetTitle">匯出為試算表 (CSV)</string>
     <string name="settingsExportSpreadsheetSummary">用於在試算表應用程式中查看，無法匯入回 Score Pad。</string>
     <string name="exportSpreadsheetSaved">已儲存試算表匯出</string>
+    <string name="settingsImportBackupTitle">匯入備份</string>
+    <string name="settingsImportBackupSummary">用 Score Pad 備份 (.db) 取代或新增遊戲</string>
+    <string name="importDialogTitle">要匯入備份嗎？</string>
+    <string name="importDialogMessage">取代：你的遊戲會變成備份中的遊戲。合併：備份中的遊戲會加到你的遊戲中。目前的資料會先儲存，因此可以復原。</string>
+    <string name="importReplace">取代</string>
+    <string name="importMerge">合併</string>
+    <string name="settingsUndoImportTitle">復原上次匯入</string>
+    <string name="settingsUndoImportSummary">還原 %1$s 匯入前的資料</string>
+    <string name="undoImportDialogTitle">要復原匯入嗎？</string>
+    <string name="undoImportDialogMessage">你的資料會回到 %1$s 時的狀態，之後的變更將會遺失。</string>
+    <string name="undoImportConfirm">復原</string>
+    <string name="importSucceeded">已匯入備份</string>
+    <string name="importUndone">已復原匯入</string>
+    <string name="importNotABackup">這個檔案不是 Score Pad 備份</string>
+    <string name="importTooNew">這個備份來自較新版本的 Score Pad。請更新應用程式後再匯入。</string>
+    <string name="importFailed">無法匯入備份</string>
 </resources>

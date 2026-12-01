@@ -66,6 +66,22 @@
     <string name="settingsExportSpreadsheetTitle">Export for Spreadsheets (CSV)</string>
     <string name="settingsExportSpreadsheetSummary">To view in a spreadsheet app. Can\'t be imported back into Score Pad.</string>
     <string name="exportSpreadsheetSaved">Spreadsheet export saved</string>
+    <string name="settingsImportBackupTitle">Import Backup</string>
+    <string name="settingsImportBackupSummary">Replace or add to your games from a Score Pad backup (.db)</string>
+    <string name="importDialogTitle">Import backup?</string>
+    <string name="importDialogMessage">Replace: your games become the ones in the backup. Merge: the backup\'s games are added to yours. Your current data is saved first, so you can undo this.</string>
+    <string name="importReplace">Replace</string>
+    <string name="importMerge">Merge</string>
+    <string name="settingsUndoImportTitle">Undo last import</string>
+    <string name="settingsUndoImportSummary">Restores your data from before the import on %1$s</string>
+    <string name="undoImportDialogTitle">Undo import?</string>
+    <string name="undoImportDialogMessage">Your data goes back to how it was on %1$s. Changes since then are lost.</string>
+    <string name="undoImportConfirm">Undo</string>
+    <string name="importSucceeded">Backup imported</string>
+    <string name="importUndone">Import undone</string>
+    <string name="importNotABackup">This file isn\'t a Score Pad backup</string>
+    <string name="importTooNew">This backup is from a newer version of Score Pad. Update the app to import it.</string>
+    <string name="importFailed">Couldn\'t import the backup</string>
 
     <!--Create Game Screen-->
     <string name="gameCreateTitle">New Game</string>

@@ -35,6 +35,10 @@ object AnalyticsConstants {
         const val DATA_EXPORT_STARTED = "data_export_started"
         const val DATA_EXPORT_SUCCEEDED = "data_export_succeeded"
         const val DATA_EXPORT_FAILED = "data_export_failed"
+        // A backup was imported (or the last import undone). Only the mode and, on failure, why: never the file.
+        const val DATA_IMPORT_STARTED = "data_import_started"
+        const val DATA_IMPORT_SUCCEEDED = "data_import_succeeded"
+        const val DATA_IMPORT_FAILED = "data_import_failed"
     }
 
 
@@ -44,6 +48,8 @@ object AnalyticsConstants {
         const val MESSAGE = FirebaseAnalytics.Param.CONTENT
         const val ENABLED = "enabled"
         const val EXPORT_TYPE = "export_type" // Which export: backup or spreadsheets (see DataExport)
+        const val IMPORT_MODE = "import_mode" // replace, merge, or undo
+        const val IMPORT_FAILURE = "import_failure" // not_a_backup, too_new, or error
     }
 
     sealed class ScreenName(val value: String) {

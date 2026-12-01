@@ -159,4 +159,20 @@
     <string name="settingsExportSpreadsheetTitle">Exportă pentru foi de calcul (CSV)</string>
     <string name="settingsExportSpreadsheetSummary">Pentru vizualizare într-o foaie de calcul. Nu poate fi importat înapoi în Score Pad.</string>
     <string name="exportSpreadsheetSaved">Exportul pentru foi de calcul a fost salvat</string>
+    <string name="settingsImportBackupTitle">Importă backup</string>
+    <string name="settingsImportBackupSummary">Înlocuiește sau adaugă jocuri dintr-un backup Score Pad (.db)</string>
+    <string name="importDialogTitle">Imporți backupul?</string>
+    <string name="importDialogMessage">Înlocuiește: jocurile tale devin cele din backup. Combină: jocurile din backup se adaugă la ale tale. Datele actuale sunt salvate înainte, ca să poți anula.</string>
+    <string name="importReplace">Înlocuiește</string>
+    <string name="importMerge">Combină</string>
+    <string name="settingsUndoImportTitle">Anulează ultimul import</string>
+    <string name="settingsUndoImportSummary">Restabilește datele de dinainte de importul din %1$s</string>
+    <string name="undoImportDialogTitle">Anulezi importul?</string>
+    <string name="undoImportDialogMessage">Datele revin la cum erau pe %1$s. Modificările de atunci se pierd.</string>
+    <string name="undoImportConfirm">Anulează</string>
+    <string name="importSucceeded">Backup importat</string>
+    <string name="importUndone">Import anulat</string>
+    <string name="importNotABackup">Acest fișier nu este un backup Score Pad</string>
+    <string name="importTooNew">Acest backup este dintr-o versiune mai nouă de Score Pad. Actualizează aplicația ca să-l imporți.</string>
+    <string name="importFailed">Backupul nu a putut fi importat</string>
 </resources>

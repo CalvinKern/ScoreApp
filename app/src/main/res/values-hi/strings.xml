@@ -156,4 +156,20 @@
     <string name="settingsExportSpreadsheetTitle">स्प्रेडशीट के लिए एक्सपोर्ट करें (CSV)</string>
     <string name="settingsExportSpreadsheetSummary">स्प्रेडशीट ऐप में देखने के लिए। इसे Score Pad में वापस इंपोर्ट नहीं किया जा सकता।</string>
     <string name="exportSpreadsheetSaved">स्प्रेडशीट एक्सपोर्ट सहेजा गया</string>
+    <string name="settingsImportBackupTitle">बैकअप इंपोर्ट करें</string>
+    <string name="settingsImportBackupSummary">Score Pad बैकअप (.db) से अपने गेम बदलें या जोड़ें</string>
+    <string name="importDialogTitle">बैकअप इंपोर्ट करें?</string>
+    <string name="importDialogMessage">बदलें: आपके गेम बैकअप वाले गेम बन जाएंगे। मिलाएं: बैकअप के गेम आपके गेम में जुड़ जाएंगे। आपका मौजूदा डेटा पहले सहेजा जाता है, ताकि आप इसे पूर्ववत कर सकें।</string>
+    <string name="importReplace">बदलें</string>
+    <string name="importMerge">मिलाएं</string>
+    <string name="settingsUndoImportTitle">पिछला इंपोर्ट पूर्ववत करें</string>
+    <string name="settingsUndoImportSummary">%1$s के इंपोर्ट से पहले का डेटा वापस लाता है</string>
+    <string name="undoImportDialogTitle">इंपोर्ट पूर्ववत करें?</string>
+    <string name="undoImportDialogMessage">आपका डेटा %1$s जैसा था वैसा हो जाएगा। उसके बाद के बदलाव खो जाएंगे।</string>
+    <string name="undoImportConfirm">पूर्ववत करें</string>
+    <string name="importSucceeded">बैकअप इंपोर्ट हो गया</string>
+    <string name="importUndone">इंपोर्ट पूर्ववत हो गया</string>
+    <string name="importNotABackup">यह फ़ाइल Score Pad बैकअप नहीं है</string>
+    <string name="importTooNew">यह बैकअप Score Pad के नए संस्करण का है। इसे इंपोर्ट करने के लिए ऐप अपडेट करें।</string>
+    <string name="importFailed">बैकअप इंपोर्ट नहीं हो सका</string>
 </resources>

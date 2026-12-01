@@ -14,6 +14,10 @@ class ExportFailure private constructor(message: String, cause: Throwable?) : Ex
         fun of(export: DataExport, error: Throwable): ExportFailure =
             withoutMessage(error, "Couldn't export the ${export.analyticsName}: ${error.javaClass.name}", 0)
 
+        /** For an import, or undoing one ([action] is its analytics name) */
+        fun ofImport(action: String, error: Throwable): ExportFailure =
+            withoutMessage(error, "Couldn't $action the backup: ${error.javaClass.name}", 0)
+
         private fun withoutMessage(error: Throwable, message: String, depth: Int): ExportFailure {
             val cause = error.cause?.takeIf { it !== error && depth < MAX_CAUSES }
             return ExportFailure(message, cause?.let { withoutMessage(it, it.javaClass.name, depth + 1) })

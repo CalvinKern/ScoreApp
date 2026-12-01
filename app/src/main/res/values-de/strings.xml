@@ -156,4 +156,20 @@
     <string name="settingsExportSpreadsheetTitle">Für Tabellen exportieren (CSV)</string>
     <string name="settingsExportSpreadsheetSummary">Zum Ansehen in einer Tabellen-App. Kann nicht wieder in Score Pad importiert werden.</string>
     <string name="exportSpreadsheetSaved">Tabellen-Export gespeichert</string>
+    <string name="settingsImportBackupTitle">Sicherung importieren</string>
+    <string name="settingsImportBackupSummary">Spiele aus einer Score-Pad-Sicherung (.db) ersetzen oder hinzufügen</string>
+    <string name="importDialogTitle">Sicherung importieren?</string>
+    <string name="importDialogMessage">Ersetzen: Deine Spiele werden durch die der Sicherung ersetzt. Zusammenführen: Die Spiele der Sicherung kommen zu deinen hinzu. Deine aktuellen Daten werden vorher gespeichert, damit du das rückgängig machen kannst.</string>
+    <string name="importReplace">Ersetzen</string>
+    <string name="importMerge">Zusammenführen</string>
+    <string name="settingsUndoImportTitle">Letzten Import rückgängig machen</string>
+    <string name="settingsUndoImportSummary">Stellt deine Daten von vor dem Import am %1$s wieder her</string>
+    <string name="undoImportDialogTitle">Import rückgängig machen?</string>
+    <string name="undoImportDialogMessage">Deine Daten werden auf den Stand vom %1$s zurückgesetzt. Spätere Änderungen gehen verloren.</string>
+    <string name="undoImportConfirm">Rückgängig</string>
+    <string name="importSucceeded">Sicherung importiert</string>
+    <string name="importUndone">Import rückgängig gemacht</string>
+    <string name="importNotABackup">Diese Datei ist keine Score-Pad-Sicherung</string>
+    <string name="importTooNew">Diese Sicherung stammt aus einer neueren Version von Score Pad. Aktualisiere die App, um sie zu importieren.</string>
+    <string name="importFailed">Sicherung konnte nicht importiert werden</string>
 </resources>

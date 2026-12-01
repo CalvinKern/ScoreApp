@@ -159,4 +159,20 @@
     <string name="settingsExportSpreadsheetTitle">Exporter pour tableur (CSV)</string>
     <string name="settingsExportSpreadsheetSummary">Pour consulter dans un tableur. Ne peut pas être réimporté dans Score Pad.</string>
     <string name="exportSpreadsheetSaved">Export pour tableur enregistré</string>
+    <string name="settingsImportBackupTitle">Importer une sauvegarde</string>
+    <string name="settingsImportBackupSummary">Remplacer ou compléter vos parties avec une sauvegarde Score Pad (.db)</string>
+    <string name="importDialogTitle">Importer la sauvegarde ?</string>
+    <string name="importDialogMessage">Remplacer : vos parties deviennent celles de la sauvegarde. Fusionner : les parties de la sauvegarde s’ajoutent aux vôtres. Vos données actuelles sont enregistrées avant, vous pourrez donc annuler.</string>
+    <string name="importReplace">Remplacer</string>
+    <string name="importMerge">Fusionner</string>
+    <string name="settingsUndoImportTitle">Annuler la dernière importation</string>
+    <string name="settingsUndoImportSummary">Restaure vos données d’avant l’importation du %1$s</string>
+    <string name="undoImportDialogTitle">Annuler l’importation ?</string>
+    <string name="undoImportDialogMessage">Vos données reviendront à leur état du %1$s. Les modifications depuis seront perdues.</string>
+    <string name="undoImportConfirm">Annuler</string>
+    <string name="importSucceeded">Sauvegarde importée</string>
+    <string name="importUndone">Importation annulée</string>
+    <string name="importNotABackup">Ce fichier n’est pas une sauvegarde Score Pad</string>
+    <string name="importTooNew">Cette sauvegarde vient d’une version plus récente de Score Pad. Mettez l’appli à jour pour l’importer.</string>
+    <string name="importFailed">Impossible d’importer la sauvegarde</string>
 </resources>

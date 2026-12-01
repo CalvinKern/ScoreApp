@@ -153,4 +153,20 @@
     <string name="settingsExportSpreadsheetTitle">Ekspor untuk Spreadsheet (CSV)</string>
     <string name="settingsExportSpreadsheetSummary">Untuk dilihat di aplikasi spreadsheet. Tidak dapat diimpor kembali ke Score Pad.</string>
     <string name="exportSpreadsheetSaved">Ekspor spreadsheet disimpan</string>
+    <string name="settingsImportBackupTitle">Impor Cadangan</string>
+    <string name="settingsImportBackupSummary">Ganti atau tambah game Anda dari cadangan Score Pad (.db)</string>
+    <string name="importDialogTitle">Impor cadangan?</string>
+    <string name="importDialogMessage">Ganti: game Anda menjadi game dari cadangan. Gabungkan: game dari cadangan ditambahkan ke game Anda. Data Anda saat ini disimpan dulu, jadi Anda bisa membatalkannya.</string>
+    <string name="importReplace">Ganti</string>
+    <string name="importMerge">Gabungkan</string>
+    <string name="settingsUndoImportTitle">Batalkan impor terakhir</string>
+    <string name="settingsUndoImportSummary">Memulihkan data Anda dari sebelum impor pada %1$s</string>
+    <string name="undoImportDialogTitle">Batalkan impor?</string>
+    <string name="undoImportDialogMessage">Data Anda kembali seperti pada %1$s. Perubahan sejak itu akan hilang.</string>
+    <string name="undoImportConfirm">Batalkan</string>
+    <string name="importSucceeded">Cadangan diimpor</string>
+    <string name="importUndone">Impor dibatalkan</string>
+    <string name="importNotABackup">File ini bukan cadangan Score Pad</string>
+    <string name="importTooNew">Cadangan ini dari versi Score Pad yang lebih baru. Perbarui aplikasi untuk mengimpornya.</string>
+    <string name="importFailed">Tidak dapat mengimpor cadangan</string>
 </resources>

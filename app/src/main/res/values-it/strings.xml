@@ -178,4 +178,20 @@
     <string name="settingsExportSpreadsheetTitle">Esporta per fogli di calcolo (CSV)</string>
     <string name="settingsExportSpreadsheetSummary">Da visualizzare in un foglio di calcolo. Non può essere reimportato in Score Pad.</string>
     <string name="exportSpreadsheetSaved">Esportazione per fogli di calcolo salvata</string>
+    <string name="settingsImportBackupTitle">Importa backup</string>
+    <string name="settingsImportBackupSummary">Sostituisci o aggiungi partite da un backup di Score Pad (.db)</string>
+    <string name="importDialogTitle">Importare il backup?</string>
+    <string name="importDialogMessage">Sostituisci: le tue partite diventano quelle del backup. Unisci: le partite del backup si aggiungono alle tue. I dati attuali vengono salvati prima, così puoi annullare.</string>
+    <string name="importReplace">Sostituisci</string>
+    <string name="importMerge">Unisci</string>
+    <string name="settingsUndoImportTitle">Annulla l’ultima importazione</string>
+    <string name="settingsUndoImportSummary">Ripristina i dati di prima dell’importazione del %1$s</string>
+    <string name="undoImportDialogTitle">Annullare l’importazione?</string>
+    <string name="undoImportDialogMessage">I tuoi dati tornano com’erano il %1$s. Le modifiche successive andranno perse.</string>
+    <string name="undoImportConfirm">Annulla</string>
+    <string name="importSucceeded">Backup importato</string>
+    <string name="importUndone">Importazione annullata</string>
+    <string name="importNotABackup">Questo file non è un backup di Score Pad</string>
+    <string name="importTooNew">Questo backup è di una versione più recente di Score Pad. Aggiorna l’app per importarlo.</string>
+    <string name="importFailed">Impossibile importare il backup</string>
 </resources>

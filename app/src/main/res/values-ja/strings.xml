@@ -153,4 +153,20 @@
     <string name="settingsExportSpreadsheetTitle">スプレッドシート用にエクスポート (CSV)</string>
     <string name="settingsExportSpreadsheetSummary">スプレッドシートアプリで見るためのものです。Score Pad に再びインポートすることはできません。</string>
     <string name="exportSpreadsheetSaved">スプレッドシート用のエクスポートを保存しました</string>
+    <string name="settingsImportBackupTitle">バックアップをインポート</string>
+    <string name="settingsImportBackupSummary">Score Pad のバックアップ (.db) でゲームを置き換えるか追加します</string>
+    <string name="importDialogTitle">バックアップをインポートしますか？</string>
+    <string name="importDialogMessage">置き換え：ゲームがバックアップの内容になります。統合：バックアップのゲームが追加されます。現在のデータは先に保存されるので、元に戻せます。</string>
+    <string name="importReplace">置き換え</string>
+    <string name="importMerge">統合</string>
+    <string name="settingsUndoImportTitle">前回のインポートを元に戻す</string>
+    <string name="settingsUndoImportSummary">%1$s のインポート前のデータに戻します</string>
+    <string name="undoImportDialogTitle">インポートを元に戻しますか？</string>
+    <string name="undoImportDialogMessage">データが %1$s の状態に戻ります。それ以降の変更は失われます。</string>
+    <string name="undoImportConfirm">元に戻す</string>
+    <string name="importSucceeded">バックアップをインポートしました</string>
+    <string name="importUndone">インポートを元に戻しました</string>
+    <string name="importNotABackup">このファイルは Score Pad のバックアップではありません</string>
+    <string name="importTooNew">このバックアップは新しいバージョンの Score Pad で作成されました。インポートするにはアプリを更新してください。</string>
+    <string name="importFailed">バックアップをインポートできませんでした</string>
 </resources>

@@ -159,4 +159,20 @@
     <string name="settingsExportSpreadsheetTitle">Exportar para planilhas (CSV)</string>
     <string name="settingsExportSpreadsheetSummary">Para ver em um app de planilhas. Não pode ser importado de volta no Score Pad.</string>
     <string name="exportSpreadsheetSaved">Exportação para planilhas salva</string>
+    <string name="settingsImportBackupTitle">Importar backup</string>
+    <string name="settingsImportBackupSummary">Substitua ou adicione jogos a partir de um backup do Score Pad (.db)</string>
+    <string name="importDialogTitle">Importar backup?</string>
+    <string name="importDialogMessage">Substituir: seus jogos passam a ser os do backup. Mesclar: os jogos do backup são adicionados aos seus. Seus dados atuais são salvos antes, então você pode desfazer.</string>
+    <string name="importReplace">Substituir</string>
+    <string name="importMerge">Mesclar</string>
+    <string name="settingsUndoImportTitle">Desfazer última importação</string>
+    <string name="settingsUndoImportSummary">Restaura seus dados de antes da importação de %1$s</string>
+    <string name="undoImportDialogTitle">Desfazer importação?</string>
+    <string name="undoImportDialogMessage">Seus dados voltam a como estavam em %1$s. As alterações desde então serão perdidas.</string>
+    <string name="undoImportConfirm">Desfazer</string>
+    <string name="importSucceeded">Backup importado</string>
+    <string name="importUndone">Importação desfeita</string>
+    <string name="importNotABackup">Este arquivo não é um backup do Score Pad</string>
+    <string name="importTooNew">Este backup é de uma versão mais nova do Score Pad. Atualize o app para importá-lo.</string>
+    <string name="importFailed">Não foi possível importar o backup</string>
 </resources>

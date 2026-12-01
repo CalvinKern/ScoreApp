@@ -3,6 +3,7 @@ package com.seakernel.android.scoreapp.settings
 import android.content.ActivityNotFoundException
 import android.net.Uri
 import android.os.Bundle
+import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,6 +21,7 @@ import com.google.android.material.color.DynamicColors
 import com.google.android.material.snackbar.Snackbar
 import com.seakernel.android.scoreapp.BuildConfig
 import com.seakernel.android.scoreapp.R
+import com.seakernel.android.scoreapp.database.DatabaseImporter
 import com.seakernel.android.scoreapp.databinding.FragmentSettingsBinding
 import com.seakernel.android.scoreapp.utility.AnalyticsConstants
 import com.seakernel.android.scoreapp.utility.AppPreferences
@@ -54,6 +56,16 @@ class SettingsFragment : Fragment() {
     private val chooseSpreadsheetsFile = registerForActivityResult(
         ActivityResultContracts.CreateDocument(DataExport.SPREADSHEETS.mimeType)
     ) { uri -> exportTo(DataExport.SPREADSHEETS, uri) }
+
+    private val importViewModel: DataImportViewModel by viewModels()
+
+    // The system's file picker. Backups are SQLite files, but providers label .db files differently (or not at all),
+    // so any file can be picked, and the importer checks it.
+    private val chooseImportFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        importViewModel.pendingFile = uri
+        ImportBackupDialog().show(childFragmentManager, ImportBackupDialog.TAG)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -136,6 +148,66 @@ class SettingsFragment : Fragment() {
             }
         }
         exportViewModel.getResult().observe(viewLifecycleOwner) { result -> result?.let(::showExportResult) }
+
+        initImport()
+    }
+
+    private fun initImport() {
+        binding.importBackupRow.setOnClickWhileShown {
+            try {
+                chooseImportFile.launch(arrayOf("*/*"))
+            } catch (e: ActivityNotFoundException) {
+                Snackbar.make(binding.root, R.string.importFailed, Snackbar.LENGTH_LONG).show()
+            }
+        }
+        binding.undoImportRow.setOnClickWhileShown {
+            val time = importViewModel.getLastImportTime().value ?: return@setOnClickWhileShown
+            UndoImportDialog.newInstance(formatImportTime(time)).show(childFragmentManager, UndoImportDialog.TAG)
+        }
+
+        childFragmentManager.setFragmentResultListener(ImportBackupDialog.REQUEST, viewLifecycleOwner) { _, bundle ->
+            val uri = importViewModel.pendingFile ?: return@setFragmentResultListener
+            importViewModel.pendingFile = null
+            val merge = bundle.getBoolean(ImportBackupDialog.KEY_MERGE)
+            importViewModel.import(uri, if (merge) DatabaseImporter.Mode.MERGE else DatabaseImporter.Mode.REPLACE)
+        }
+        childFragmentManager.setFragmentResultListener(UndoImportDialog.REQUEST, viewLifecycleOwner) { _, _ ->
+            importViewModel.undoLastImport()
+        }
+
+        importViewModel.getLastImportTime().observe(viewLifecycleOwner) { time ->
+            binding.undoImportRow.setVisible(time != null)
+            if (time != null) {
+                binding.undoImportSummary.text = getString(R.string.settingsUndoImportSummary, formatImportTime(time))
+            }
+        }
+        // One import at a time, and no export while one runs
+        importViewModel.isWorking().observe(viewLifecycleOwner) { working ->
+            for (row in listOf(binding.importBackupRow, binding.undoImportRow)) {
+                row.isEnabled = !working
+                row.alpha = if (working) DISABLED_ALPHA else 1f
+            }
+        }
+        importViewModel.getResult().observe(viewLifecycleOwner) { result -> result?.let(::showImportResult) }
+    }
+
+    private fun formatImportTime(millis: Long): String =
+        DateUtils.formatDateTime(
+            requireContext(),
+            millis,
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_YEAR,
+        )
+
+    private fun showImportResult(result: DataImportViewModel.Result) {
+        val message = when (result.outcome) {
+            DataImportViewModel.Outcome.SUCCEEDED ->
+                if (result.action == DataImportViewModel.Action.UNDO) R.string.importUndone else R.string.importSucceeded
+            DataImportViewModel.Outcome.NOT_A_BACKUP -> R.string.importNotABackup
+            DataImportViewModel.Outcome.TOO_NEW -> R.string.importTooNew
+            DataImportViewModel.Outcome.FAILED -> R.string.importFailed
+        }
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+        importViewModel.resultShown()
     }
 
     private fun chooseExportFile(export: DataExport) {

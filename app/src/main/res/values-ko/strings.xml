@@ -172,4 +172,20 @@
     <string name="settingsExportSpreadsheetTitle">스프레드시트용으로 내보내기(CSV)</string>
     <string name="settingsExportSpreadsheetSummary">스프레드시트 앱에서 보기 위한 파일입니다. Score Pad로 다시 가져올 수 없습니다.</string>
     <string name="exportSpreadsheetSaved">스프레드시트용 파일을 저장했습니다</string>
+    <string name="settingsImportBackupTitle">백업 가져오기</string>
+    <string name="settingsImportBackupSummary">Score Pad 백업(.db)으로 게임을 바꾸거나 추가합니다</string>
+    <string name="importDialogTitle">백업을 가져올까요?</string>
+    <string name="importDialogMessage">바꾸기: 게임이 백업의 게임으로 바뀝니다. 병합: 백업의 게임이 내 게임에 추가됩니다. 현재 데이터는 먼저 저장되므로 되돌릴 수 있습니다.</string>
+    <string name="importReplace">바꾸기</string>
+    <string name="importMerge">병합</string>
+    <string name="settingsUndoImportTitle">마지막 가져오기 되돌리기</string>
+    <string name="settingsUndoImportSummary">%1$s 가져오기 전의 데이터로 복원합니다</string>
+    <string name="undoImportDialogTitle">가져오기를 되돌릴까요?</string>
+    <string name="undoImportDialogMessage">데이터가 %1$s 상태로 돌아갑니다. 그 이후의 변경 사항은 사라집니다.</string>
+    <string name="undoImportConfirm">되돌리기</string>
+    <string name="importSucceeded">백업을 가져왔습니다</string>
+    <string name="importUndone">가져오기를 되돌렸습니다</string>
+    <string name="importNotABackup">이 파일은 Score Pad 백업이 아닙니다</string>
+    <string name="importTooNew">이 백업은 최신 버전의 Score Pad에서 만들어졌습니다. 가져오려면 앱을 업데이트하세요.</string>
+    <string name="importFailed">백업을 가져올 수 없습니다</string>
 </resources>
