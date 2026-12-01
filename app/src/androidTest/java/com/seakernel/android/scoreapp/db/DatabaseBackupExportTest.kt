@@ -41,7 +41,10 @@ class DatabaseBackupExportTest {
         db = ExportTestData.open()
         ExportTestData.insert(db)
         val path = db.openHelper.writableDatabase.path!!
-        assertTrue("The test data should still be in the log", File("$path-wal").length() > 0)
+        // The database file on its own doesn't have the test data yet
+        val fileAlone = File(path).copyTo(File(exportDir, "file-alone.db"))
+        val playersInFile = openBackup(fileAlone).use { runCatching { it.count("players") }.getOrDefault(0L) }
+        assertTrue("The test data should still be in the log", playersInFile < ExportTestData.PLAYERS)
 
         val backup = exportBackup()
 
@@ -83,6 +86,26 @@ class DatabaseBackupExportTest {
             assertEquals("ok", copy.queryString("PRAGMA integrity_check"))
             assertEquals(AppDatabase.VERSION.toLong(), copy.queryLong("PRAGMA user_version"))
             assertEquals(ExportTestData.SCORES.toLong(), copy.count("scores"))
+        }
+    }
+
+    @Test
+    fun backupHasWritesThatLandAfterTheFirstCheckpoint() {
+        db = ExportTestData.open()
+        ExportTestData.insert(db)
+        val exporter = DatabaseExporter(db.openHelper.writableDatabase)
+        // Still in the log when the copy starts, until the backup's own connection checkpoints it
+        exporter.afterCheckpoint = {
+            db.playerDao().insertAll(arrayOf(PlayerEntity(0, "Late", archived = false)))
+        }
+
+        val backup = File(exportDir, "backup.db")
+        backup.outputStream().use { exporter.exportBackup(it) }
+
+        openBackup(backup).use { copy ->
+            assertEquals("ok", copy.queryString("PRAGMA integrity_check"))
+            assertEquals(ExportTestData.PLAYERS + 1L, copy.count("players"))
+            assertEquals(1L, copy.queryLong("SELECT COUNT(*) FROM players WHERE name = 'Late'"))
         }
     }
 

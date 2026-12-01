@@ -3,11 +3,13 @@ package com.seakernel.android.scoreapp.database
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
+import androidx.annotation.VisibleForTesting
 import androidx.sqlite.db.SupportSQLiteDatabase
 import org.threeten.bp.ZonedDateTime
 import org.threeten.bp.format.DateTimeFormatter
 import java.io.File
 import java.io.FileInputStream
+import java.io.FilterOutputStream
 import java.io.IOException
 import java.io.OutputStream
 import java.util.Locale
@@ -25,6 +27,10 @@ import java.util.zip.ZipOutputStream
  */
 class DatabaseExporter(private val database: SupportSQLiteDatabase) {
 
+    /** Runs between the first checkpoint and taking the write lock, so a test can write in between */
+    @VisibleForTesting
+    internal var afterCheckpoint: () -> Unit = {}
+
     /**
      * Copies the database file to [out]. Recent changes are still in the write-ahead log (WAL), so they're
      * checkpointed into the database file first, through Room's connection, which also empties the log.
@@ -39,10 +45,12 @@ class DatabaseExporter(private val database: SupportSQLiteDatabase) {
      */
     @Throws(IOException::class)
     fun exportBackup(out: OutputStream) {
-        val path = database.path ?: throw IOException("An in-memory database has no file to back up")
+        val path = database.path?.takeIf { it != IN_MEMORY_PATH }
+            ?: throw IOException("An in-memory database has no file to back up")
         val catchUp = if (database.isWriteAheadLoggingEnabled) openCheckpointConnection(path) else null
         try {
             database.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+            afterCheckpoint()
             repeat(BACKUP_ATTEMPTS) { attempt ->
                 if (attempt > 0) Thread.sleep(BACKUP_RETRY_DELAY_MS)
                 database.beginTransactionNonExclusive() // BEGIN IMMEDIATE: takes the write lock now, writes nothing
@@ -68,11 +76,17 @@ class DatabaseExporter(private val database: SupportSQLiteDatabase) {
      * its game, round, and player names) and a README that explains them. Tables are found as it exports, so ones
      * added later are included. Each table's file mirrors it: its column names, then its values as they're stored.
      *
-     * Everything is read in one transaction, so all the files come from the same moment.
+     * Everything is read in one transaction, so all the files come from the same moment. It's read-only, but Android
+     * runs it on Room's write connection, so the app's writes wait until the zip is written (the user is in Settings).
      */
     @Throws(IOException::class)
     fun exportSpreadsheets(out: OutputStream, exportedAt: ZonedDateTime) {
-        val zip = ZipOutputStream(out)
+        // Closing the zip frees its compressor, and leaves [out] open for the caller
+        ZipOutputStream(KeepOpen(out)).use { zip -> writeSpreadsheets(zip, exportedAt) }
+        out.flush()
+    }
+
+    private fun writeSpreadsheets(zip: ZipOutputStream, exportedAt: ZonedDateTime) {
         database.beginTransactionReadOnly()
         try {
             val tables = tableNames()
@@ -95,8 +109,12 @@ class DatabaseExporter(private val database: SupportSQLiteDatabase) {
         } finally {
             database.endTransaction()
         }
-        zip.finish()
-        out.flush()
+    }
+
+    /** Passes everything through to [out] but doesn't close it */
+    private class KeepOpen(out: OutputStream) : FilterOutputStream(out) {
+        override fun write(b: ByteArray, off: Int, len: Int) = out.write(b, off, len)
+        override fun close() = flush()
     }
 
     /** The app's tables, leaving out SQLite's, Android's, and Room's own */
@@ -162,8 +180,9 @@ class DatabaseExporter(private val database: SupportSQLiteDatabase) {
     /** Whether every change in the log is now in the database file */
     private fun SQLiteDatabase.checkpointEverything(): Boolean =
         rawQuery("PRAGMA wal_checkpoint(PASSIVE)", null).use { cursor ->
-            // The log's size and how much of it is in the database file, in frames
-            cursor.moveToFirst() && cursor.getLong(1) == cursor.getLong(2)
+            // Whether it was blocked (it reports -1 for both counts then), the log's size, and how much of it is in the
+            // database file, in frames
+            cursor.moveToFirst() && cursor.getInt(0) == 0 && cursor.getLong(1) == cursor.getLong(2)
         }
 
     companion object {
@@ -264,6 +283,7 @@ class DatabaseExporter(private val database: SupportSQLiteDatabase) {
             |""".trimMargin()
 
         private const val BACKUP_ATTEMPTS = 10
+        private const val IN_MEMORY_PATH = ":memory:"
         private const val BACKUP_RETRY_DELAY_MS = 50L
 
         /** For the app's own database */
