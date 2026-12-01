@@ -3,15 +3,18 @@ package com.seakernel.android.scoreapp.settings
 import android.app.Application
 import android.content.ContentResolver
 import android.net.Uri
+import android.os.Bundle
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.seakernel.android.scoreapp.database.DatabaseExporter
 import com.seakernel.android.scoreapp.database.ExportFileNames
+import com.seakernel.android.scoreapp.utility.AnalyticsConstants
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -61,11 +64,22 @@ class DataExportViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun export(export: DataExport, uri: Uri) {
+        logEvent(AnalyticsConstants.Event.DATA_EXPORT_STARTED, export)
         running++
         exporting.value = true
         viewModelScope.launch {
-            // Leaving Settings ends this scope, but the file is still finished (or removed), never left half written
-            val succeeded = withContext(Dispatchers.IO + NonCancellable) { write(export, uri) }
+            // Leaving Settings ends this scope, but the file is still finished (or removed), never left half written,
+            // and its result logged. Only the message is lost, with the screen it was for.
+            val succeeded = withContext(Dispatchers.IO + NonCancellable) {
+                write(export, uri).also { succeeded ->
+                    val event = if (succeeded) {
+                        AnalyticsConstants.Event.DATA_EXPORT_SUCCEEDED
+                    } else {
+                        AnalyticsConstants.Event.DATA_EXPORT_FAILED
+                    }
+                    logEvent(event, export)
+                }
+            }
             running--
             exporting.value = running > 0
             result.value = Result(export, succeeded)
@@ -113,6 +127,14 @@ class DataExportViewModel(application: Application) : AndroidViewModel(applicati
         } ?: false
     } catch (e: Exception) {
         false
+    }
+
+    /** Which export, and nothing about the file or what's in it */
+    private fun logEvent(event: String, export: DataExport) {
+        FirebaseAnalytics.getInstance(getApplication()).logEvent(
+            event,
+            Bundle().apply { putString(AnalyticsConstants.Param.EXPORT_TYPE, export.analyticsName) },
+        )
     }
 
     /** Removes a file that failed partway, so a broken backup isn't left behind */

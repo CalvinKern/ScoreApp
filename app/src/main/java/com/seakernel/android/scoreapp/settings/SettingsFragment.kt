@@ -154,18 +154,10 @@ class SettingsFragment : Fragment() {
     /** Called with no file when the save dialog was canceled, which does nothing */
     private fun exportTo(export: DataExport, uri: Uri?) {
         if (uri == null) return
-        logEvent(AnalyticsConstants.Event.DATA_EXPORT_STARTED) {
-            putString(AnalyticsConstants.Param.EXPORT_TYPE, export.analyticsName)
-        }
         exportViewModel.export(export, uri)
     }
 
     private fun showExportResult(result: DataExportViewModel.Result) {
-        val event =
-            if (result.succeeded) AnalyticsConstants.Event.DATA_EXPORT_SUCCEEDED else AnalyticsConstants.Event.DATA_EXPORT_FAILED
-        logEvent(event) {
-            putString(AnalyticsConstants.Param.EXPORT_TYPE, result.export.analyticsName)
-        }
         val message = if (result.succeeded) {
             when (result.export) {
                 DataExport.BACKUP -> R.string.exportBackupSaved
