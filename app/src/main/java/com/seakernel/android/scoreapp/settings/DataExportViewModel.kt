@@ -83,7 +83,7 @@ class DataExportViewModel(application: Application) : AndroidViewModel(applicati
             true
         } catch (e: Exception) {
             Timber.e(e, "Couldn't export the %s", export.analyticsName)
-            FirebaseCrashlytics.getInstance().recordException(e)
+            FirebaseCrashlytics.getInstance().recordException(ExportFailure.of(export, e))
             // A file this started writing is broken, so it goes. One it couldn't open is left alone, since it can be
             // an older export the user picked to replace, but not an empty one the save dialog made for it.
             if (opened || isEmpty(resolver, uri)) deleteFile(resolver, uri)
