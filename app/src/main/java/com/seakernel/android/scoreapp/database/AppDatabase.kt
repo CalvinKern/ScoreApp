@@ -63,7 +63,8 @@ abstract class AppDatabase : RoomDatabase() {
             db = null
         }
 
-        private fun migrations(): Array<Migration> {
+        /** Every migration, also used to bring an imported backup up to date */
+        internal fun migrations(): Array<Migration> {
             return arrayOf(
                 Migration_1_2(),
                 Migration_2_3(),
