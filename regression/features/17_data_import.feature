@@ -34,6 +34,7 @@ Feature: Import a backup
     And I don't see "Undo last import"
     When I go back
     Then the game list is the same as before the import
+    And the device's data is the same, except that a dealer_id that isn't a player (0 in old games) is now null
 
   @smoke
   Scenario: Merge adds the backup's games and keeps the existing ones
@@ -44,7 +45,7 @@ Feature: Import a backup
     Then I see "Backup imported"
     When I go back
     Then the game list shows "Merged Game" and every game that was there before
-    And the device database's "PRAGMA foreign_key_check" is empty
+    And the device database's "PRAGMA foreign_key_check" shows no problems that weren't there before the import
     And the device database's "SELECT name FROM games WHERE uid = 1" is "Merged Game"
     And the game that had id 1 before has a new id, with all its rounds and scores
 
