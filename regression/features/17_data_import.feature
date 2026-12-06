@@ -73,6 +73,18 @@ Feature: Import a backup
     And there's still one player with each of the imported players' names
     And the imported game has the players that were here
 
+  Scenario: Merging an older backup recovers deleted games and players, but not a round deleted from a game
+    Given I export a backup to Downloads
+    And I long press "Hearts" in the game list and tap "Delete"
+    And I delete "Taylor" in Pick Players
+    And the game list shows "Darts 301" with "1 Player"
+    And I delete round 1 of "Wingspan"
+    When I import the backup with Merge
+    Then I see "Backup imported"
+    And the game list shows "Hearts", with all its rounds
+    And the game list shows "Darts 301" with "2 Players"
+    And "Wingspan" has 5 rounds
+
   Scenario: A file that isn't a backup is rejected and nothing changes
     Given I tap the Settings icon
     When I tap "Import Backup"

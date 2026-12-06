@@ -189,25 +189,62 @@ class DatabaseImportTest {
     }
 
     @Test
-    fun mergeDoesNotDuplicateIdenticalRows() {
+    fun mergeDoesNotBringBackRoundsDeletedFromAGameHere() {
         insertAlice(db)
+        db.execSQL("INSERT INTO players (uid, name, archived, color) VALUES (2, 'Bob', 0, NULL)")
         val before = snapshot(db)
-        // A backup of this very data, plus one more round in Alice's game
+        // A backup from before Alice's game's second round was deleted, and Bob was taken out of the game
         val source = makeSource {
             insertAlice(it)
+            it.execSQL("INSERT INTO players (uid, name, archived, color) VALUES (2, 'Bob', 0, NULL)")
+            it.execSQL("INSERT INTO game_player_entity VALUES (1, 2, 1)")
             it.execSQL("INSERT INTO rounds VALUES (2, 1, NULL, 1)")
             it.execSQL("INSERT INTO scores VALUES (2, 1, 2, 3.0, '', NULL)")
+            it.execSQL("INSERT INTO scores VALUES (3, 2, 1, 5.0, '', NULL)")
         }
 
         importer.import(source.inputStream(), Mode.MERGE)
 
-        assertEquals(before.getValue("players"), snapshot(db).getValue("players"))
-        assertEquals(before.getValue("games"), snapshot(db).getValue("games"))
-        assertEquals(before.getValue("game_player_entity"), snapshot(db).getValue("game_player_entity"))
-        assertEquals(2L, db.long("SELECT COUNT(*) FROM rounds"))
-        assertEquals(2L, db.long("SELECT COUNT(*) FROM scores"))
-        assertEquals(1L, db.long("SELECT game_id FROM rounds WHERE uid = 2"))
+        // Alice's game is here, so it stays as it is
+        assertEquals(before, snapshot(db))
+    }
+
+    @Test
+    fun mergeRecoversDeletedGamesAndPlayers() {
+        insertAlice(db)
+        insertBob(db, idOffset = 100)
+        val source = makeSource {
+            insertAlice(it)
+            insertBob(it, idOffset = 100)
+        }
+        // Bob and his game were deleted since the backup, as the app deletes them: the player is archived, and only the
+        // game's row is deleted (its rounds and scores go with it, and its seats are left behind)
+        db.execSQL("UPDATE players SET archived = 1 WHERE uid = 101")
+        db.execSQL("DELETE FROM games WHERE uid = 101")
+        assertEquals(0L, db.long("SELECT COUNT(*) FROM rounds WHERE game_id = 101"))
+        assertEquals(1L, db.long("SELECT COUNT(*) FROM game_player_entity WHERE gameId = 101"))
+
+        importer.import(source.inputStream(), Mode.MERGE)
+
+        // Everything is back as it was, ids and all
+        assertEquals(snapshotOf(source), snapshot(db))
         assertForeignKeysHold()
+    }
+
+    @Test
+    fun mergeLeavesAPlayerDeletedHereAndInTheBackupDeleted() {
+        insertAlice(db)
+        db.execSQL("UPDATE players SET archived = 1")
+        val before = snapshot(db)
+
+        val source = makeSource {
+            insertAlice(it)
+            it.execSQL("UPDATE players SET archived = 1")
+        }
+
+        importer.import(source.inputStream(), Mode.MERGE)
+
+        assertEquals(before, snapshot(db))
     }
 
     @Test

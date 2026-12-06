@@ -149,7 +149,7 @@ class DatabaseImporter(
 
     /**
      * Drops rows that point at a row that isn't there, which older versions of the app could leave behind, so they
-     * can't break the import. It's only the private copy that changes.
+     * can't break the import. Deleting a game also leaves its players' seats, which have no foreign key.
      */
     private fun removeOrphans(db: SupportSQLiteDatabase) {
         db.execSQL("DELETE FROM rounds WHERE game_id NOT IN (SELECT uid FROM games)")
@@ -204,21 +204,19 @@ class DatabaseImporter(
     /**
      * Adds the import to the data that's there.
      *
-     * Players are matched by name: an imported player with the same name as one here is that player, whose settings
-     * (color, archived) stay as they are, and the import's games and scores point to them. Other players are added,
-     * keeping their imported id when it's free.
+     * Players are matched by name: an imported player with the same name as one here is that player, whose color stays
+     * as it is, and the import's games and scores point to them. One deleted here but not in the backup is recovered:
+     * deleting a player only archives them, keeping their scores. Other players are added, keeping their imported id
+     * when it's free.
      *
-     * The other rows keep their imported ids, so exporting again gives the same ids. When an imported row's id is
-     * already taken, it's either the same row, which is left as it is and not added again, or a different one, which
-     * moves to a new id (with everything that points to it) to make room. Parents go first, so a child's parent ids are
-     * already where they'll end up when it's compared. A row is the same as one in the import when it has the same id
-     * and:
-     * - a game: the same name and created date, since every phone numbers its games from 1 and two phones' game 3 can
-     *   both be Hearts. Its settings stay as they are on this device.
-     * - a round: the same game and round number. Its dealer stays as it is.
-     * - a score: the same round and player. Its value and note stay as they are.
-     * - a player's seat in a game (game_player_entity, keyed by game and player): the same game and player, so the
-     *   seat on this device stays.
+     * Games are added whole, or not at all: an imported game that's already here (the same id, name, and created date)
+     * is skipped with its players' seats, rounds, and scores, and the game here stays exactly as it is. So merging an
+     * older backup doesn't bring back rounds deleted since, or undo score changes. The created date is part of the
+     * match because every phone numbers its games from 1, and two phones' game 3 can both be Hearts. A game deleted
+     * here since the backup is missing, so it's added back, which recovers it.
+     *
+     * The rows that are added keep their imported ids, so exporting again gives the same ids. When one's id is taken
+     * here, the row here moves to a new id (with everything that points to it) to make room.
      */
     private fun mergeIn(imported: Map<String, List<ContentValues>>) = inTransaction {
         val nextIds = TABLES_WITH_IDS.associateWith { table ->
@@ -226,24 +224,46 @@ class DatabaseImporter(
             maxOf(inImport, target.long("SELECT IFNULL(MAX(uid), 0) FROM $table")) + 1
         }.toMutableMap()
         fun newId(table: String): Long = nextIds.getValue(table).also { nextIds[table] = it + 1 }
+        // A deleted game's seats left here would be taken for the seats of an imported game with its id
+        removeOrphans(target)
 
         val playerIds = mergePlayers(imported.getValue(PlayerEntity.TABLE_NAME)) { newId(PlayerEntity.TABLE_NAME) }
         val rows = withPlayerIds(imported, playerIds)
-        merge(rows, GameEntity.TABLE_NAME, listOf(GameEntity.COLUMN_NAME, GameEntity.COLUMN_CREATED)) { old ->
-            val new = newId(GameEntity.TABLE_NAME)
-            move(GameEntity.TABLE_NAME, ID, old, new)
-            move(RoundEntity.TABLE_NAME, RoundEntity.COLUMN_GAME_ID, old, new)
-            move(GamePlayerJoin.TABLE_NAME, GamePlayerJoin.COLUMN_GAME_ID, old, new)
+
+        val gamesHere = mutableSetOf<Long>()
+        val sameGame = listOf(GameEntity.COLUMN_NAME, GameEntity.COLUMN_CREATED)
+        for (game in rows.getValue(GameEntity.TABLE_NAME)) {
+            val id = game.getAsLong(ID)
+            val sql = "SELECT ${sameGame.joinToString()} FROM ${GameEntity.TABLE_NAME} WHERE uid = ?"
+            val here = target.query(sql, arrayOf(id))
+                .use { c -> if (c.moveToFirst()) sameGame.indices.map { c.value(it) } else null }
+            if (here == sameGame.map { game.get(it) }) {
+                gamesHere += id
+                continue
+            }
+            if (here != null) {
+                val new = newId(GameEntity.TABLE_NAME)
+                move(GameEntity.TABLE_NAME, ID, id, new)
+                move(RoundEntity.TABLE_NAME, RoundEntity.COLUMN_GAME_ID, id, new)
+                move(GamePlayerJoin.TABLE_NAME, GamePlayerJoin.COLUMN_GAME_ID, id, new)
+            }
+            target.insertRow(GameEntity.TABLE_NAME, game)
         }
-        for (seat in rows.getValue(GamePlayerJoin.TABLE_NAME)) {
-            target.insert(GamePlayerJoin.TABLE_NAME, SQLiteDatabase.CONFLICT_IGNORE, seat)
-        }
-        merge(rows, RoundEntity.TABLE_NAME, listOf(RoundEntity.COLUMN_GAME_ID, RoundEntity.COLUMN_ROUND_NUMBER)) { old ->
+
+        rows.getValue(GamePlayerJoin.TABLE_NAME)
+            .filter { it.getAsLong(GamePlayerJoin.COLUMN_GAME_ID) !in gamesHere }
+            .forEach { target.insertRow(GamePlayerJoin.TABLE_NAME, it) }
+        val rounds = rows.getValue(RoundEntity.TABLE_NAME)
+            .filter { it.getAsLong(RoundEntity.COLUMN_GAME_ID) !in gamesHere }
+        add(rounds, RoundEntity.TABLE_NAME) { old ->
             val new = newId(RoundEntity.TABLE_NAME)
             move(RoundEntity.TABLE_NAME, ID, old, new)
             move(ScoreEntity.TABLE_NAME, ScoreEntity.COLUMN_ROUND_ID, old, new)
         }
-        merge(rows, ScoreEntity.TABLE_NAME, listOf(ScoreEntity.COLUMN_ROUND_ID, ScoreEntity.COLUMN_PLAYER_ID)) { old ->
+        val roundIds = rounds.map { it.getAsLong(ID) }.toSet()
+        val scores = rows.getValue(ScoreEntity.TABLE_NAME)
+            .filter { it.getAsLong(ScoreEntity.COLUMN_ROUND_ID) in roundIds }
+        add(scores, ScoreEntity.TABLE_NAME) { old ->
             move(ScoreEntity.TABLE_NAME, ID, old, newId(ScoreEntity.TABLE_NAME))
         }
     }
@@ -273,6 +293,13 @@ class DatabaseImporter(
         }
         matchTo { importedId, name, (id, nameHere) -> id == importedId && nameHere == name }
         matchTo { _, name, (_, nameHere) -> nameHere == name }
+
+        // Recovers the players deleted (archived) here but not in the backup
+        for (row in players) {
+            val id = ids[row.getAsLong(ID)] ?: continue
+            if (row.getAsLong(PlayerEntity.COLUMN_ARCHIVED) != 0L) continue
+            target.execSQL("UPDATE ${PlayerEntity.TABLE_NAME} SET ${PlayerEntity.COLUMN_ARCHIVED} = 0 WHERE uid = $id")
+        }
 
         val taken = here.map { it.first }.toSet()
         for (row in players) {
@@ -304,24 +331,11 @@ class DatabaseImporter(
         }
     }
 
-    /**
-     * Adds each of [table]'s imported rows. One whose id is taken by a row with the same [sameColumns] is the same row
-     * and isn't added. Otherwise [moveExisting] moves the row that's there out of the way first.
-     */
-    private fun merge(
-        rows: Map<String, List<ContentValues>>,
-        table: String,
-        sameColumns: List<String>,
-        moveExisting: (Long) -> Unit,
-    ) {
-        for (row in rows.getValue(table)) {
+    /** Adds [rows] to [table], with [moveExisting] first moving a row here out of the way of one with its id */
+    private fun add(rows: List<ContentValues>, table: String, moveExisting: (Long) -> Unit) {
+        for (row in rows) {
             val id = row.getAsLong(ID)
-            val existing = target.query("SELECT ${sameColumns.joinToString()} FROM $table WHERE uid = ?", arrayOf(id))
-                .use { c -> if (c.moveToFirst()) sameColumns.indices.map { c.value(it) } else null }
-            if (existing != null) {
-                if (existing == sameColumns.map { row.get(it) }) continue
-                moveExisting(id)
-            }
+            if (target.long("SELECT COUNT(*) FROM $table WHERE uid = $id") > 0) moveExisting(id)
             target.insertRow(table, row)
         }
     }
