@@ -69,7 +69,7 @@
     <string name="settingsImportBackupTitle">Import Backup</string>
     <string name="settingsImportBackupSummary">Replace or add to your games from a Score Pad backup (.db)</string>
     <string name="importDialogTitle">Import backup?</string>
-    <string name="importDialogMessage">Replace: your games become the ones in the backup. Merge: the backup\'s games are added to yours. Your current data is saved first, so you can undo this.</string>
+    <string name="importDialogMessage">Your current data is backed up first, so you can undo either option.\n\n<b>Replace:</b> Deletes your games and players, keeping only the backup\'s.\n\n<b>Merge:</b> Adds the backup\'s games to yours, matching players by name. Games you already have aren\'t added again.</string>
     <string name="importReplace">Replace</string>
     <string name="importMerge">Merge</string>
     <string name="settingsUndoImportTitle">Undo last import</string>

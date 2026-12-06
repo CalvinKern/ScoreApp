@@ -181,7 +181,7 @@
     <string name="settingsImportBackupTitle">Importa backup</string>
     <string name="settingsImportBackupSummary">Sostituisci o aggiungi partite da un backup di Score Pad (.db)</string>
     <string name="importDialogTitle">Importare il backup?</string>
-    <string name="importDialogMessage">Sostituisci: le tue partite diventano quelle del backup. Unisci: le partite del backup si aggiungono alle tue. I dati attuali vengono salvati prima, così puoi annullare.</string>
+    <string name="importDialogMessage">I tuoi dati attuali vengono salvati prima, così puoi annullare entrambe le opzioni.\n\n<b>Sostituisci:</b> elimina le tue partite e i tuoi giocatori e tiene solo quelli del backup.\n\n<b>Unisci:</b> aggiunge le partite del backup alle tue, abbinando i giocatori per nome. Le partite che hai già non vengono aggiunte di nuovo.</string>
     <string name="importReplace">Sostituisci</string>
     <string name="importMerge">Unisci</string>
     <string name="settingsUndoImportTitle">Annulla l’ultima importazione</string>

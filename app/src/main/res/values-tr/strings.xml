@@ -178,7 +178,7 @@
     <string name="settingsImportBackupTitle">Yedeği İçe Aktar</string>
     <string name="settingsImportBackupSummary">Oyunlarınızı bir Score Pad yedeğiyle (.db) değiştirin veya ekleyin</string>
     <string name="importDialogTitle">Yedek içe aktarılsın mı?</string>
-    <string name="importDialogMessage">Değiştir: oyunlarınız yedektekiler olur. Birleştir: yedekteki oyunlar sizinkilere eklenir. Mevcut verileriniz önce kaydedilir, böylece geri alabilirsiniz.</string>
+    <string name="importDialogMessage">Mevcut verileriniz önce yedeklenir, böylece iki seçeneği de geri alabilirsiniz.\n\n<b>Değiştir:</b> oyunlarınızı ve oyuncularınızı siler, yalnızca yedektekileri kullanır.\n\n<b>Birleştir:</b> yedekteki oyunları sizinkilere ekler ve oyuncuları adlarına göre eşleştirir. Zaten olan oyunlar yeniden eklenmez.</string>
     <string name="importReplace">Değiştir</string>
     <string name="importMerge">Birleştir</string>
     <string name="settingsUndoImportTitle">Son içe aktarmayı geri al</string>

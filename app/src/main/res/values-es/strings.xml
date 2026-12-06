@@ -162,7 +162,7 @@
     <string name="settingsImportBackupTitle">Importar copia de seguridad</string>
     <string name="settingsImportBackupSummary">Reemplaza o añade partidas desde una copia de seguridad de Score Pad (.db)</string>
     <string name="importDialogTitle">¿Importar copia de seguridad?</string>
-    <string name="importDialogMessage">Reemplazar: tus partidas pasan a ser las de la copia. Combinar: las partidas de la copia se añaden a las tuyas. Tus datos actuales se guardan antes, así que puedes deshacerlo.</string>
+    <string name="importDialogMessage">Tus datos actuales se guardan primero, así que puedes deshacer cualquiera de las dos opciones.\n\n<b>Reemplazar:</b> borra tus partidas y jugadores, y deja solo los de la copia.\n\n<b>Combinar:</b> añade las partidas de la copia a las tuyas y relaciona a los jugadores por su nombre. Las partidas que ya tienes no se vuelven a añadir.</string>
     <string name="importReplace">Reemplazar</string>
     <string name="importMerge">Combinar</string>
     <string name="settingsUndoImportTitle">Deshacer la última importación</string>

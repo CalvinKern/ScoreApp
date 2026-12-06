@@ -162,7 +162,7 @@
     <string name="settingsImportBackupTitle">Importar backup</string>
     <string name="settingsImportBackupSummary">Substitua ou adicione jogos a partir de um backup do Score Pad (.db)</string>
     <string name="importDialogTitle">Importar backup?</string>
-    <string name="importDialogMessage">Substituir: seus jogos passam a ser os do backup. Mesclar: os jogos do backup são adicionados aos seus. Seus dados atuais são salvos antes, então você pode desfazer.</string>
+    <string name="importDialogMessage">Seus dados atuais são salvos antes, então você pode desfazer qualquer uma das opções.\n\n<b>Substituir:</b> apaga seus jogos e jogadores e usa só os do backup.\n\n<b>Mesclar:</b> adiciona os jogos do backup aos seus, combinando os jogadores pelo nome. Os jogos que você já tem não são adicionados de novo.</string>
     <string name="importReplace">Substituir</string>
     <string name="importMerge">Mesclar</string>
     <string name="settingsUndoImportTitle">Desfazer última importação</string>

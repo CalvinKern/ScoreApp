@@ -17,9 +17,10 @@ class ImportBackupDialog : DialogFragment() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.importDialogTitle)
             .setMessage(R.string.importDialogMessage)
+            // Cancel goes on the left as the neutral button, so Merge and Replace sit together on the right
             .setPositiveButton(R.string.importReplace) { _, _ -> send(merge = false) }
-            .setNeutralButton(R.string.importMerge) { _, _ -> send(merge = true) }
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton(R.string.importMerge) { _, _ -> send(merge = true) }
+            .setNeutralButton(android.R.string.cancel, null)
             .create()
 
     private fun send(merge: Boolean) {

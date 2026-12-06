@@ -162,7 +162,7 @@
     <string name="settingsImportBackupTitle">Importer une sauvegarde</string>
     <string name="settingsImportBackupSummary">Remplacer ou compléter vos parties avec une sauvegarde Score Pad (.db)</string>
     <string name="importDialogTitle">Importer la sauvegarde ?</string>
-    <string name="importDialogMessage">Remplacer : vos parties deviennent celles de la sauvegarde. Fusionner : les parties de la sauvegarde s’ajoutent aux vôtres. Vos données actuelles sont enregistrées avant, vous pourrez donc annuler.</string>
+    <string name="importDialogMessage">Vos données actuelles sont d’abord sauvegardées, vous pourrez donc annuler l’une ou l’autre option.\n\n<b>Remplacer :</b> supprime vos parties et vos joueurs, et ne garde que ceux de la sauvegarde.\n\n<b>Fusionner :</b> ajoute les parties de la sauvegarde aux vôtres, en associant les joueurs par leur nom. Les parties que vous avez déjà ne sont pas ajoutées une deuxième fois.</string>
     <string name="importReplace">Remplacer</string>
     <string name="importMerge">Fusionner</string>
     <string name="settingsUndoImportTitle">Annuler la dernière importation</string>

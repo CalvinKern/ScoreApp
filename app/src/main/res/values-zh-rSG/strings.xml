@@ -156,7 +156,7 @@
     <string name="settingsImportBackupTitle">导入备份</string>
     <string name="settingsImportBackupSummary">用 Score Pad 备份 (.db) 替换或添加游戏</string>
     <string name="importDialogTitle">导入备份？</string>
-    <string name="importDialogMessage">替换：你的游戏将变为备份中的游戏。合并：备份中的游戏会添加到你的游戏中。当前数据会先保存，因此可以撤消。</string>
+    <string name="importDialogMessage">当前数据会先备份，因此两个选项都可以撤消。\n\n<b>替换：</b>删除你的游戏和玩家，只保留备份中的内容。\n\n<b>合并：</b>将备份中的游戏添加到你的游戏中，并按名字匹配玩家。已有的游戏不会重复添加。</string>
     <string name="importReplace">替换</string>
     <string name="importMerge">合并</string>
     <string name="settingsUndoImportTitle">撤消上次导入</string>

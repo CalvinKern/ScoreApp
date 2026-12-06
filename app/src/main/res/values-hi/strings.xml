@@ -159,7 +159,7 @@
     <string name="settingsImportBackupTitle">बैकअप इंपोर्ट करें</string>
     <string name="settingsImportBackupSummary">Score Pad बैकअप (.db) से अपने गेम बदलें या जोड़ें</string>
     <string name="importDialogTitle">बैकअप इंपोर्ट करें?</string>
-    <string name="importDialogMessage">बदलें: आपके गेम बैकअप वाले गेम बन जाएंगे। मिलाएं: बैकअप के गेम आपके गेम में जुड़ जाएंगे। आपका मौजूदा डेटा पहले सहेजा जाता है, ताकि आप इसे पूर्ववत कर सकें।</string>
+    <string name="importDialogMessage">आपका मौजूदा डेटा पहले बैकअप किया जाता है, ताकि आप किसी भी विकल्प को पूर्ववत कर सकें।\n\n<b>बदलें:</b> आपके गेम और खिलाड़ी हटा दिए जाते हैं, और सिर्फ़ बैकअप वाले रहते हैं।\n\n<b>मिलाएं:</b> बैकअप के गेम आपके गेम में जोड़े जाते हैं, और खिलाड़ियों का मिलान नाम से होता है। जो गेम आपके पास पहले से हैं, वे दोबारा नहीं जोड़े जाते।</string>
     <string name="importReplace">बदलें</string>
     <string name="importMerge">मिलाएं</string>
     <string name="settingsUndoImportTitle">पिछला इंपोर्ट पूर्ववत करें</string>

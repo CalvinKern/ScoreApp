@@ -156,7 +156,7 @@
     <string name="settingsImportBackupTitle">Impor Cadangan</string>
     <string name="settingsImportBackupSummary">Ganti atau tambah game Anda dari cadangan Score Pad (.db)</string>
     <string name="importDialogTitle">Impor cadangan?</string>
-    <string name="importDialogMessage">Ganti: game Anda menjadi game dari cadangan. Gabungkan: game dari cadangan ditambahkan ke game Anda. Data Anda saat ini disimpan dulu, jadi Anda bisa membatalkannya.</string>
+    <string name="importDialogMessage">Data Anda saat ini dicadangkan dulu, jadi Anda bisa membatalkan kedua opsi.\n\n<b>Ganti:</b> menghapus game dan pemain Anda, dan hanya memakai yang ada di cadangan.\n\n<b>Gabungkan:</b> menambahkan game dari cadangan ke game Anda, dan mencocokkan pemain berdasarkan nama. Game yang sudah Anda miliki tidak ditambahkan lagi.</string>
     <string name="importReplace">Ganti</string>
     <string name="importMerge">Gabungkan</string>
     <string name="settingsUndoImportTitle">Batalkan impor terakhir</string>

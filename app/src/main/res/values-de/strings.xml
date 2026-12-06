@@ -159,7 +159,7 @@
     <string name="settingsImportBackupTitle">Sicherung importieren</string>
     <string name="settingsImportBackupSummary">Spiele aus einer Score-Pad-Sicherung (.db) ersetzen oder hinzufügen</string>
     <string name="importDialogTitle">Sicherung importieren?</string>
-    <string name="importDialogMessage">Ersetzen: Deine Spiele werden durch die der Sicherung ersetzt. Zusammenführen: Die Spiele der Sicherung kommen zu deinen hinzu. Deine aktuellen Daten werden vorher gespeichert, damit du das rückgängig machen kannst.</string>
+    <string name="importDialogMessage">Deine aktuellen Daten werden zuerst gesichert, damit du beide Optionen rückgängig machen kannst.\n\n<b>Ersetzen:</b> Löscht deine Spiele und Spieler und behält nur die aus der Sicherung.\n\n<b>Zusammenführen:</b> Fügt die Spiele der Sicherung zu deinen hinzu und ordnet Spieler über ihren Namen zu. Spiele, die du schon hast, kommen nicht noch einmal dazu.</string>
     <string name="importReplace">Ersetzen</string>
     <string name="importMerge">Zusammenführen</string>
     <string name="settingsUndoImportTitle">Letzten Import rückgängig machen</string>

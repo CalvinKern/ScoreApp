@@ -162,7 +162,7 @@
     <string name="settingsImportBackupTitle">Importă backup</string>
     <string name="settingsImportBackupSummary">Înlocuiește sau adaugă jocuri dintr-un backup Score Pad (.db)</string>
     <string name="importDialogTitle">Imporți backupul?</string>
-    <string name="importDialogMessage">Înlocuiește: jocurile tale devin cele din backup. Combină: jocurile din backup se adaugă la ale tale. Datele actuale sunt salvate înainte, ca să poți anula.</string>
+    <string name="importDialogMessage">Datele actuale sunt salvate mai întâi, ca să poți anula oricare dintre opțiuni.\n\n<b>Înlocuiește:</b> șterge jocurile și jucătorii tăi și păstrează doar ce e în backup.\n\n<b>Combină:</b> adaugă jocurile din backup la ale tale, potrivind jucătorii după nume. Jocurile pe care le ai deja nu sunt adăugate din nou.</string>
     <string name="importReplace">Înlocuiește</string>
     <string name="importMerge">Combină</string>
     <string name="settingsUndoImportTitle">Anulează ultimul import</string>

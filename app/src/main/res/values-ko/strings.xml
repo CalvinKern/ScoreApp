@@ -175,7 +175,7 @@
     <string name="settingsImportBackupTitle">백업 가져오기</string>
     <string name="settingsImportBackupSummary">Score Pad 백업(.db)으로 게임을 바꾸거나 추가합니다</string>
     <string name="importDialogTitle">백업을 가져올까요?</string>
-    <string name="importDialogMessage">바꾸기: 게임이 백업의 게임으로 바뀝니다. 병합: 백업의 게임이 내 게임에 추가됩니다. 현재 데이터는 먼저 저장되므로 되돌릴 수 있습니다.</string>
+    <string name="importDialogMessage">현재 데이터는 먼저 백업되므로 어느 쪽을 선택해도 되돌릴 수 있습니다.\n\n<b>바꾸기:</b> 내 게임과 플레이어를 삭제하고 백업의 데이터만 사용합니다.\n\n<b>병합:</b> 백업의 게임을 내 게임에 추가하고, 플레이어는 이름으로 연결합니다. 이미 있는 게임은 다시 추가되지 않습니다.</string>
     <string name="importReplace">바꾸기</string>
     <string name="importMerge">병합</string>
     <string name="settingsUndoImportTitle">마지막 가져오기 되돌리기</string>
