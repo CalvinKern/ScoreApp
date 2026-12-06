@@ -63,14 +63,15 @@ Feature: Import a backup
     And the game, player, round, and score counts are the same as before the import
     And the game I played is still there once, with the "7" I entered
 
-  Scenario: Merging a backup from another phone matches its players by name
-    Given a backup "other_phone.db" is in Downloads with one game "Other Phone Game", whose players have the names of
-      players here but other ids
+  Scenario: Merging a backup from another phone matches its players by name, but not a game of the same name
+    Given a backup "other_phone.db" is in Downloads with one game, which has the id and name of the most recently
+      played game here but another created date, and whose players have the names of players here but other ids
     When I import it with Merge
     Then I see "Backup imported"
-    And the game list shows "Other Phone Game"
-    And there's still one player with each of those names
-    And "Other Phone Game" has the players that were here
+    And the game list shows that game's name
+    And the device database has two games with that name, one with each created date
+    And there's still one player with each of the imported players' names
+    And the imported game has the players that were here
 
   Scenario: A file that isn't a backup is rejected and nothing changes
     Given I tap the Settings icon

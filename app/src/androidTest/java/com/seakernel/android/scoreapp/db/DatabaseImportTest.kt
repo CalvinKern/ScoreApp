@@ -166,6 +166,29 @@ class DatabaseImportTest {
     }
 
     @Test
+    fun mergeKeepsAnotherPhonesGameWithTheSameIdAndNameApart() {
+        insertAlice(db)
+        // Another phone's game 1, also named Alice's game, created at another time, with a score of 30
+        val source = makeSource {
+            insertAlice(it)
+            it.execSQL("UPDATE games SET date = '2026-10-01T19:00:00-06:00', lastPlayed = '2026-10-01T19:00:00-06:00'")
+            it.execSQL("UPDATE scores SET score = 30.0")
+        }
+
+        importer.import(source.inputStream(), Mode.MERGE)
+
+        // Both games are there: the imported one keeps its ids, and the one here moved with its round and score
+        assertEquals(2L, db.long("SELECT COUNT(*) FROM games WHERE name = \"Alice's game\""))
+        assertEquals(30.0, db.double("SELECT score FROM scores WHERE round_id = 1"), 0.0)
+        val moved = db.long("SELECT uid FROM games WHERE date = '$DATE'")
+        assertNotEquals(1L, moved)
+        val movedRound = db.long("SELECT uid FROM rounds WHERE game_id = $moved")
+        assertEquals(12.0, db.double("SELECT score FROM scores WHERE round_id = $movedRound"), 0.0)
+        assertEquals(1L, db.long("SELECT COUNT(*) FROM players")) // Alice is the same player in both
+        assertForeignKeysHold()
+    }
+
+    @Test
     fun mergeDoesNotDuplicateIdenticalRows() {
         insertAlice(db)
         val before = snapshot(db)

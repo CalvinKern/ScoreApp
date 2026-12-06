@@ -213,7 +213,8 @@ class DatabaseImporter(
      * moves to a new id (with everything that points to it) to make room. Parents go first, so a child's parent ids are
      * already where they'll end up when it's compared. A row is the same as one in the import when it has the same id
      * and:
-     * - a game: the same name. Its settings stay as they are on this device.
+     * - a game: the same name and created date, since every phone numbers its games from 1 and two phones' game 3 can
+     *   both be Hearts. Its settings stay as they are on this device.
      * - a round: the same game and round number. Its dealer stays as it is.
      * - a score: the same round and player. Its value and note stay as they are.
      * - a player's seat in a game (game_player_entity, keyed by game and player): the same game and player, so the
@@ -228,7 +229,7 @@ class DatabaseImporter(
 
         val playerIds = mergePlayers(imported.getValue(PlayerEntity.TABLE_NAME)) { newId(PlayerEntity.TABLE_NAME) }
         val rows = withPlayerIds(imported, playerIds)
-        merge(rows, GameEntity.TABLE_NAME, listOf(GameEntity.COLUMN_NAME)) { old ->
+        merge(rows, GameEntity.TABLE_NAME, listOf(GameEntity.COLUMN_NAME, GameEntity.COLUMN_CREATED)) { old ->
             val new = newId(GameEntity.TABLE_NAME)
             move(GameEntity.TABLE_NAME, ID, old, new)
             move(RoundEntity.TABLE_NAME, RoundEntity.COLUMN_GAME_ID, old, new)
