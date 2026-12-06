@@ -212,27 +212,26 @@ class DatabaseImportTest {
 
     @Test
     fun anOlderBackupIsMigrated() {
-        migrationHelper.createDatabase(OLD_SOURCE, 12).apply {
-            execSQL("INSERT INTO players (uid, name, archived) VALUES (5, 'Old Timer', 0)")
-            execSQL(
-                "INSERT INTO games (uid, name, date, hasDealer, showRounds, reversedScoring, maxScore, maxRounds, " +
-                    "showRoundNotes, useCalculator) VALUES (5, 'Old game', '$DATE', 0, 0, 0, NULL, NULL, 0, 0)"
-            )
-            execSQL("INSERT INTO game_player_entity VALUES (5, 5, 0)")
-            execSQL("INSERT INTO rounds VALUES (5, 5, NULL, 0)")
-            execSQL("INSERT INTO scores VALUES (5, 5, 5, 4.0, '', NULL)")
-            close()
-        }
-        val file = File(dir, "old.db")
-        context.getDatabasePath(OLD_SOURCE).copyTo(file)
-        assertEquals(12L, SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { it.version.toLong() })
+        importer.import(oldBackup(File(dir, "old.db")).inputStream(), Mode.REPLACE)
 
-        importer.import(file.inputStream(), Mode.REPLACE)
+        assertOldBackupsData()
+    }
 
-        assertEquals("Old Timer", db.string("SELECT name FROM players WHERE uid = 5"))
-        assertNull(db.string("SELECT color FROM players WHERE uid = 5"))
-        assertEquals(DATE, db.string("SELECT lastPlayed FROM games WHERE uid = 5"))
-        assertEquals(4.0, db.double("SELECT score FROM scores WHERE uid = 5"), 0.0)
+    @Test
+    fun undoingToACopyFromAnOlderVersionMigratesIt() {
+        insertAlice(db)
+        importer.import(makeSource { insertBob(it, idOffset = 100) }.inputStream(), Mode.MERGE)
+        // The app was updated since the import, so the copy from before it is an older version of the database
+        val copy = importer.lastImportBackup()!!.file
+        copy.delete()
+        oldBackup(copy)
+
+        assertTrue(importer.undoLastImport())
+
+        assertOldBackupsData()
+        assertEquals(1L, db.long("SELECT COUNT(*) FROM games"))
+        assertNull(importer.lastImportBackup())
+        assertForeignKeysHold()
     }
 
     @Test
@@ -295,6 +294,32 @@ class DatabaseImportTest {
     }
 
     // ---- Helpers ----
+
+    /** A backup at [file] from database version 12: Old Timer in Old game, with a score of 4 */
+    private fun oldBackup(file: File): File {
+        migrationHelper.createDatabase(OLD_SOURCE, 12).apply {
+            execSQL("INSERT INTO players (uid, name, archived) VALUES (5, 'Old Timer', 0)")
+            execSQL(
+                "INSERT INTO games (uid, name, date, hasDealer, showRounds, reversedScoring, maxScore, maxRounds, " +
+                    "showRoundNotes, useCalculator) VALUES (5, 'Old game', '$DATE', 0, 0, 0, NULL, NULL, 0, 0)"
+            )
+            execSQL("INSERT INTO game_player_entity VALUES (5, 5, 0)")
+            execSQL("INSERT INTO rounds VALUES (5, 5, NULL, 0)")
+            execSQL("INSERT INTO scores VALUES (5, 5, 5, 4.0, '', NULL)")
+            close()
+        }
+        context.getDatabasePath(OLD_SOURCE).copyTo(file)
+        assertEquals(12, SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { it.version })
+        return file
+    }
+
+    /** [oldBackup]'s data is the data, brought up to the current version */
+    private fun assertOldBackupsData() {
+        assertEquals("Old Timer", db.string("SELECT name FROM players WHERE uid = 5"))
+        assertNull(db.string("SELECT color FROM players WHERE uid = 5"))
+        assertEquals(DATE, db.string("SELECT lastPlayed FROM games WHERE uid = 5"))
+        assertEquals(4.0, db.double("SELECT score FROM scores WHERE uid = 5"), 0.0)
+    }
 
     private fun assertRejected(file: File, reason: Reason) {
         val before = snapshot(db)
