@@ -201,34 +201,33 @@ class DatabaseImporter(
     }
 
     /**
-     * Adds the import to the data that's there. Imported rows keep their ids, so exporting again gives the same ids.
+     * Adds the import to the data that's there.
      *
-     * When an imported row's id is already taken, it's either the same row, which is left as it is and not added
-     * again, or a different one, which moves to a new id (with everything that points to it) to make room. Parents go
-     * first, so a child's parent ids are already where they'll end up when it's compared. A row is the same as one in
-     * the import when it has the same id and:
-     * - a player: the same name. Its other settings (color, archived) stay as they are on this device.
-     * - a game: the same name and date (when it was last played, to the millisecond). Its settings stay as they are.
+     * Players are matched by name: an imported player with the same name as one here is that player, whose settings
+     * (color, archived) stay as they are, and the import's games and scores point to them. Other players are added,
+     * keeping their imported id when it's free.
+     *
+     * The other rows keep their imported ids, so exporting again gives the same ids. When an imported row's id is
+     * already taken, it's either the same row, which is left as it is and not added again, or a different one, which
+     * moves to a new id (with everything that points to it) to make room. Parents go first, so a child's parent ids are
+     * already where they'll end up when it's compared. A row is the same as one in the import when it has the same id
+     * and:
+     * - a game: the same name. Its settings stay as they are on this device.
      * - a round: the same game and round number. Its dealer stays as it is.
      * - a score: the same round and player. Its value and note stay as they are.
      * - a player's seat in a game (game_player_entity, keyed by game and player): the same game and player, so the
      *   seat on this device stays.
      */
-    private fun mergeIn(rows: Map<String, List<ContentValues>>) = inTransaction {
+    private fun mergeIn(imported: Map<String, List<ContentValues>>) = inTransaction {
         val nextIds = TABLES_WITH_IDS.associateWith { table ->
-            val inImport = rows.getValue(table).maxOfOrNull { it.getAsLong(ID) } ?: 0L
+            val inImport = imported.getValue(table).maxOfOrNull { it.getAsLong(ID) } ?: 0L
             maxOf(inImport, target.long("SELECT IFNULL(MAX(uid), 0) FROM $table")) + 1
         }.toMutableMap()
         fun newId(table: String): Long = nextIds.getValue(table).also { nextIds[table] = it + 1 }
 
-        merge(rows, PlayerEntity.TABLE_NAME, listOf(PlayerEntity.COLUMN_NAME)) { old ->
-            val new = newId(PlayerEntity.TABLE_NAME)
-            move(PlayerEntity.TABLE_NAME, ID, old, new)
-            move(ScoreEntity.TABLE_NAME, ScoreEntity.COLUMN_PLAYER_ID, old, new)
-            move(RoundEntity.TABLE_NAME, RoundEntity.COLUMN_DEALER_ID, old, new)
-            move(GamePlayerJoin.TABLE_NAME, GamePlayerJoin.COLUMN_PLAYER_ID, old, new)
-        }
-        merge(rows, GameEntity.TABLE_NAME, listOf(GameEntity.COLUMN_NAME, GameEntity.COLUMN_LAST_PLAYED)) { old ->
+        val playerIds = mergePlayers(imported.getValue(PlayerEntity.TABLE_NAME)) { newId(PlayerEntity.TABLE_NAME) }
+        val rows = withPlayerIds(imported, playerIds)
+        merge(rows, GameEntity.TABLE_NAME, listOf(GameEntity.COLUMN_NAME)) { old ->
             val new = newId(GameEntity.TABLE_NAME)
             move(GameEntity.TABLE_NAME, ID, old, new)
             move(RoundEntity.TABLE_NAME, RoundEntity.COLUMN_GAME_ID, old, new)
@@ -244,6 +243,62 @@ class DatabaseImporter(
         }
         merge(rows, ScoreEntity.TABLE_NAME, listOf(ScoreEntity.COLUMN_ROUND_ID, ScoreEntity.COLUMN_PLAYER_ID)) { old ->
             move(ScoreEntity.TABLE_NAME, ID, old, newId(ScoreEntity.TABLE_NAME))
+        }
+    }
+
+    /**
+     * Adds the imported players that aren't here yet, and returns the id here of each imported player.
+     *
+     * Each player here stands in for at most one imported player, so a game never ends up with the same player twice
+     * (when either side has two players with one name). A player here with the same id and name goes first, so merging
+     * this device's own backup changes nothing.
+     */
+    private fun mergePlayers(players: List<ContentValues>, newId: () -> Long): Map<Long, Long> {
+        val here = target.query("SELECT uid, name FROM ${PlayerEntity.TABLE_NAME} ORDER BY uid").use { c ->
+            List(c.count) { c.moveToPosition(it); c.getLong(0) to c.getString(1) }
+        }
+        val unmatched = here.toMutableSet() // Lowest id first
+        val ids = mutableMapOf<Long, Long>()
+        fun matchTo(sameAs: (importedId: Long, name: String, player: Pair<Long, String>) -> Boolean) {
+            for (row in players) {
+                val importedId = row.getAsLong(ID)
+                if (importedId in ids) continue
+                val name = row.getAsString(PlayerEntity.COLUMN_NAME)
+                val player = unmatched.find { sameAs(importedId, name, it) } ?: continue
+                ids[importedId] = player.first
+                unmatched -= player
+            }
+        }
+        matchTo { importedId, name, (id, nameHere) -> id == importedId && nameHere == name }
+        matchTo { _, name, (_, nameHere) -> nameHere == name }
+
+        val taken = here.map { it.first }.toSet()
+        for (row in players) {
+            val importedId = row.getAsLong(ID)
+            if (importedId in ids) continue
+            val id = if (importedId in taken) newId() else importedId
+            ids[importedId] = id
+            target.insertRow(PlayerEntity.TABLE_NAME, ContentValues(row).apply { put(ID, id) })
+        }
+        return ids
+    }
+
+    /** The rows, with the imported player ids they point at changed to [playerIds] */
+    private fun withPlayerIds(
+        rows: Map<String, List<ContentValues>>,
+        playerIds: Map<Long, Long>,
+    ): Map<String, List<ContentValues>> {
+        val columns = mapOf(
+            GamePlayerJoin.TABLE_NAME to GamePlayerJoin.COLUMN_PLAYER_ID,
+            RoundEntity.TABLE_NAME to RoundEntity.COLUMN_DEALER_ID,
+            ScoreEntity.TABLE_NAME to ScoreEntity.COLUMN_PLAYER_ID,
+        )
+        return rows.mapValues { (table, tableRows) ->
+            val column = columns[table] ?: return@mapValues tableRows
+            tableRows.map { row ->
+                val id = row.getAsLong(column) ?: return@map row // A round with no dealer
+                ContentValues(row).apply { put(column, playerIds.getValue(id)) }
+            }
         }
     }
 

@@ -84,25 +84,85 @@ class DatabaseImportTest {
 
         importer.import(source.inputStream(), Mode.MERGE)
 
-        // The imported rows have their own ids
-        assertEquals("Bob", db.string("SELECT name FROM players WHERE uid = 1"))
+        // Alice keeps her id, and Bob, a new player whose id was taken, gets a new one
+        assertEquals("Alice", db.string("SELECT name FROM players WHERE uid = 1"))
+        val bob = db.long("SELECT uid FROM players WHERE name = 'Bob'")
+        assertNotEquals(1L, bob)
+
+        // The imported game, round and score have their own ids, and point at Bob's new id
         assertEquals("Bob's game", db.string("SELECT name FROM games WHERE uid = 1"))
         assertEquals(7.5, db.double("SELECT score FROM scores WHERE uid = 1"), 0.0)
-        assertEquals(1L, db.long("SELECT player_id FROM scores WHERE uid = 1"))
+        assertEquals(bob, db.long("SELECT player_id FROM scores WHERE uid = 1"))
+        assertEquals(1L, db.long("SELECT COUNT(*) FROM game_player_entity WHERE gameId = 1 AND playerId = $bob"))
 
-        // Alice and everything of hers moved, and still fit together
-        val alice = db.long("SELECT uid FROM players WHERE name = 'Alice'")
+        // Alice's game and everything in it moved, and still fit together
         val aliceGame = db.long("SELECT uid FROM games WHERE name = \"Alice's game\"")
-        assertNotEquals(1L, alice)
         assertNotEquals(1L, aliceGame)
         val aliceRound = db.long("SELECT uid FROM rounds WHERE game_id = $aliceGame")
         assertNotEquals(1L, aliceRound)
-        assertEquals(alice, db.long("SELECT dealer_id FROM rounds WHERE uid = $aliceRound"))
-        assertEquals(12.0, db.double("SELECT score FROM scores WHERE player_id = $alice AND round_id = $aliceRound"), 0.0)
-        assertEquals(1L, db.long("SELECT COUNT(*) FROM game_player_entity WHERE gameId = $aliceGame AND playerId = $alice"))
-        assertEquals(1L, db.long("SELECT COUNT(*) FROM game_player_entity WHERE gameId = 1 AND playerId = 1"))
+        assertEquals(1L, db.long("SELECT dealer_id FROM rounds WHERE uid = $aliceRound"))
+        assertEquals(12.0, db.double("SELECT score FROM scores WHERE player_id = 1 AND round_id = $aliceRound"), 0.0)
+        assertEquals(1L, db.long("SELECT COUNT(*) FROM game_player_entity WHERE gameId = $aliceGame AND playerId = 1"))
         assertForeignKeysHold()
         assertEquals(2L, db.long("SELECT COUNT(*) FROM scores"))
+    }
+
+    @Test
+    fun mergeMatchesPlayersByName() {
+        insertAlice(db)
+        // Another phone's Alice (a different id and color) playing Bob in Bob's game, and dealing its round
+        val source = makeSource {
+            insertBob(it, idOffset = 100)
+            it.execSQL("INSERT INTO players (uid, name, archived, color) VALUES (7, 'Alice', 0, -16711936)")
+            it.execSQL("INSERT INTO game_player_entity VALUES (101, 7, 1)")
+            it.execSQL("UPDATE rounds SET dealer_id = 7 WHERE uid = 101")
+            it.execSQL("INSERT INTO scores VALUES (102, 7, 101, 3.0, '', NULL)")
+        }
+
+        importer.import(source.inputStream(), Mode.MERGE)
+
+        assertEquals(1L, db.long("SELECT COUNT(*) FROM players WHERE name = 'Alice'"))
+        assertNull(db.string("SELECT color FROM players WHERE uid = 1")) // Alice's settings here stay
+        assertEquals(1L, db.long("SELECT COUNT(*) FROM game_player_entity WHERE gameId = 101 AND playerId = 1"))
+        assertEquals(1L, db.long("SELECT dealer_id FROM rounds WHERE uid = 101"))
+        assertEquals(1L, db.long("SELECT player_id FROM scores WHERE uid = 102"))
+        assertEquals(0L, db.long("SELECT COUNT(*) FROM players WHERE uid = 7"))
+        assertForeignKeysHold()
+    }
+
+    @Test
+    fun mergeKeepsTwoImportedPlayersWithOneNameApart() {
+        db.execSQL("INSERT INTO players (uid, name, archived, color) VALUES (1, 'Bob', 0, NULL)")
+        // Two Bobs in one game
+        val source = makeSource {
+            insertBob(it, idOffset = 100)
+            it.execSQL("INSERT INTO players (uid, name, archived, color) VALUES (102, 'Bob', 0, NULL)")
+            it.execSQL("INSERT INTO game_player_entity VALUES (101, 102, 1)")
+            it.execSQL("INSERT INTO scores VALUES (102, 102, 101, 3.0, '', NULL)")
+        }
+
+        importer.import(source.inputStream(), Mode.MERGE)
+
+        // The first Bob is the one here, and the second is added
+        assertEquals(2L, db.long("SELECT COUNT(*) FROM players WHERE name = 'Bob'"))
+        assertEquals(1L, db.long("SELECT player_id FROM scores WHERE uid = 101"))
+        assertEquals(102L, db.long("SELECT player_id FROM scores WHERE uid = 102"))
+        assertEquals(2L, db.long("SELECT COUNT(DISTINCT playerId) FROM game_player_entity WHERE gameId = 101"))
+        assertForeignKeysHold()
+    }
+
+    @Test
+    fun mergingAnOlderBackupDoesNotDuplicateGamesPlayedSince() {
+        insertAlice(db)
+        db.execSQL("UPDATE games SET date = '2026-12-05T10:00:00.000-07:00[America/Denver]'")
+        db.execSQL("UPDATE scores SET score = 20.0")
+        val before = snapshot(db)
+        // Made before the last score: the game was last played earlier, and the score was 12
+        val source = makeSource { insertAlice(it) }
+
+        importer.import(source.inputStream(), Mode.MERGE)
+
+        assertEquals(before, snapshot(db))
     }
 
     @Test
