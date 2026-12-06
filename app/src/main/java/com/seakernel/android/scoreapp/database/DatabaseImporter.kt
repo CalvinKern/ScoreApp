@@ -205,9 +205,9 @@ class DatabaseImporter(
      * Adds the import to the data that's there.
      *
      * Players are matched by name: an imported player with the same name as one here is that player, whose color stays
-     * as it is, and the import's games and scores point to them. One deleted here but not in the backup is recovered:
-     * deleting a player only archives them, keeping their scores. Other players are added, keeping their imported id
-     * when it's free.
+     * as it is, and the import's games and scores point to them. One deleted here but not in the backup is recovered
+     * (deleting a player only archives them, keeping their scores), unless another player here has their name. Other
+     * players are added, keeping their imported id when it's free.
      *
      * Games are added whole, or not at all: an imported game that's already here (the same id, name, and created date)
      * is skipped with its players' seats, rounds, and scores, and the game here stays exactly as it is. So merging an
@@ -273,35 +273,41 @@ class DatabaseImporter(
      *
      * Each player here stands in for at most one imported player, so a game never ends up with the same player twice
      * (when either side has two players with one name). A player here with the same id and name goes first, so merging
-     * this device's own backup changes nothing.
+     * this device's own backup keeps its players. Otherwise a player who isn't deleted goes before one who is, so a
+     * player deleted and then added again under the same name gets the import's games.
      */
     private fun mergePlayers(players: List<ContentValues>, newId: () -> Long): Map<Long, Long> {
-        val here = target.query("SELECT uid, name FROM ${PlayerEntity.TABLE_NAME} ORDER BY uid").use { c ->
-            List(c.count) { c.moveToPosition(it); c.getLong(0) to c.getString(1) }
+        val archived = PlayerEntity.COLUMN_ARCHIVED
+        val here = target.query(
+            "SELECT uid, ${PlayerEntity.COLUMN_NAME}, $archived FROM ${PlayerEntity.TABLE_NAME} ORDER BY $archived, uid"
+        ).use { c ->
+            List(c.count) { c.moveToPosition(it); PlayerHere(c.getLong(0), c.getString(1), c.getLong(2) != 0L) }
         }
-        val unmatched = here.toMutableSet() // Lowest id first
+        val unmatched = here.toMutableList() // Players who aren't deleted first, then lowest id first
         val ids = mutableMapOf<Long, Long>()
-        fun matchTo(sameAs: (importedId: Long, name: String, player: Pair<Long, String>) -> Boolean) {
+        fun matchTo(sameAs: (importedId: Long, name: String, player: PlayerHere) -> Boolean) {
             for (row in players) {
                 val importedId = row.getAsLong(ID)
                 if (importedId in ids) continue
                 val name = row.getAsString(PlayerEntity.COLUMN_NAME)
                 val player = unmatched.find { sameAs(importedId, name, it) } ?: continue
-                ids[importedId] = player.first
+                ids[importedId] = player.id
                 unmatched -= player
             }
         }
-        matchTo { importedId, name, (id, nameHere) -> id == importedId && nameHere == name }
-        matchTo { _, name, (_, nameHere) -> nameHere == name }
+        matchTo { importedId, name, player -> player.id == importedId && player.name == name }
+        matchTo { _, name, player -> player.name == name }
 
-        // Recovers the players deleted (archived) here but not in the backup
+        // Recovers a player deleted (archived) here but not in the backup, unless another player here has the name
+        val active = here.filterNot { it.archived }
         for (row in players) {
-            val id = ids[row.getAsLong(ID)] ?: continue
-            if (row.getAsLong(PlayerEntity.COLUMN_ARCHIVED) != 0L) continue
-            target.execSQL("UPDATE ${PlayerEntity.TABLE_NAME} SET ${PlayerEntity.COLUMN_ARCHIVED} = 0 WHERE uid = $id")
+            val player = here.find { it.id == ids[row.getAsLong(ID)] } ?: continue
+            if (!player.archived || row.getAsLong(archived) != 0L) continue
+            if (active.any { it.name == player.name }) continue
+            target.execSQL("UPDATE ${PlayerEntity.TABLE_NAME} SET $archived = 0 WHERE uid = ${player.id}")
         }
 
-        val taken = here.map { it.first }.toSet()
+        val taken = here.map { it.id }.toSet()
         for (row in players) {
             val importedId = row.getAsLong(ID)
             if (importedId in ids) continue
@@ -311,6 +317,9 @@ class DatabaseImporter(
         }
         return ids
     }
+
+    /** A player already in the app's data, for [mergePlayers] */
+    private data class PlayerHere(val id: Long, val name: String, val archived: Boolean)
 
     /** The rows, with the imported player ids they point at changed to [playerIds] */
     private fun withPlayerIds(

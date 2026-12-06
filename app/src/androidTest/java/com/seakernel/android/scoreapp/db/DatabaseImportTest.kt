@@ -232,6 +232,39 @@ class DatabaseImportTest {
     }
 
     @Test
+    fun mergeMatchesAPlayerAddedAgainAfterBeingDeleted() {
+        // Bob was deleted (archived), then added again under the same name
+        db.execSQL("INSERT INTO players (uid, name, archived, color) VALUES (3, 'Bob', 1, NULL)")
+        db.execSQL("INSERT INTO players (uid, name, archived, color) VALUES (20, 'Bob', 0, NULL)")
+        // Another phone's Bob, in Bob's game
+        val source = makeSource { insertBob(it, idOffset = 100) }
+
+        importer.import(source.inputStream(), Mode.MERGE)
+
+        // The game is the new Bob's, and the deleted one stays deleted
+        assertEquals(20L, db.long("SELECT playerId FROM game_player_entity WHERE gameId = 101"))
+        assertEquals(20L, db.long("SELECT player_id FROM scores WHERE uid = 101"))
+        assertEquals(1L, db.long("SELECT archived FROM players WHERE uid = 3"))
+        assertEquals(2L, db.long("SELECT COUNT(*) FROM players"))
+        assertForeignKeysHold()
+    }
+
+    @Test
+    fun mergeDoesNotRecoverADeletedPlayerWhoseNameIsTakenAgain() {
+        insertAlice(db)
+        val source = makeSource { insertAlice(it) }
+        // Alice was deleted, then added again under the same name
+        db.execSQL("UPDATE players SET archived = 1 WHERE uid = 1")
+        db.execSQL("INSERT INTO players (uid, name, archived, color) VALUES (2, 'Alice', 0, NULL)")
+        val before = snapshot(db)
+
+        importer.import(source.inputStream(), Mode.MERGE)
+
+        // Only one Alice in the list: her game is here already, and the deleted Alice stays deleted
+        assertEquals(before, snapshot(db))
+    }
+
+    @Test
     fun mergeLeavesAPlayerDeletedHereAndInTheBackupDeleted() {
         insertAlice(db)
         db.execSQL("UPDATE players SET archived = 1")
