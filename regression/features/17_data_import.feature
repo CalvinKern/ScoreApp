@@ -16,7 +16,7 @@ Feature: Import a backup
     When I tap "Import Backup"
     And I pick "replace.db" in Downloads
     Then I see "Import backup?"
-    And I see "Replace", "Merge", and "Cancel"
+    And the buttons are "Cancel", "Merge", and "Replace", from left to right
     When I tap "Replace"
     Then I see "Backup imported"
     And I see "Undo last import"
@@ -54,6 +54,23 @@ Feature: Import a backup
     When I import it with Merge
     Then I see "Backup imported"
     And the game, player, round, and score counts are the same as before
+
+  Scenario: Merging an older backup of this device doesn't duplicate the games played since
+    Given I export a backup to Downloads
+    And I enter "7" in the last score of the most recently played game
+    When I import the backup with Merge
+    Then I see "Backup imported"
+    And the game, player, round, and score counts are the same as before the import
+    And the game I played is still there once, with the "7" I entered
+
+  Scenario: Merging a backup from another phone matches its players by name
+    Given a backup "other_phone.db" is in Downloads with one game "Other Phone Game", whose players have the names of
+      players here but other ids
+    When I import it with Merge
+    Then I see "Backup imported"
+    And the game list shows "Other Phone Game"
+    And there's still one player with each of those names
+    And "Other Phone Game" has the players that were here
 
   Scenario: A file that isn't a backup is rejected and nothing changes
     Given I tap the Settings icon
