@@ -131,6 +131,29 @@ class DatabaseImportTest {
     }
 
     @Test
+    fun mergeMatchesPlayerNamesIgnoringCaseAndSpacesAround() {
+        db.execSQL("INSERT INTO players (uid, name, archived, color) VALUES (1, 'alice', 0, NULL)")
+        db.execSQL("INSERT INTO players (uid, name, archived, color) VALUES (2, 'Bob', 0, NULL)")
+        // Another phone's "Alice" and "bob " (with a space the keyboard added), in Bob's game
+        val source = makeSource {
+            insertBob(it, idOffset = 100)
+            it.execSQL("UPDATE players SET name = 'bob ' WHERE uid = 101")
+            it.execSQL("INSERT INTO players (uid, name, archived, color) VALUES (7, 'Alice', 0, NULL)")
+            it.execSQL("INSERT INTO game_player_entity VALUES (101, 7, 1)")
+        }
+
+        importer.import(source.inputStream(), Mode.MERGE)
+
+        // No new players, and the names here stay as they are
+        assertEquals(listOf("alice", "Bob"), db.query("SELECT name FROM players ORDER BY uid").use { c ->
+            List(c.count) { c.moveToPosition(it); c.getString(0) }
+        })
+        assertEquals(2L, db.long("SELECT player_id FROM scores WHERE uid = 101"))
+        assertEquals(1L, db.long("SELECT COUNT(*) FROM game_player_entity WHERE gameId = 101 AND playerId = 1"))
+        assertForeignKeysHold()
+    }
+
+    @Test
     fun mergeKeepsTwoImportedPlayersWithOneNameApart() {
         db.execSQL("INSERT INTO players (uid, name, archived, color) VALUES (1, 'Bob', 0, NULL)")
         // Two Bobs in one game

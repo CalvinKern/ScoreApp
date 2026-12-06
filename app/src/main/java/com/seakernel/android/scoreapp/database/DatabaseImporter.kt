@@ -204,10 +204,10 @@ class DatabaseImporter(
     /**
      * Adds the import to the data that's there.
      *
-     * Players are matched by name: an imported player with the same name as one here is that player, whose color stays
-     * as it is, and the import's games and scores point to them. One deleted here but not in the backup is recovered
-     * (deleting a player only archives them, keeping their scores), unless another player here has their name. Other
-     * players are added, keeping their imported id when it's free.
+     * Players are matched by name, ignoring case and spaces around it: an imported player with the same name as one
+     * here is that player, whose name and color stay as they are, and the import's games and scores point to them. One
+     * deleted here but not in the backup is recovered (deleting a player only archives them, keeping their scores),
+     * unless another player here has their name. Other players are added, keeping their imported id when it's free.
      *
      * Games are added whole, or not at all: an imported game that's already here (the same id, name, and created date)
      * is skipped with its players' seats, rounds, and scores, and the game here stays exactly as it is. So merging an
@@ -295,15 +295,15 @@ class DatabaseImporter(
                 unmatched -= player
             }
         }
-        matchTo { importedId, name, player -> player.id == importedId && player.name == name }
-        matchTo { _, name, player -> player.name == name }
+        matchTo { importedId, name, player -> player.id == importedId && sameName(player.name, name) }
+        matchTo { _, name, player -> sameName(player.name, name) }
 
         // Recovers a player deleted (archived) here but not in the backup, unless another player here has the name
         val active = here.filterNot { it.archived }
         for (row in players) {
             val player = here.find { it.id == ids[row.getAsLong(ID)] } ?: continue
             if (!player.archived || row.getAsLong(archived) != 0L) continue
-            if (active.any { it.name == player.name }) continue
+            if (active.any { sameName(it.name, player.name) }) continue
             target.execSQL("UPDATE ${PlayerEntity.TABLE_NAME} SET $archived = 0 WHERE uid = ${player.id}")
         }
 
@@ -320,6 +320,9 @@ class DatabaseImporter(
 
     /** A player already in the app's data, for [mergePlayers] */
     private data class PlayerHere(val id: Long, val name: String, val archived: Boolean)
+
+    /** Names typed on two phones: "alice" and "Alice ", with a space the keyboard added, are the same player */
+    private fun sameName(a: String, b: String) = a.trim().equals(b.trim(), ignoreCase = true)
 
     /** The rows, with the imported player ids they point at changed to [playerIds] */
     private fun withPlayerIds(
