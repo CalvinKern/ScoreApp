@@ -181,7 +181,8 @@ class SettingsFragment : Fragment() {
                 binding.undoImportSummary.text = getString(R.string.settingsUndoImportSummary, formatImportTime(time))
             }
         }
-        // One import at a time, and no export while one runs
+        // One import or undo at a time. Exports stay available: each reads in a transaction, so it gets the data from
+        // before or after the import, never part of it.
         importViewModel.isWorking().observe(viewLifecycleOwner) { working ->
             for (row in listOf(binding.importBackupRow, binding.undoImportRow)) {
                 row.isEnabled = !working

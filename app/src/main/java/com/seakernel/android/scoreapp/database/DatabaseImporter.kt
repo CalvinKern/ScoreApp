@@ -27,8 +27,9 @@ import java.io.InputStream
  *
  * Before changing anything, the current data is backed up to [backupDir], which [undoLastImport] restores.
  *
- * The rows are written through [target] (Room's own connection) in one transaction, so Room tells open screens the
- * tables changed, and nothing is half imported if it fails. Room's database is never closed or swapped.
+ * The rows are written through [target] (Room's own connection) in one transaction, so nothing is half imported if it
+ * fails, and Room's database is never closed or swapped. Nothing observes the tables for changes: each screen reads
+ * them when it's shown, so the game list has the imported games once Settings closes.
  */
 class DatabaseImporter(
     private val context: Context,
