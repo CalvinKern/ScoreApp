@@ -82,7 +82,7 @@ Feature: Import a backup
     And the game list is unchanged
 
   Scenario: A backup from a newer version is rejected and nothing changes
-    Given a backup "newer.db" with user_version 14 is in Downloads
+    Given a backup "newer.db" with a user_version one past the app's is in Downloads
     And I tap the Settings icon
     When I tap "Import Backup"
     And I pick "newer.db" in Downloads

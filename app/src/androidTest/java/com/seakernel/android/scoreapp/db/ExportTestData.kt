@@ -22,6 +22,7 @@ object ExportTestData {
     const val TRICKY_GAME = "Hearts, \"Friday\"\r\nNight"
     const val TRICKY_NOTE = "Shot the moon,\nthen \"passed\""
     const val GAME_DATE = "2026-11-29T14:03:12.123-07:00[America/Denver]"
+    const val LAST_PLAYED = "2026-12-01T09:30:00.000-07:00[America/Denver]"
     const val BIG_SCORE = 1.0E10
     const val SMALL_SCORE = 1.0E-7
     const val PLAYER_COLOR = -16776961 // Opaque blue, as an ARGB int
@@ -53,8 +54,8 @@ object ExportTestData {
         )
         db.gameDao().insertAll(
             arrayOf(
-                GameEntity(0, TRICKY_GAME, GAME_DATE, true, true, false, BIG_SCORE, null, true, true),
-                GameEntity(0, "Rummy", GAME_DATE, false, false, true, null, 5, false, false),
+                GameEntity(0, TRICKY_GAME, GAME_DATE, true, true, false, BIG_SCORE, null, true, true, LAST_PLAYED),
+                GameEntity(0, "Rummy", GAME_DATE, false, false, true, null, 5, false, false, LAST_PLAYED),
             )
         )
         // Bob was in the first game and taken out of it, so his score stays without a seat

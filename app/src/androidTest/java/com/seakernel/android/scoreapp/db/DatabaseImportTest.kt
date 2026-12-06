@@ -154,7 +154,7 @@ class DatabaseImportTest {
     @Test
     fun mergingAnOlderBackupDoesNotDuplicateGamesPlayedSince() {
         insertAlice(db)
-        db.execSQL("UPDATE games SET date = '2026-12-05T10:00:00.000-07:00[America/Denver]'")
+        db.execSQL("UPDATE games SET lastPlayed = '2026-12-05T10:00:00.000-07:00[America/Denver]'")
         db.execSQL("UPDATE scores SET score = 20.0")
         val before = snapshot(db)
         // Made before the last score: the game was last played earlier, and the score was 12
@@ -208,6 +208,7 @@ class DatabaseImportTest {
 
         assertEquals("Old Timer", db.string("SELECT name FROM players WHERE uid = 5"))
         assertNull(db.string("SELECT color FROM players WHERE uid = 5"))
+        assertEquals(DATE, db.string("SELECT lastPlayed FROM games WHERE uid = 5"))
         assertEquals(4.0, db.double("SELECT score FROM scores WHERE uid = 5"), 0.0)
     }
 
@@ -345,7 +346,7 @@ class DatabaseImportTest {
         fun insertAlice(db: SupportSQLiteDatabase) {
             db.execSQL("INSERT INTO players (uid, name, archived, color) VALUES (1, 'Alice', 0, NULL)")
             db.execSQL(
-                "INSERT INTO games VALUES (1, \"Alice's game\", '$DATE', 1, 1, 0, NULL, NULL, 0, 0)"
+                "INSERT INTO games VALUES (1, \"Alice's game\", '$DATE', 1, 1, 0, NULL, NULL, 0, 0, '$DATE')"
             )
             db.execSQL("INSERT INTO game_player_entity VALUES (1, 1, 0)")
             db.execSQL("INSERT INTO rounds VALUES (1, 1, 1, 0)")
@@ -356,7 +357,7 @@ class DatabaseImportTest {
         fun insertBob(db: SupportSQLiteDatabase, idOffset: Int = 0) {
             val id = 1 + idOffset
             db.execSQL("INSERT INTO players (uid, name, archived, color) VALUES ($id, 'Bob', 0, -65536)")
-            db.execSQL("INSERT INTO games VALUES ($id, \"Bob's game\", '$DATE', 0, 0, 1, 100.0, 5, 1, 1)")
+            db.execSQL("INSERT INTO games VALUES ($id, \"Bob's game\", '$DATE', 0, 0, 1, 100.0, 5, 1, 1, '$DATE')")
             db.execSQL("INSERT INTO game_player_entity VALUES ($id, $id, 0)")
             db.execSQL("INSERT INTO rounds VALUES ($id, $id, NULL, 0)")
             db.execSQL("INSERT INTO scores VALUES ($id, $id, $id, 7.5, '', NULL)")

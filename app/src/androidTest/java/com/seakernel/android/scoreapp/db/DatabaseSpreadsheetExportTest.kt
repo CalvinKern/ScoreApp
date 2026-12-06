@@ -63,7 +63,7 @@ class DatabaseSpreadsheetExportTest {
     fun eachTableFileHasItsColumnsAndEveryRow() {
         assertEquals(
             listOf("uid", "name", "date", "hasDealer", "showRounds", "reversedScoring", "maxScore", "maxRounds",
-                "showRoundNotes", "useCalculator"),
+                "showRoundNotes", "useCalculator", "lastPlayed"),
             csv("games.csv").first(),
         )
         assertEquals(listOf("uid", "name", "archived", "color"), csv("players.csv").first())
@@ -87,7 +87,7 @@ class DatabaseSpreadsheetExportTest {
     fun valuesAreAsStored() {
         assertEquals(
             listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, "1", "1", "0", "10000000000.0", "",
-                "1", "1"),
+                "1", "1", ExportTestData.LAST_PLAYED),
             csv("games.csv")[1],
         )
         assertEquals(listOf("1", ExportTestData.TRICKY_PLAYER, "0", ExportTestData.PLAYER_COLOR.toString()), csv("players.csv")[1])
@@ -105,25 +105,25 @@ class DatabaseSpreadsheetExportTest {
     fun scoresWithNamesJoinsTheNames() {
         val rows = csv("scores_with_names.csv")
         assertEquals(
-            listOf("game_id", "game_name", "game_last_played", "round", "round_id", "dealer_id", "dealer_name",
-                "player_id", "player_name", "seat", "score_id", "score", "score_input", "note"),
+            listOf("game_id", "game_name", "game_created", "game_last_played", "round", "round_id", "dealer_id",
+                "dealer_name", "player_id", "player_name", "seat", "score_id", "score", "score_input", "note"),
             rows.first(),
         )
         // Seat order in each round, and a player taken out of the game (Bob) last with no seat
         assertEquals(
             listOf(
-                listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, "1", "1", "1",
+                listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, ExportTestData.LAST_PLAYED, "1", "1", "1",
                     ExportTestData.TRICKY_PLAYER, "2", ExportTestData.EMOJI_PLAYER, "1", "2", "-2.5", "", ""),
-                listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, "1", "1", "1",
+                listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, ExportTestData.LAST_PLAYED, "1", "1", "1",
                     ExportTestData.TRICKY_PLAYER, "1", ExportTestData.TRICKY_PLAYER, "2", "1", "10000000000.0",
                     "5000000000*2", ExportTestData.TRICKY_NOTE),
-                listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, "1", "1", "1",
+                listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, ExportTestData.LAST_PLAYED, "1", "1", "1",
                     ExportTestData.TRICKY_PLAYER, "3", ExportTestData.PLAIN_PLAYER, "", "3", "3.0", "", ""),
-                listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, "2", "2", "", "", "2",
+                listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, ExportTestData.LAST_PLAYED, "2", "2", "", "", "2",
                     ExportTestData.EMOJI_PLAYER, "1", "5", "0.1", "0.1", ""),
-                listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, "2", "2", "", "", "1",
+                listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, ExportTestData.LAST_PLAYED, "2", "2", "", "", "1",
                     ExportTestData.TRICKY_PLAYER, "2", "4", "0.0000001", "", ""),
-                listOf("2", "Rummy", ExportTestData.GAME_DATE, "1", "3", "", "", "3", ExportTestData.PLAIN_PLAYER,
+                listOf("2", "Rummy", ExportTestData.GAME_DATE, ExportTestData.LAST_PLAYED, "1", "3", "", "", "3", ExportTestData.PLAIN_PLAYER,
                     "1", "6", "42.0", "", ""),
             ),
             rows.drop(1),

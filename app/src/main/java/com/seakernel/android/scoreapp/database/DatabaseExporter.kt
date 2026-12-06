@@ -203,7 +203,8 @@ class DatabaseExporter(private val database: SupportSQLiteDatabase) {
             SELECT
                 g.uid AS game_id,
                 g.name AS game_name,
-                g.date AS game_last_played,
+                g.date AS game_created,
+                g.lastPlayed AS game_last_played,
                 (
                     SELECT COUNT(*) FROM rounds r2
                     WHERE r2.game_id = r.game_id
@@ -234,7 +235,9 @@ class DatabaseExporter(private val database: SupportSQLiteDatabase) {
                 "player taken out of the game). The ids link each row to the other files."
 
         private val TABLE_DESCRIPTIONS = mapOf(
-            "games" to "One row per game: its name, when it was last played (date), and its settings.",
+            "games" to "One row per game: its name, when it was created (date) and last played (lastPlayed), and " +
+                "its settings. Games from before schema version 14 have no created date, so their date is when " +
+                "they were last played before that update.",
             "players" to "Everyone added as a player. archived is 1 for a player deleted from the list, who's " +
                 "kept for the games they were in. color is empty for the seat's color.",
             "game_player_entity" to "Which players are in each game, and in which seat (playerPosition, 0 is first).",

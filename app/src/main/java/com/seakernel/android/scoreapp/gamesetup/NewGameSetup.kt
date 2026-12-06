@@ -30,7 +30,7 @@ data class NewGameSetup(
      */
     fun toSettings(players: List<Player>): GameSettings = GameSettings(
         name = name,
-        lastPlayed = ZonedDateTime.now(),
+        created = ZonedDateTime.now(),
         players = players,
         initialDealerId = initialDealerId?.takeIf { id -> players.any { it.id == id } } ?: players.firstOrNull()?.id,
         hasDealer = hasDealer,

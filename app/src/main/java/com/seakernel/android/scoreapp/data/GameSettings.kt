@@ -12,7 +12,8 @@ import org.threeten.bp.format.FormatStyle
 data class GameSettings(
     val id: Long? = null,
     val name: String = "",
-    val lastPlayed: ZonedDateTime = ZonedDateTime.now(),
+    val created: ZonedDateTime = ZonedDateTime.now(),
+    val lastPlayed: ZonedDateTime = created,
     val players: List<Player> = listOf(),
     val initialDealerId: Long? = players.firstOrNull()?.id,
     val hasDealer: Boolean = true,
@@ -29,7 +30,8 @@ data class GameSettings(
     constructor(settings: GameEntity, players: List<Player>) : this(
         id = settings.uid,
         name = settings.name,
-        lastPlayed = ZonedDateTime.parse(settings.date),
+        created = ZonedDateTime.parse(settings.created),
+        lastPlayed = ZonedDateTime.parse(settings.lastPlayed),
         players = players,
         hasDealer = settings.hasDealer,
         showRounds = settings.showRounds,
@@ -44,11 +46,17 @@ data class GameSettings(
     val lastPlayedAt: String
         get() = lastPlayed.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
 
+    /** These settings for a new game, not saved yet, created and last played now */
+    fun asNewGame(): GameSettings {
+        val now = ZonedDateTime.now()
+        return copy(id = null, created = now, lastPlayed = now)
+    }
+
     fun toGameEntity() =
         GameEntity(
             uid = id ?: 0,
             name = name,
-            date = lastPlayed.format(DATE_FORMATTER),
+            created = created.format(DATE_FORMATTER),
             hasDealer = hasDealer,
             showRounds = showRounds,
             reversedScoring = reversedScoring,
@@ -56,6 +64,7 @@ data class GameSettings(
             maxRounds = maxRounds,
             showRoundNotes = showRoundNotes,
             useCalculator = useCalculator,
+            lastPlayed = lastPlayed.format(DATE_FORMATTER),
         )
 
     companion object {

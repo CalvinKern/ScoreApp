@@ -1,7 +1,7 @@
 -- Test data for the debug app, covering the games and edge cases listed in scripts/test-data/README.md.
 -- Load it with `scripts/emulator-db.sh seed`, which backs up the current data first.
 --
--- schema-version: 13
+-- schema-version: 14
 --
 -- This REPLACES every player, game, round, and score in the database. It only writes to tables the app
 -- created, so Room's schema and identity hash are left alone. If a migration changes these tables, update
@@ -353,8 +353,10 @@ INSERT INTO seats SELECT game, pos, player FROM split WHERE pos >= 0;
 INSERT INTO players (uid, name, archived) SELECT uid, name, archived FROM seed_players;
 UPDATE players SET color = (SELECT color FROM seed_player_colors WHERE seed_player_colors.uid = players.uid);
 
-INSERT INTO games (uid, name, date, hasDealer, showRounds, reversedScoring, maxScore, maxRounds, showRoundNotes, useCalculator)
-SELECT uid, name, date, has_dealer, legacy, reversed, max_score, max_rounds, show_notes, calculator FROM seed_games;
+-- Each game was created when it was last played, like games from before schema version 14
+INSERT INTO games (uid, name, date, hasDealer, showRounds, reversedScoring, maxScore, maxRounds, showRoundNotes, useCalculator,
+                   lastPlayed)
+SELECT uid, name, date, has_dealer, legacy, reversed, max_score, max_rounds, show_notes, calculator, date FROM seed_games;
 
 INSERT INTO game_player_entity (gameId, playerId, playerPosition) SELECT game, player, pos FROM seats;
 

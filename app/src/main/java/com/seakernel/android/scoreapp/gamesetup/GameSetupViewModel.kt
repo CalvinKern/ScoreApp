@@ -26,7 +26,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import org.threeten.bp.ZonedDateTime
 import java.util.Collections
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -314,11 +313,7 @@ class GameSetupViewModel(
         scope.launch {
             gameRepository.loadGame(gameId)?.let {
                 gameSettings.safePostValue(
-                    it.copy(
-                        id = null,
-                        lastPlayed = ZonedDateTime.now(),
-                        initialDealerId = initialDealerId,
-                    )
+                    it.asNewGame().copy(initialDealerId = initialDealerId)
                 )
             }
         }
@@ -339,11 +334,7 @@ class GameSetupViewModel(
                 // Re-check in case the game was saved or players were added while loading
                 if (!canLoadPreviousSettings(current)) return@withContext
 
-                gameSettings.value = previous.copy(
-                    id = null,
-                    name = current.name,
-                    lastPlayed = ZonedDateTime.now(),
-                )
+                gameSettings.value = previous.asNewGame().copy(name = current.name)
             }
         }
     }

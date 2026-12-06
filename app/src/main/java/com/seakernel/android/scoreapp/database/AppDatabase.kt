@@ -26,6 +26,7 @@ import com.seakernel.android.scoreapp.database.migrations.Migration_9_10
 import com.seakernel.android.scoreapp.database.migrations.Migration_10_11
 import com.seakernel.android.scoreapp.database.migrations.Migration_11_12
 import com.seakernel.android.scoreapp.database.migrations.Migration_12_13
+import com.seakernel.android.scoreapp.database.migrations.Migration_13_14
 
 /**
  * Created by Calvin on 12/20/18.
@@ -45,7 +46,7 @@ abstract class AppDatabase : RoomDatabase() {
         const val DB_NAME: String = "score_app"
 
         /** The schema version, which Room also stores as the database file's user_version. Bump it with each migration. */
-        const val VERSION = 13
+        const val VERSION = 14
         private var db: AppDatabase? = null
 
         @Synchronized
@@ -78,6 +79,7 @@ abstract class AppDatabase : RoomDatabase() {
                 Migration_10_11(),
                 Migration_11_12(),
                 Migration_12_13(),
+                Migration_13_14(),
             )
         }
     }
