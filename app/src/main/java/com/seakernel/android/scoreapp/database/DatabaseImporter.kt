@@ -148,8 +148,10 @@ class DatabaseImporter(
     }
 
     /**
-     * Drops rows that point at a row that isn't there, which older versions of the app could leave behind, so they
-     * can't break the import. Deleting a game also leaves its players' seats, which have no foreign key.
+     * Drops rows that point at a row that isn't there, so they can't break the import: older versions of the app could
+     * leave them behind, and deleting a game leaves its players' seats, which have no foreign key. A dealer who isn't a
+     * player (0 in old games) becomes no dealer. It runs on the imported copy, and on the app's own data before a
+     * merge, so merging changes those rows here too, and Undo can't bring them back.
      */
     private fun removeOrphans(db: SupportSQLiteDatabase) {
         db.execSQL("DELETE FROM rounds WHERE game_id NOT IN (SELECT uid FROM games)")
@@ -224,7 +226,8 @@ class DatabaseImporter(
             maxOf(inImport, target.long("SELECT IFNULL(MAX(uid), 0) FROM $table")) + 1
         }.toMutableMap()
         fun newId(table: String): Long = nextIds.getValue(table).also { nextIds[table] = it + 1 }
-        // A deleted game's seats left here would be taken for the seats of an imported game with its id
+        // Clears rows here that point at nothing: a deleted game's seats would be taken for the seats of an imported
+        // game with its id
         removeOrphans(target)
 
         val playerIds = mergePlayers(imported.getValue(PlayerEntity.TABLE_NAME)) { newId(PlayerEntity.TABLE_NAME) }
