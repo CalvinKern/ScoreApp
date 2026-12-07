@@ -76,7 +76,7 @@ class GameDatesTest {
         db.roundDao().updateLastPlayedForScore(1, LATER)
         db.openHelper.writableDatabase.execSQL("UPDATE games SET date = '$LATER' WHERE uid = 2")
 
-        assertEquals(listOf(1L, 2L), db.gameDao().getAllWithRoundCount().map { it.game.uid })
+        assertEquals(listOf(1L, 2L), db.gameDao().getAllWithCounts().map { it.game.uid })
     }
 
     companion object {

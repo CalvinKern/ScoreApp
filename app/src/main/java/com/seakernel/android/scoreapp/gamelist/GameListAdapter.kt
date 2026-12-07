@@ -51,8 +51,8 @@ class GameListViewHolder(parent: ViewGroup) : BaseViewHolder<HolderGameListBindi
         binding.gamePlayersHolder.text =
             itemView.context.resources.getQuantityString(
                 R.plurals.playersHolder,
-                settings.players.size,
-                settings.players.size
+                settings.playerCount,
+                settings.playerCount
             )
         binding.gameRoundsHolder.text =
             itemView.context.resources.getQuantityString(
@@ -66,7 +66,7 @@ class GameListViewHolder(parent: ViewGroup) : BaseViewHolder<HolderGameListBindi
             logEvent(AnalyticsConstants.Event.GAME_LOADED) {
                 putString(
                     AnalyticsConstants.Param.GAME_PLAYER_COUNT,
-                    settings.players.count().toString()
+                    settings.playerCount.toString()
                 )
             }
             eventConsumer.accept(ListEvent.GameRowClicked(settings.id!!))

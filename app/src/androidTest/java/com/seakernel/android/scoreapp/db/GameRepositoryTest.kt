@@ -10,7 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
-/** GameRepository on a database of its own: the game list, and saving a game's players */
+/** GameRepository on a database of its own: the game list's counts, and saving a game's players */
 class GameRepositoryTest {
 
     private val context: Context get() = ApplicationProvider.getApplicationContext()
@@ -33,7 +33,7 @@ class GameRepositoryTest {
     fun tearDown() = db.close()
 
     @Test
-    fun theGameListHasEachGamesPlayersInSeatOrderAndItsRounds() {
+    fun theGameListCountsEachGamesPlayersAndRounds() {
         db.openHelper.writableDatabase.apply {
             // Played in the order 3, 1, 4, 2, so the list is 2, 4, 1, 3
             for ((game, minute) in listOf(1 to 2, 2 to 4, 3 to 1, 4 to 3)) {
@@ -58,17 +58,13 @@ class GameRepositoryTest {
         val games = repository.loadAllGames()
 
         assertEquals(listOf(2L, 4L, 1L, 3L), games.map { it.id })
-        assertEquals(
-            mapOf(
-                2L to listOf("Alice", "Zoë"),
-                4L to listOf(),
-                1L to listOf("Alice", "Bob", "Zoë"),
-                3L to listOf(),
-            ),
-            games.associate { it.id to it.players.map { p -> p.name } },
-        )
-        assertEquals(-65536, games.single { it.id == 1L }.players[1].color)
+        // A deleted player isn't counted, so game 3 has none, and opening it sets up its players first
+        assertEquals(mapOf(2L to 2, 4L to 0, 1L to 3, 3L to 0), games.associate { it.id to it.playerCount })
         assertEquals(mapOf(2L to 1, 4L to 0, 1L to 2, 3L to 0), games.associate { it.id to it.roundCount })
+        // Each count matches the players opening the game loads
+        for (game in games) {
+            assertEquals("game ${game.id}", repository.loadGame(game.id!!)!!.players.size, game.playerCount)
+        }
     }
 
     @Test

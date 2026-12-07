@@ -36,6 +36,20 @@ class ListModelTest {
     }
 
     @Test
+    fun aGameWithPlayersOpensAndOneWithoutOpensItsSetup() {
+        val model = loaded(listOf(game.copy(playerCount = 2), game.copy(id = 2, playerCount = 0)), askUsageData = false)
+
+        assertEquals(
+            setOf(ListEffect.ShowGameScreen(1)),
+            ListModel.update(model, ListEvent.GameRowClicked(1)).effects(),
+        )
+        assertEquals(
+            setOf(ListEffect.ShowGameSetupScreen(2)),
+            ListModel.update(model, ListEvent.GameRowClicked(2)).effects(),
+        )
+    }
+
+    @Test
     fun deletingTheLastGameHidesTheUnansweredCard() {
         val model = ListModel.update(loaded(listOf(game), askUsageData = true), ListEvent.GameDeleteSuccessful(1))
             .modelUnsafe()

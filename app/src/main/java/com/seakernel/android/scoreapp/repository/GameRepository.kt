@@ -31,15 +31,11 @@ class GameRepository(
     private val gamePlayerDao = database.gamePlayerDao()
 
     /**
-     * Every game for the game list, most recently played first. The players of every game come from one query, not one
-     * per game, and both queries read in one transaction so they agree.
+     * Every game for the game list, most recently played first, from one query. The list only shows how many players
+     * and rounds each game has, so it counts them instead of loading them: [GameSettings.players] is empty here.
      */
-    fun loadAllGames(): List<GameSettings> = database.runInTransaction<List<GameSettings>> {
-        val games = gameDao.getAllWithRoundCount()
-        val players = gamePlayerDao.getPlayersForEveryGame().groupBy({ it.gameId }, { it.player.toPlayer() })
-        games.map {
-            GameSettings(it.game, players[it.game.uid].orEmpty()).copy(roundCount = it.roundCount)
-        }
+    fun loadAllGames(): List<GameSettings> = gameDao.getAllWithCounts().map {
+        GameSettings(it.game, players = listOf()).copy(playerCount = it.playerCount, roundCount = it.roundCount)
     }
 
     fun gameNameSearch(): List<String> {

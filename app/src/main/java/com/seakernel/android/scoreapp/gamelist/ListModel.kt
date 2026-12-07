@@ -57,7 +57,7 @@ data class ListModel(
                 is ListEvent.AddGameClicked -> Next.dispatch(Effects.effects(ListEffect.ShowCreateGameScreen))
                 is ListEvent.GameRowClicked -> {
                     // A game whose players were all deleted can't be played, so set up its players first
-                    val hasNoPlayers = model.gameList.find { it.id == event.gameId }?.players?.isEmpty() == true
+                    val hasNoPlayers = model.gameList.find { it.id == event.gameId }?.playerCount == 0
                     val effect = if (hasNoPlayers) {
                         ListEffect.ShowGameSetupScreen(event.gameId)
                     } else {

@@ -27,6 +27,8 @@ data class GameSettings(
     val showRoundNotes: Boolean = false,
     val useCalculator: Boolean = false,
     val roundCount: Int = 0, // Only loaded for the game list and game settings
+    // How many players the game has. Only loaded for the game list, which counts them without loading [players].
+    val playerCount: Int = 0,
 ) {
 
     constructor(settings: GameEntity, players: List<Player>) : this(
