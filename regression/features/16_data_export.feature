@@ -37,8 +37,10 @@ Feature: Backup and export
     And "scores_with_names.csv" has a row with game_name "CSV Check", round "1", player_name "Lindsay", seat "2", and score "8.0"
     And the last row of "games.csv" has name "CSV Check", and a lastPlayed in UTC (ending in "Z") no earlier than its
       date
-    And "scores_with_names.csv" has the columns game_created and game_last_played
-    And "README.txt" says "Database schema version: 14"
+    And "scores_with_names.csv" has CSV Check's date and lastPlayed from "games.csv" as game_created and
+      game_last_played, in the phone's time zone and to the second, like "2026-12-06 17:02:03"
+    And "README.txt" says "Database schema version: 15"
+    And "README.txt" names the phone's time zone, like "exported in (America/Denver)"
 
   Scenario: Backup & Export says what each option does
     Given I am on the game list

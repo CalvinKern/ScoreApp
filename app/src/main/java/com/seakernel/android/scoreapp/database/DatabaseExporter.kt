@@ -5,8 +5,10 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import androidx.annotation.VisibleForTesting
 import androidx.sqlite.db.SupportSQLiteDatabase
+import org.threeten.bp.ZoneId
 import org.threeten.bp.ZonedDateTime
 import org.threeten.bp.format.DateTimeFormatter
+import org.threeten.bp.format.DateTimeParseException
 import java.io.File
 import java.io.FileInputStream
 import java.io.FilterOutputStream
@@ -73,8 +75,9 @@ class DatabaseExporter(private val database: SupportSQLiteDatabase) {
 
     /**
      * Writes a zip of CSV files to [out]: one per table, named after it, plus [SCORES_WITH_NAMES_FILE] (every score with
-     * its game, round, and player names) and a README that explains them. Tables are found as it exports, so ones
-     * added later are included. Each table's file mirrors it: its column names, then its values as they're stored.
+     * its game, round, and player names, and its game's times as they were where [exportedAt] is) and a README that
+     * explains them. Tables are found as it exports, so ones added later are included. Each table's file mirrors it:
+     * its column names, then its values as they're stored.
      *
      * Everything is read in one transaction, so all the files come from the same moment. It's read-only, but Android
      * runs it on Room's write connection, so the app's writes wait until the zip is written (the user is in Settings).
@@ -98,7 +101,11 @@ class DatabaseExporter(private val database: SupportSQLiteDatabase) {
             zip.closeEntry()
 
             zip.putNextEntry(ZipEntry(SCORES_WITH_NAMES_FILE))
-            database.query(SCORES_WITH_NAMES_SQL).use { writeCsv(it, zip) }
+            database.query(SCORES_WITH_NAMES_SQL).use {
+                writeCsv(it, zip) { column, value ->
+                    if (column in SCORES_WITH_NAMES_TIMES) localTime(value, exportedAt.zone) else value
+                }
+            }
             zip.closeEntry()
 
             for (table in tables) {
@@ -130,13 +137,34 @@ class DatabaseExporter(private val database: SupportSQLiteDatabase) {
 
     private fun count(sql: String): Long = database.query(sql).use { it.moveToFirst(); it.getLong(0) }
 
-    private fun writeCsv(cursor: Cursor, out: OutputStream) {
+    /** Writes the cursor's rows, each value as stored unless [convert] (given the column's name) changes it */
+    private fun writeCsv(
+        cursor: Cursor,
+        out: OutputStream,
+        convert: (column: String, value: Any?) -> Any? = { _, value -> value },
+    ) {
         val csv = CsvWriter(out)
-        csv.writeRow(cursor.columnNames.toList())
+        val columns = cursor.columnNames.toList()
+        csv.writeRow(columns)
         while (cursor.moveToNext()) {
-            csv.writeRow(List(cursor.columnCount) { column -> cursor.value(column) })
+            csv.writeRow(List(cursor.columnCount) { column -> convert(columns[column], cursor.value(column)) })
         }
         csv.flush()
+    }
+
+    /**
+     * A stored date and time as it was in [zone], like 2026-11-29 14:03:12, which spreadsheet apps read as a date and
+     * time. Anything that isn't a date is left as it is.
+     */
+    private fun localTime(value: Any?, zone: ZoneId): Any? {
+        val time = (value as? String)?.let {
+            try {
+                ZonedDateTime.parse(it)
+            } catch (e: DateTimeParseException) {
+                null
+            }
+        } ?: return value
+        return time.withZoneSameInstant(zone).format(SPREADSHEET_TIME_FORMAT)
     }
 
     /** The value as SQLite stores it */
@@ -163,6 +191,7 @@ class DatabaseExporter(private val database: SupportSQLiteDatabase) {
             .replace("{exported}", README_TIME_FORMAT.format(exportedAt))
             .replace("{version}", database.version.toString())
             .replace("{files}", fileList)
+            .replace("{zone}", exportedAt.zone.id)
             .replace("\n", CsvWriter.LINE_END)
     }
 
@@ -229,10 +258,15 @@ class DatabaseExporter(private val database: SupportSQLiteDatabase) {
             ORDER BY g.uid, r.round_number, r.uid, gp.playerPosition IS NULL, gp.playerPosition, s.player_id
         """
 
+        /** The columns of [SCORES_WITH_NAMES_SQL] written in the phone's time zone, see [localTime] */
+        private val SCORES_WITH_NAMES_TIMES = setOf("game_created", "game_last_played")
+
         private const val SCORES_WITH_NAMES_DESCRIPTION =
             "Every score with its game, round, and player names, one score per row. The easiest place to start, " +
                 "for filters and pivot tables. round counts from 1 in each game, and seat from 1 (empty for a " +
-                "player taken out of the game). The ids link each row to the other files."
+                "player taken out of the game). game_created and game_last_played are in the time zone this was " +
+                "exported in ({zone}), like 2026-11-29 14:03:12, which spreadsheet apps read as dates and times. " +
+                "The ids link each row to the other files."
 
         private val TABLE_DESCRIPTIONS = mapOf(
             "games" to "One row per game: its name, when it was created (date, in the time zone it was created in) " +
@@ -247,6 +281,7 @@ class DatabaseExporter(private val database: SupportSQLiteDatabase) {
         )
 
         private val README_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss xxx", Locale.US)
+        private val SPREADSHEET_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.US)
 
         private val README_TEMPLATE = """
             |Score Pad spreadsheet export

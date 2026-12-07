@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.threeten.bp.ZoneId
 import org.threeten.bp.ZoneOffset
 import org.threeten.bp.ZonedDateTime
 import java.io.ByteArrayInputStream
@@ -109,25 +110,56 @@ class DatabaseSpreadsheetExportTest {
                 "dealer_name", "player_id", "player_name", "seat", "score_id", "score", "score_input", "note"),
             rows.first(),
         )
-        // Seat order in each round, and a player taken out of the game (Bob) last with no seat
+        // Seat order in each round, and a player taken out of the game (Bob) last with no seat. The times are where it
+        // was exported (UTC-7), to the second.
+        val created = "2026-11-29 14:03:12"
+        val lastPlayed = "2026-12-01 09:30:00"
         assertEquals(
             listOf(
-                listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, ExportTestData.LAST_PLAYED, "1", "1", "1",
+                listOf("1", ExportTestData.TRICKY_GAME, created, lastPlayed, "1", "1", "1",
                     ExportTestData.TRICKY_PLAYER, "2", ExportTestData.EMOJI_PLAYER, "1", "2", "-2.5", "", ""),
-                listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, ExportTestData.LAST_PLAYED, "1", "1", "1",
+                listOf("1", ExportTestData.TRICKY_GAME, created, lastPlayed, "1", "1", "1",
                     ExportTestData.TRICKY_PLAYER, "1", ExportTestData.TRICKY_PLAYER, "2", "1", "10000000000.0",
                     "5000000000*2", ExportTestData.TRICKY_NOTE),
-                listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, ExportTestData.LAST_PLAYED, "1", "1", "1",
+                listOf("1", ExportTestData.TRICKY_GAME, created, lastPlayed, "1", "1", "1",
                     ExportTestData.TRICKY_PLAYER, "3", ExportTestData.PLAIN_PLAYER, "", "3", "3.0", "", ""),
-                listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, ExportTestData.LAST_PLAYED, "2", "2", "", "", "2",
+                listOf("1", ExportTestData.TRICKY_GAME, created, lastPlayed, "2", "2", "", "", "2",
                     ExportTestData.EMOJI_PLAYER, "1", "5", "0.1", "0.1", ""),
-                listOf("1", ExportTestData.TRICKY_GAME, ExportTestData.GAME_DATE, ExportTestData.LAST_PLAYED, "2", "2", "", "", "1",
+                listOf("1", ExportTestData.TRICKY_GAME, created, lastPlayed, "2", "2", "", "", "1",
                     ExportTestData.TRICKY_PLAYER, "2", "4", "0.0000001", "", ""),
-                listOf("2", "Rummy", ExportTestData.GAME_DATE, ExportTestData.LAST_PLAYED, "1", "3", "", "", "3", ExportTestData.PLAIN_PLAYER,
+                listOf("2", "Rummy", created, lastPlayed, "1", "3", "", "", "3", ExportTestData.PLAIN_PLAYER,
                     "1", "6", "42.0", "", ""),
             ),
             rows.drop(1),
         )
+    }
+
+    @Test
+    fun scoresWithNamesHasTheGamesTimesWhereItWasExportedAndGamesHasThemAsStored() {
+        db.openHelper.writableDatabase.execSQL("UPDATE games SET date = 'not a date' WHERE uid = 2")
+        val out = ByteArrayOutputStream()
+        val inParis = EXPORTED_AT.withZoneSameInstant(ZoneId.of("Europe/Paris"))
+        DatabaseExporter(db.openHelper.writableDatabase).exportSpreadsheets(out, inParis)
+        val exported = unzip(out.toByteArray())
+
+        val scores = csv(exported.getValue("scores_with_names.csv"))
+        val times = scores.drop(1).map { listOf(it[0], it[2], it[3]) }.distinct()
+        // UTC+1 in Paris, and anything that isn't a date as stored
+        assertEquals(
+            listOf(
+                listOf("1", "2026-11-29 22:03:12", "2026-12-01 17:30:00"),
+                listOf("2", "not a date", "2026-12-01 17:30:00"),
+            ),
+            times,
+        )
+        val games = csv(exported.getValue("games.csv"))
+        val date = games.first().indexOf("date")
+        val lastPlayed = games.first().indexOf("lastPlayed")
+        assertEquals(
+            listOf(listOf(ExportTestData.GAME_DATE, ExportTestData.LAST_PLAYED), listOf("not a date", ExportTestData.LAST_PLAYED)),
+            games.drop(1).map { listOf(it[date], it[lastPlayed]) },
+        )
+        assertTrue(text(exported.getValue("README.txt")).contains("in the time zone this was exported in (Europe/Paris)"))
     }
 
     @Test
