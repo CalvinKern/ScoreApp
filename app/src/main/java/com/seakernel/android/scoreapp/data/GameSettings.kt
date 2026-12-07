@@ -1,6 +1,8 @@
 package com.seakernel.android.scoreapp.data
 
 import com.seakernel.android.scoreapp.database.entities.GameEntity
+import org.threeten.bp.ZoneId
+import org.threeten.bp.ZoneOffset
 import org.threeten.bp.ZonedDateTime
 import org.threeten.bp.format.DateTimeFormatter
 import org.threeten.bp.format.FormatStyle
@@ -31,7 +33,8 @@ data class GameSettings(
         id = settings.uid,
         name = settings.name,
         created = ZonedDateTime.parse(settings.created),
-        lastPlayed = ZonedDateTime.parse(settings.lastPlayed),
+        // Stored in UTC, and shown in the device's time zone
+        lastPlayed = ZonedDateTime.parse(settings.lastPlayed).withZoneSameInstant(ZoneId.systemDefault()),
         players = players,
         hasDealer = settings.hasDealer,
         showRounds = settings.showRounds,
@@ -64,10 +67,17 @@ data class GameSettings(
             maxRounds = maxRounds,
             showRoundNotes = showRoundNotes,
             useCalculator = useCalculator,
-            lastPlayed = lastPlayed.format(DATE_FORMATTER),
+            lastPlayed = lastPlayed.format(LAST_PLAYED_FORMATTER),
         )
 
     companion object {
         val DATE_FORMATTER = DateTimeFormatter.ISO_DATE_TIME!!
+
+        /**
+         * When a game was last played, in UTC to the millisecond (2026-12-06T22:15:03.120Z). Every value has the same
+         * width, so ordering them as text (in SQL) orders them by time, wherever and whenever they were played.
+         */
+        val LAST_PLAYED_FORMATTER: DateTimeFormatter =
+            DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)
     }
 }

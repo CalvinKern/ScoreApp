@@ -33,7 +33,7 @@ class RoundRepository(val context: Context) {
         roundDao.updateScore(score.id, score.value, score.input)
         roundDao.updateLastPlayedForScore(
             score.id,
-            ZonedDateTime.now().format(GameSettings.DATE_FORMATTER)
+            ZonedDateTime.now().format(GameSettings.LAST_PLAYED_FORMATTER)
         )
         return score.copy()
     }

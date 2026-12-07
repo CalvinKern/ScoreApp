@@ -177,7 +177,7 @@ class DatabaseImportTest {
     @Test
     fun mergingAnOlderBackupDoesNotDuplicateGamesPlayedSince() {
         insertAlice(db)
-        db.execSQL("UPDATE games SET lastPlayed = '2026-12-05T10:00:00.000-07:00[America/Denver]'")
+        db.execSQL("UPDATE games SET lastPlayed = '2026-12-05T17:00:00.000Z'")
         db.execSQL("UPDATE scores SET score = 20.0")
         val before = snapshot(db)
         // Made before the last score: the game was last played earlier, and the score was 12
@@ -194,7 +194,7 @@ class DatabaseImportTest {
         // Another phone's game 1, also named Alice's game, created at another time, with a score of 30
         val source = makeSource {
             insertAlice(it)
-            it.execSQL("UPDATE games SET date = '2026-10-01T19:00:00-06:00', lastPlayed = '2026-10-01T19:00:00-06:00'")
+            it.execSQL("UPDATE games SET date = '2026-10-01T19:00:00-06:00', lastPlayed = '2026-10-02T01:00:00.000Z'")
             it.execSQL("UPDATE scores SET score = 30.0")
         }
 
@@ -410,7 +410,7 @@ class DatabaseImportTest {
     private fun assertOldBackupsData() {
         assertEquals("Old Timer", db.string("SELECT name FROM players WHERE uid = 5"))
         assertNull(db.string("SELECT color FROM players WHERE uid = 5"))
-        assertEquals(DATE, db.string("SELECT lastPlayed FROM games WHERE uid = 5"))
+        assertEquals(DATE_UTC, db.string("SELECT lastPlayed FROM games WHERE uid = 5"))
         assertEquals(4.0, db.double("SELECT score FROM scores WHERE uid = 5"), 0.0)
     }
 
@@ -481,13 +481,14 @@ class DatabaseImportTest {
         private const val SOURCE = "import_source"
         private const val OLD_SOURCE = "import_old_source"
         private const val DATE = "2026-11-29T14:03:12.123-07:00[America/Denver]"
+        private const val DATE_UTC = "2026-11-29T21:03:12.123Z" // DATE as lastPlayed stores it
         private val TABLES = listOf("players", "games", "game_player_entity", "rounds", "scores")
 
         /** Alice (player 1) in her game (1), dealing round 1, with a score (1) of 12 */
         fun insertAlice(db: SupportSQLiteDatabase) {
             db.execSQL("INSERT INTO players (uid, name, archived, color) VALUES (1, 'Alice', 0, NULL)")
             db.execSQL(
-                "INSERT INTO games VALUES (1, \"Alice's game\", '$DATE', 1, 1, 0, NULL, NULL, 0, 0, '$DATE')"
+                "INSERT INTO games VALUES (1, \"Alice's game\", '$DATE', 1, 1, 0, NULL, NULL, 0, 0, '$DATE_UTC')"
             )
             db.execSQL("INSERT INTO game_player_entity VALUES (1, 1, 0)")
             db.execSQL("INSERT INTO rounds VALUES (1, 1, 1, 0)")
@@ -498,7 +499,7 @@ class DatabaseImportTest {
         fun insertBob(db: SupportSQLiteDatabase, idOffset: Int = 0) {
             val id = 1 + idOffset
             db.execSQL("INSERT INTO players (uid, name, archived, color) VALUES ($id, 'Bob', 0, -65536)")
-            db.execSQL("INSERT INTO games VALUES ($id, \"Bob's game\", '$DATE', 0, 0, 1, 100.0, 5, 1, 1, '$DATE')")
+            db.execSQL("INSERT INTO games VALUES ($id, \"Bob's game\", '$DATE', 0, 0, 1, 100.0, 5, 1, 1, '$DATE_UTC')")
             db.execSQL("INSERT INTO game_player_entity VALUES ($id, $id, 0)")
             db.execSQL("INSERT INTO rounds VALUES ($id, $id, NULL, 0)")
             db.execSQL("INSERT INTO scores VALUES ($id, $id, $id, 7.5, '', NULL)")

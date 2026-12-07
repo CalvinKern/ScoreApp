@@ -10,13 +10,13 @@ Feature: Backup and export
     And I go back
     And I tap the Settings icon
     When I tap "Export Backup"
-    Then the save dialog suggests "score_pad-<date>-<time>-v14.db"
+    Then the save dialog suggests "score_pad-<date>-<time>-v15.db"
     When I save the file to Downloads
     Then I see "Backup saved"
     And the title is "Settings"
     When I pull the newest export from Downloads
     Then the backup's "PRAGMA integrity_check" is "ok"
-    And the backup's "PRAGMA user_version" is "14"
+    And the backup's "PRAGMA user_version" is "15"
     And the backup's "SELECT COUNT(*) FROM room_master_table" is "1"
     And the backup's "SELECT name FROM games ORDER BY uid DESC LIMIT 1" is "Backup Check"
     And the backup's "SELECT s.score FROM scores s JOIN rounds r ON r.uid = s.round_id JOIN games g ON g.uid = r.game_id JOIN players p ON p.uid = s.player_id WHERE g.name = 'Backup Check' AND p.name = 'Calvin'" is "12.0"
@@ -28,14 +28,15 @@ Feature: Backup and export
     And I go back
     And I tap the Settings icon
     When I tap "Export for Spreadsheets (CSV)"
-    Then the save dialog suggests "score_pad-<date>-<time>-v14-csv.zip"
+    Then the save dialog suggests "score_pad-<date>-<time>-v15-csv.zip"
     When I save the file to Downloads
     Then I see "Spreadsheet export saved"
     When I pull the newest export from Downloads
     Then the zip has "README.txt", "scores_with_names.csv", "game_player_entity.csv", "games.csv", "players.csv", "rounds.csv", and "scores.csv", and nothing else
     And every CSV file in the zip opens as a spreadsheet
     And "scores_with_names.csv" has a row with game_name "CSV Check", round "1", player_name "Lindsay", seat "2", and score "8.0"
-    And the last row of "games.csv" has name "CSV Check", and a lastPlayed no earlier than its date
+    And the last row of "games.csv" has name "CSV Check", and a lastPlayed in UTC (ending in "Z") no earlier than its
+      date
     And "scores_with_names.csv" has the columns game_created and game_last_played
     And "README.txt" says "Database schema version: 14"
 
@@ -89,7 +90,7 @@ Feature: Backup and export
     And I wait 2 seconds
     And I tap "Export Backup"
     And I save the file to Downloads
-    Then Downloads has two new "score_pad-<date>-<time>-v14.db" files with different times
+    Then Downloads has two new "score_pad-<date>-<time>-v15.db" files with different times
 
   @landscape
   Scenario: Rotating while the save dialog is open still exports

@@ -23,9 +23,12 @@ class MigrationTest_13_14 {
     @Throws(IOException::class)
     fun migrate13_14() {
         DbTestHelper.createDatabaseAndMigrate(helper, 13, 14, Migration_13_14()) { db ->
-            // runMigrationsAndValidate already validates the schema. Each game was last played on its date.
+            // runMigrationsAndValidate already validates the schema. Each game was last played on its date, which the
+            // database (opened at the newest version) has in UTC since version 15.
+            val created = GameEntity.COLUMN_CREATED
+            val createdInUtc = "strftime('%Y-%m-%dT%H:%M:%fZ', substr($created, 1, instr($created || '[', '[') - 1))"
             db.openHelper.readableDatabase.query(
-                "SELECT COUNT(*), SUM(${GameEntity.COLUMN_LAST_PLAYED} = ${GameEntity.COLUMN_CREATED}) " +
+                "SELECT COUNT(*), SUM(${GameEntity.COLUMN_LAST_PLAYED} IN ($created, $createdInUtc)) " +
                     "FROM ${GameEntity.TABLE_NAME}"
             ).use { cursor ->
                 cursor.moveToFirst()

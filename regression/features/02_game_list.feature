@@ -70,7 +70,8 @@ Feature: Game list
     And I go back
     Then the first game is "Catan"
     And the first game shows today's date
-    And the device database's Catan has today's lastPlayed, and its date (when it was created) is unchanged
+    And the device database's Catan has a lastPlayed in UTC from when I entered the score, and its date (when it was
+      created) is unchanged
 
   @seed
   Scenario: Opening a game without changing it leaves its place in the list

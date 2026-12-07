@@ -22,7 +22,7 @@ object ExportTestData {
     const val TRICKY_GAME = "Hearts, \"Friday\"\r\nNight"
     const val TRICKY_NOTE = "Shot the moon,\nthen \"passed\""
     const val GAME_DATE = "2026-11-29T14:03:12.123-07:00[America/Denver]"
-    const val LAST_PLAYED = "2026-12-01T09:30:00.000-07:00[America/Denver]"
+    const val LAST_PLAYED = "2026-12-01T16:30:00.000Z"
     const val BIG_SCORE = 1.0E10
     const val SMALL_SCORE = 1.0E-7
     const val PLAYER_COLOR = -16776961 // Opaque blue, as an ARGB int

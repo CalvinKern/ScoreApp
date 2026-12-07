@@ -2,13 +2,15 @@ package com.seakernel.android.scoreapp.database.entities
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
  * Created by Calvin on 12/20/18.
  * Copyright © 2018 SeaKernel. All rights reserved.
  */
-@Entity(tableName = GameEntity.TABLE_NAME)
+// The game list is ordered by when each game was last played, and the index lets it be read a page at a time
+@Entity(tableName = GameEntity.TABLE_NAME, indices = [Index(GameEntity.COLUMN_LAST_PLAYED)])
 data class GameEntity(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = COLUMN_ID, index = true) var uid: Long,
@@ -38,7 +40,10 @@ data class GameEntity(
         const val COLUMN_SHOW_ROUND_NOTES = "showRoundNotes"
         const val COLUMN_USE_CALCULATOR = "useCalculator"
 
-        /** When a score in the game last changed, or when it was created */
+        /**
+         * When a score in the game last changed, or when it was created, in UTC with the same width every time (see
+         * GameSettings.LAST_PLAYED_FORMATTER), so ordering by it as text is ordering by time
+         */
         const val COLUMN_LAST_PLAYED = "lastPlayed"
 
         const val ALL_COLUMNS =
