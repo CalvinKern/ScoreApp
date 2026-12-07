@@ -13,8 +13,11 @@ import org.threeten.bp.ZonedDateTime
  * Created by Calvin on 12/23/18.
  * Copyright © 2018 SeaKernel. All rights reserved.
  */
-class RoundRepository(val context: Context) {
-    private val database = AppDatabase.getInstance(context)
+class RoundRepository(
+    val context: Context,
+    // Tests pass their own
+    private val database: AppDatabase = AppDatabase.getInstance(context),
+) {
     private val roundDao = database.roundDao()
 
     /** Saves the round and its scores together, so a failure can't leave a round with missing scores */

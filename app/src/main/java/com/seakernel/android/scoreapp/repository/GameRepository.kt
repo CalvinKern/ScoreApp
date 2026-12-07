@@ -22,8 +22,11 @@ import kotlinx.coroutines.flow.update
  * Created by Calvin on 12/21/18.
  * Copyright © 2018 SeaKernel. All rights reserved.
  */
-class GameRepository(val context: Context) {
-    private val database = AppDatabase.getInstance(context)
+class GameRepository(
+    val context: Context,
+    // Tests pass their own
+    private val database: AppDatabase = AppDatabase.getInstance(context),
+) {
     private val gameDao = database.gameDao()
     private val gamePlayerDao = database.gamePlayerDao()
 
@@ -84,7 +87,7 @@ class GameRepository(val context: Context) {
         val round = List(settings.players.size) {
             Score(player = Player(settings.players[it].id))
         }
-        RoundRepository(context).addOrUpdateRound(id, Round(null, dealer, 0, round))
+        RoundRepository(context, database).addOrUpdateRound(id, Round(null, dealer, 0, round))
         id
     }
 
@@ -124,7 +127,7 @@ class GameRepository(val context: Context) {
 
         // Removed players keep their scores, which are hidden while they're out of the game (see convertToScores),
         // so picking them again brings their scores back. New players get a 0 in any round they don't have a score in.
-        val roundRepository = RoundRepository(context)
+        val roundRepository = RoundRepository(context, database)
         rounds.forEach { fullRound ->
             roundRepository.insertScores(
                 *newPlayers
