@@ -10,6 +10,7 @@ import com.seakernel.android.scoreapp.database.AppDatabase
 import com.seakernel.android.scoreapp.database.daos.GameDao
 import com.seakernel.android.scoreapp.database.entities.GameEntity
 import com.seakernel.android.scoreapp.database.entities.GamePlayerJoin
+import com.seakernel.android.scoreapp.database.entities.PlayerEntity
 import com.seakernel.android.scoreapp.database.entities.ScoreEntity
 import com.seakernel.android.scoreapp.repository.GameRepository.Companion.gameSettingsSaves
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,9 +27,15 @@ class GameRepository(val context: Context) {
     private val gameDao = database.gameDao()
     private val gamePlayerDao = database.gamePlayerDao()
 
-    fun loadAllGames(): List<GameSettings> {
-        return gameDao.getAllWithRoundCount().map {
-            convertToGame(it.game).copy(roundCount = it.roundCount)
+    /**
+     * Every game for the game list, most recently played first. The players of every game come from one query, not one
+     * per game, and both queries read in one transaction so they agree.
+     */
+    fun loadAllGames(): List<GameSettings> = database.runInTransaction<List<GameSettings>> {
+        val games = gameDao.getAllWithRoundCount()
+        val players = gamePlayerDao.getPlayersForEveryGame().groupBy({ it.gameId }, { it.player.toPlayer() })
+        games.map {
+            GameSettings(it.game, players[it.game.uid].orEmpty()).copy(roundCount = it.roundCount)
         }
     }
 
@@ -132,8 +139,10 @@ class GameRepository(val context: Context) {
     }
 
     private fun loadPlayers(gameId: Long): List<Player> {
-        return gamePlayerDao.getPlayersForGame(gameId).map { player -> Player(player.uid, player.name, color = player.color) }
+        return gamePlayerDao.getPlayersForGame(gameId).map { it.toPlayer() }
     }
+
+    private fun PlayerEntity.toPlayer() = Player(uid, name, color = color)
 
     private fun convertToGame(game: GameEntity): GameSettings {
         return GameSettings(game, loadPlayers(game.uid))

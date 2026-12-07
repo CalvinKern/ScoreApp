@@ -1,6 +1,8 @@
 package com.seakernel.android.scoreapp.database.daos
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
+import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
@@ -30,6 +32,20 @@ interface GamePlayerJoinDao {
     )
     fun getPlayersForGame(gameId: Long): List<PlayerEntity>
 
+    /** [getPlayersForGame] for every game at once, in order of the game's id and then the seat */
+    @Query(
+        """
+        SELECT ${PlayerEntity.COLUMN_ID}, ${PlayerEntity.COLUMN_NAME}, ${PlayerEntity.COLUMN_ARCHIVED}, ${PlayerEntity.COLUMN_COLOR},
+            ${GamePlayerJoin.COLUMN_GAME_ID} AS ${GamePlayer.COLUMN_GAME_ID}
+        FROM ${PlayerEntity.TABLE_NAME}
+        INNER JOIN ${GamePlayerJoin.TABLE_NAME}
+        ON ${PlayerEntity.COLUMN_ID}=${GamePlayerJoin.COLUMN_PLAYER_ID}
+        WHERE ${PlayerEntity.COLUMN_ARCHIVED}=0
+        ORDER BY ${GamePlayerJoin.COLUMN_GAME_ID}, ${GamePlayerJoin.COLUMN_PLAYER_POSITION}
+    """
+    )
+    fun getPlayersForEveryGame(): List<GamePlayer>
+
     @Query(
         """
         SELECT ${GameEntity.ALL_COLUMNS}
@@ -52,4 +68,17 @@ interface GamePlayerJoinDao {
     """
     )
     fun deleteAllPlayersForGame(gameId: Long, playerIds: LongArray)
+
+    /** A player, and a game they're in */
+    class GamePlayer {
+        @Embedded
+        lateinit var player: PlayerEntity
+
+        @ColumnInfo(name = COLUMN_GAME_ID)
+        var gameId: Long = 0
+
+        companion object {
+            const val COLUMN_GAME_ID = "game_id"
+        }
+    }
 }
