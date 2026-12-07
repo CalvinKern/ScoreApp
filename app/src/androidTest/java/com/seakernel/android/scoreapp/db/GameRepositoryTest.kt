@@ -72,6 +72,37 @@ class GameRepositoryTest {
     }
 
     @Test
+    fun savingAGameGivesDeletedPlayersSeatsAfterEveryoneElse() {
+        db.openHelper.writableDatabase.apply {
+            execSQL("INSERT INTO players (uid, name, archived, color) VALUES (5, 'Carol', 0, NULL)")
+            execSQL(
+                "INSERT INTO games VALUES (1, 'Hearts', '2026-12-06T10:00:00-07:00', 0, 0, 0, NULL, NULL, 0, 0, " +
+                    "'2026-12-06T17:00:00.000Z')"
+            )
+            execSQL("INSERT INTO rounds VALUES (1, 1, NULL, 0)")
+            // Alice, Bob, and Carol, then Bob is deleted. His seat (1) and score stay, hidden.
+            for ((player, seat) in listOf(1 to 0, 2 to 1, 5 to 2)) {
+                execSQL("INSERT INTO game_player_entity VALUES (1, $player, $seat)")
+                execSQL("INSERT INTO scores (player_id, round_id, score, score_data) VALUES ($player, 1, 1.0, '')")
+            }
+            execSQL("UPDATE players SET archived = 1 WHERE uid = 2")
+        }
+        val settings = repository.loadGame(1)!!
+        assertEquals(listOf("Alice", "Carol"), settings.players.map { it.name })
+
+        // Carol moves to the first seat
+        repository.updateGame(settings.copy(players = settings.players.reversed()))
+
+        val seats = db.openHelper.readableDatabase
+            .query("SELECT playerId, playerPosition FROM game_player_entity WHERE gameId = 1 ORDER BY playerPosition")
+            .use { c -> List(c.count) { c.moveToPosition(it); c.getLong(0) to c.getInt(1) } }
+        assertEquals(listOf(5L to 0, 1L to 1, 2L to 2), seats)
+        // Bob, brought back (as merging a backup can), sits after everyone
+        db.openHelper.writableDatabase.execSQL("UPDATE players SET archived = 0 WHERE uid = 2")
+        assertEquals(listOf("Carol", "Alice", "Bob"), repository.loadGame(1)!!.players.map { it.name })
+    }
+
+    @Test
     fun theGameListIsEmptyWithNoGames() {
         assertEquals(listOf<Any>(), repository.loadAllGames())
     }

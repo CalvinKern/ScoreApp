@@ -117,6 +117,13 @@ class GameRepository(
         gamePlayerDao.updatePlayerPositions(oldPlayers.toTypedArray())
         gamePlayerDao.insertAll(newPlayers.toTypedArray())
 
+        // A deleted player keeps their seat and scores in the game, hidden. Their seats go after everyone's above, so
+        // no two seats share a position, and a deleted player brought back (by merging a backup) sits at the end.
+        val deletedSeats = gamePlayerDao.getDeletedPlayersSeats(settings.id)
+            .filterNot { it.playerId in currentPlayerIds }
+            .mapIndexed { i, seat -> seat.copy(playerPosition = settings.players.size + i) }
+        gamePlayerDao.updatePlayerPositions(deletedSeats.toTypedArray())
+
         val rounds = gameDao.getRounds(settings.id)
         // A game still on its first round can change who deals it
         val firstRound = rounds.singleOrNull()?.round
