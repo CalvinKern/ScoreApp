@@ -61,7 +61,7 @@ android {
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
 }
 
 apply from: "$rootDir/gradle/emulator-lock.gradle"
