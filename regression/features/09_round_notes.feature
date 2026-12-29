@@ -1,10 +1,10 @@
 Feature: Round notes
-  The score table switches between the scores and a note for each player in each round, from "Show Notes" ("Show
-  Scores" while the notes show). Show Round Notes puts that button on the toolbar; without it, it's in the ⋮ menu. It's
-  on the toolbar, highlighted, while the notes show. Notes are typed right in the table and saved as they're typed, and
-  an empty note shows its round, like "Note #2". The keyboard's Next moves on to the next note, and Done on the last
-  one closes the keyboard. Notes capitalize the start of a sentence. Long notes wrap over up to three lines, and the
-  round's notes all grow to fit. Rounds are only added from the scores, so "Add Round" is hidden while the notes show.
+  The score table switches between the scores and a note for each player in each round, from "Show Notes" ("Show Scores"
+  while the notes show). Show Round Notes puts that button on the toolbar; without it, it's in the ⋮ menu. It stays
+  there, highlighted, while the notes show. Notes are typed right in the table and saved as they're typed, and an empty
+  note shows its round, like "Note #2". The keyboard's Next moves on to the next note, and Done on the last one closes
+  the keyboard. Notes capitalize the start of a sentence. Long notes wrap over up to three lines, and the round's notes
+  all grow to fit. Rounds are only added from the scores, so "Add Round" is hidden while the notes show.
 
   @smoke
   Scenario: Writing a note for a round
@@ -66,15 +66,15 @@ Feature: Round notes
     Then the table shows the scores
     When I choose "Show Notes" from the game menu
     Then the table shows the notes
-    And "Show Scores" is a highlighted button on the toolbar
+    And "Show Scores" is <scores button>
     When I choose "Show Scores" from the game menu
     Then the table shows the scores
     And "Show Notes" is <button>
 
     Examples:
-      | setting | button                  |
-      | on      | a button on the toolbar |
-      | off     | in the ⋮ menu           |
+      | setting | button                  | scores button                       |
+      | on      | a button on the toolbar | a highlighted button on the toolbar |
+      | off     | in the ⋮ menu           | highlighted in the ⋮ menu           |
 
   @calculator
   Scenario: Switching to the notes closes the calculator, and keeps the score

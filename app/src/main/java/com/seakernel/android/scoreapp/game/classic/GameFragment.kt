@@ -284,13 +284,14 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
 
     /**
      * The toolbar's notes action switches the table between scores and notes. It's on the toolbar for games that
-     * Show Round Notes, and while the notes show (to get back to the scores), and in the menu otherwise.
+     * Show Round Notes, and in the menu otherwise. It stays there while the notes show, so the way back to the scores
+     * is where the notes were opened from.
      */
     private fun updateNotesAction(model: GameModel) {
         val item = binding.toolbar.menu.findItem(R.id.actionNotes) ?: return
         item.setTitle(if (model.showNotes) R.string.showScores else R.string.showNotes)
         item.setShowAsAction(
-            if (model.settings.showRoundNotes || model.showNotes) MenuItem.SHOW_AS_ACTION_IF_ROOM
+            if (model.settings.showRoundNotes) MenuItem.SHOW_AS_ACTION_IF_ROOM
             else MenuItem.SHOW_AS_ACTION_NEVER
         )
         // Highlighted while the notes show

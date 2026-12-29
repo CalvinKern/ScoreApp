@@ -11,7 +11,7 @@
         app:iconTint="?attr/colorOnSurfaceVariant"
         />
 
-    <!-- Its title, icon tint, and whether it's on the toolbar follow the table and Show Round Notes (see GameFragment) -->
+    <!-- Its title and icon tint follow the table, and Show Round Notes puts it on the toolbar (see GameFragment) -->
     <item
         android:id="@+id/actionNotes"
         android:title="@string/showNotes"
