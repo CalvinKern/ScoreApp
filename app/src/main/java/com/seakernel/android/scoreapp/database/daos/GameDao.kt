@@ -2,6 +2,8 @@ package com.seakernel.android.scoreapp.database.daos
 
 import androidx.room.*
 import com.seakernel.android.scoreapp.database.entities.GameEntity
+import com.seakernel.android.scoreapp.database.entities.GamePlayerJoin
+import com.seakernel.android.scoreapp.database.entities.PlayerEntity
 import com.seakernel.android.scoreapp.database.entities.RoundEntity
 import com.seakernel.android.scoreapp.database.entities.ScoreEntity
 
@@ -11,17 +13,27 @@ import com.seakernel.android.scoreapp.database.entities.ScoreEntity
  */
 @Dao
 interface GameDao {
+    /**
+     * Every game for the game list, most recently played first, with how many players and rounds it has. Players who
+     * were deleted keep their seats, so they aren't counted, the same as [GamePlayerJoinDao.getPlayersForGame].
+     */
     @Query(
         """
         SELECT ${GameEntity.TABLE_NAME}.*, (
+            SELECT COUNT(*) FROM ${GamePlayerJoin.TABLE_NAME}
+            INNER JOIN ${PlayerEntity.TABLE_NAME}
+            ON ${PlayerEntity.COLUMN_ID} = ${GamePlayerJoin.COLUMN_PLAYER_ID}
+            WHERE ${GamePlayerJoin.COLUMN_GAME_ID} = ${GameEntity.TABLE_NAME}.${GameEntity.COLUMN_ID}
+            AND ${PlayerEntity.COLUMN_ARCHIVED} = 0
+        ) AS ${GameWithCounts.COLUMN_PLAYER_COUNT}, (
             SELECT COUNT(*) FROM ${RoundEntity.TABLE_NAME}
             WHERE ${RoundEntity.TABLE_NAME}.${RoundEntity.COLUMN_GAME_ID} = ${GameEntity.TABLE_NAME}.${GameEntity.COLUMN_ID}
-        ) AS ${GameWithRoundCount.COLUMN_ROUND_COUNT}
+        ) AS ${GameWithCounts.COLUMN_ROUND_COUNT}
         FROM ${GameEntity.TABLE_NAME}
         ORDER BY ${GameEntity.COLUMN_LAST_PLAYED} DESC
     """
     )
-    fun getAllWithRoundCount(): List<GameWithRoundCount>
+    fun getAllWithCounts(): List<GameWithCounts>
 
     @Query("SELECT ${GameEntity.COLUMN_NAME} FROM ${GameEntity.TABLE_NAME} ORDER BY ${GameEntity.COLUMN_NAME} COLLATE NOCASE ASC")
     fun getAllNames(): List<String>
@@ -72,14 +84,18 @@ interface GameDao {
         lateinit var scores: List<ScoreEntity>
     }
 
-    class GameWithRoundCount {
+    class GameWithCounts {
         @Embedded
         lateinit var game: GameEntity
+
+        @ColumnInfo(name = COLUMN_PLAYER_COUNT)
+        var playerCount: Int = 0
 
         @ColumnInfo(name = COLUMN_ROUND_COUNT)
         var roundCount: Int = 0
 
         companion object {
+            const val COLUMN_PLAYER_COUNT = "player_count"
             const val COLUMN_ROUND_COUNT = "round_count"
         }
     }

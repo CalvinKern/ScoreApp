@@ -14,7 +14,8 @@
 # and stops if another checkout holds it.
 #
 # A backup from an older schema can be restored into a newer app, which then runs its migrations on launch.
-# A backup from a newer schema can't be, since Room doesn't downgrade.
+# A backup from a newer schema can't be, since Room doesn't downgrade. Seeding right after restoring an older
+# backup opens the app first, so the seed data goes into the migrated database.
 
 set -euo pipefail
 
@@ -29,6 +30,7 @@ DEVICE_TMP="/data/local/tmp/$DB_NAME.restore"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKUP_DIR="${BACKUP_DIR:-$REPO_ROOT/db-backups}"
+BACKUP_PREFIX="score_pad" # The app's name as users see it, rather than the database's name
 SEED_SQL="$REPO_ROOT/scripts/test-data/seed.sql"
 SCHEMA_DIR="$REPO_ROOT/app/schemas/com.seakernel.android.scoreapp.database.AppDatabase"
 
@@ -93,6 +95,20 @@ create_db() {
     die "The app didn't create its database."
 }
 
+# Opens the app so Room migrates its database to schema $1, then pulls it to $2. Copying the database stops the
+# app, which rolls back a migration still running, so each try waits longer and opens the app again.
+migrate_db() {
+    local want="$1" out="$2" wait
+    info "Opening the app to migrate its database from v$(db_version "$out") to v$want"
+    for wait in 3 6 10 15; do
+        adb shell am start -n "$PACKAGE/$ACTIVITY" >/dev/null
+        sleep "$wait"
+        pull_db "$out"
+        [[ "$(db_version "$out")" -lt "$want" ]] || return 0
+    done
+    die "The app didn't migrate its database past v$(db_version "$out") to v$want. Is this checkout's build installed?"
+}
+
 # Copies the database off the device into a single file, folding in the write-ahead log
 pull_db() {
     local out="$1" work suffix
@@ -138,7 +154,7 @@ cmd_backup() {
     device_has_db || die "The app has no database yet, open it once first."
     mkdir -p "$BACKUP_DIR"
 
-    file="$BACKUP_DIR/$DB_NAME-$(date +%Y%m%d-%H%M%S).db"
+    file="$BACKUP_DIR/$BACKUP_PREFIX-$(date +%Y%m%d-%H%M%S).db"
     pull_db "$file"
     version="$(db_version "$file")"
     local named="${file%.db}-v$version${label:+-$label}.db"
@@ -184,6 +200,10 @@ cmd_seed() {
     pull_db "$work/$DB_NAME.db"
     # Windows checkouts can have \r line endings
     seed_version="$(tr -d '\r' < "$SEED_SQL" | sed -n 's/^-- schema-version: \([0-9]*\)$/\1/p')"
+    # A backup restored from an older schema waits for the app to migrate it
+    if [[ "$(db_version "$work/$DB_NAME.db")" -lt "$seed_version" ]]; then
+        migrate_db "$seed_version" "$work/$DB_NAME.db"
+    fi
     [[ "$(db_version "$work/$DB_NAME.db")" == "$seed_version" ]] ||
         die "The app's database is schema v$(db_version "$work/$DB_NAME.db"), but the seed data is for v$seed_version. Update $SEED_SQL."
 

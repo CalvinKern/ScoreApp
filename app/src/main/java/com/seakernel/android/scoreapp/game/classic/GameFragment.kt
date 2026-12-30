@@ -1,21 +1,32 @@
 package com.seakernel.android.scoreapp.game.classic
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
+import androidx.activity.OnBackPressedCallback
+import androidx.core.view.MenuItemCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.ViewGroupCompat
+import androidx.core.view.doOnNextLayout
+import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import androidx.core.view.marginEnd
 import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePaddingRelative
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import com.seakernel.android.scoreapp.R
 import com.seakernel.android.scoreapp.calculator.CalculatorKeyboardView
 import com.seakernel.android.scoreapp.data.Game
@@ -23,9 +34,7 @@ import com.seakernel.android.scoreapp.data.Player
 import com.seakernel.android.scoreapp.data.Round
 import com.seakernel.android.scoreapp.data.Score
 import com.seakernel.android.scoreapp.databinding.FragmentGameBinding
-import com.seakernel.android.scoreapp.game.DeleteRoundDialog
 import com.seakernel.android.scoreapp.game.FinishGameDialog
-import com.seakernel.android.scoreapp.game.PlayerRoundNotesDialog
 import com.seakernel.android.scoreapp.game.PlayerStandingDialog
 import com.seakernel.android.scoreapp.repository.GameRepository
 import com.seakernel.android.scoreapp.repository.RoundRepository
@@ -36,15 +45,15 @@ import com.seakernel.android.scoreapp.utility.applyWindowInsetsNavigationPadding
 import com.seakernel.android.scoreapp.utility.logEvent
 import com.seakernel.android.scoreapp.utility.logScreenView
 import com.seakernel.android.scoreapp.utility.setOptionalIconsVisible
+import com.seakernel.android.scoreapp.utility.themeColor
 import com.spotify.mobius.Connection
 import com.spotify.mobius.First
 import com.spotify.mobius.android.MobiusAndroid
 import com.spotify.mobius.functions.Consumer
-import kotlinx.coroutines.Dispatchers
+import com.spotify.mobius.runners.WorkRunners
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -73,8 +82,18 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
     // The number of players the score table is sized for
     private var tablePlayerCount = 0
 
+    // The width of the column before the players, for the delete buttons while deleting rounds
+    private var tableStartWidth = 0
+
     // The window's keyboard mode before this screen hid the keyboard, restored when leaving
     private var originalSoftInputMode: Int? = null
+
+    // Back finishes deleting rounds, while deleting them (see updateDeleteRoundsMode)
+    private val deleteRoundsBackCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            eventConsumer?.accept(GameEvent.ToggleDeleteRounds)
+        }
+    }
 
     private var _binding: FragmentGameBinding? = null
 
@@ -83,7 +102,9 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
     private val binding get() = _binding!!
 
     init {
-        loop = createLoop(GameModel.Companion::update)
+        // Effects run one at a time, in the order they're made, instead of each on its own thread. Notes save with
+        // each letter typed, and saves finishing out of order could leave an older note saved.
+        loop = createLoop(GameModel.Companion::update).effectRunner { WorkRunners.singleThread() }
         controller = MobiusAndroid.controller(
             loop,
             GameModel.createDefault(),
@@ -103,6 +124,25 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
         listener = null
         gameRepository = null
         roundRepository = null
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // The table keeps showing the notes, or deleting rounds, after rotating (the loop starts again with a new model)
+        if (savedInstanceState != null) {
+            controller.replaceModel(
+                controller.model.copy(
+                    showNotes = savedInstanceState.getBoolean(STATE_SHOW_NOTES),
+                    isDeletingRounds = savedInstanceState.getBoolean(STATE_DELETING_ROUNDS),
+                )
+            )
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_SHOW_NOTES, controller.model.showNotes)
+        outState.putBoolean(STATE_DELETING_ROUNDS, controller.model.isDeletingRounds)
     }
 
     override fun onCreateView(
@@ -149,6 +189,10 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                     }
                     true
                 }
+                R.id.actionNotes -> {
+                    toggleNotes()
+                    true
+                }
                 R.id.actionStanding -> {
                     arguments?.getLong(ARG_GAME_ID)?.let { gameId ->
                         showStandingDialog(gameId)
@@ -156,9 +200,13 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                     true
                 }
                 R.id.actionDeleteRounds -> {
-                    arguments?.getLong(ARG_GAME_ID)?.let { gameId ->
-                        showRoundDeleteDialog(gameId)
-                    }
+                    endEditing()
+                    logEvent(AnalyticsConstants.Event.SHOW_DELETE_ROUNDS)
+                    eventConsumer?.accept(GameEvent.ToggleDeleteRounds)
+                    true
+                }
+                R.id.actionDoneDeletingRounds -> {
+                    eventConsumer?.accept(GameEvent.ToggleDeleteRounds)
                     true
                 }
                 R.id.actionNewGame -> {
@@ -169,11 +217,11 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
             }
         }
 
+        // Back (and the toolbar's up arrow, which goes back) finishes deleting rounds instead of leaving the game
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, deleteRoundsBackCallback)
+
         val resultListener = fun(key: String, _: Bundle) {
             when (key) {
-                REQUEST_DELETE_ROUND -> {
-                    eventConsumer?.accept(GameEvent.RequestLoad)
-                }
                 REQUEST_NEW_GAME -> {
                     eventConsumer?.accept(GameEvent.RequestNewGame)
                 }
@@ -231,22 +279,103 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
             binding.nameRow.layoutManager = GridLayoutManager(requireContext(), players.size)
         }
 
-        val adapter = PlayersAdapter(
-            settings.showRoundNotes,
-            players,
-            object :
-                PlayerViewHolder.PlayerHolderClickedListener {
-                override fun playerHolderClicked(player: Player) {
-                    showRoundNotesDialog(player, settings.id!!)
-                }
-            })
-        binding.nameRow.swapAdapter(adapter, false)
+        binding.nameRow.swapAdapter(PlayersAdapter(players), false)
+    }
+
+    /**
+     * The toolbar's notes action switches the table between scores and notes. It's on the toolbar for games that
+     * Show Round Notes, and in the menu otherwise. It stays there while the notes show, so the way back to the scores
+     * is where the notes were opened from.
+     */
+    private fun updateNotesAction(model: GameModel) {
+        val item = binding.toolbar.menu.findItem(R.id.actionNotes) ?: return
+        item.setTitle(if (model.showNotes) R.string.showScores else R.string.showNotes)
+        item.setShowAsAction(
+            if (model.settings.showRoundNotes) MenuItem.SHOW_AS_ACTION_IF_ROOM
+            else MenuItem.SHOW_AS_ACTION_NEVER
+        )
+        // Highlighted while the notes show
+        val tint = if (model.showNotes) R.attr.colorPrimary else R.attr.colorOnSurfaceVariant
+        MenuItemCompat.setIconTintList(item, ColorStateList.valueOf(requireContext().themeColor(tint)))
+    }
+
+    /** Switches the table between scores and notes, done with the cell being edited first (which saves it) */
+    private fun toggleNotes() {
+        endEditing()
+        if (!controller.model.showNotes) logEvent(AnalyticsConstants.Event.SHOW_ROUND_NOTES)
+        eventConsumer?.accept(GameEvent.ToggleNotes)
+    }
+
+    /** Done with the score or note being edited (which saves it), before the table changes what it shows */
+    private fun endEditing() {
+        val binding = _binding ?: return
+        binding.scoreRows.findFocus()?.let { focused ->
+            focused.clearFocus()
+            (requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
+                ?.hideSoftInputFromWindow(focused.windowToken, 0)
+        }
+    }
+
+    /**
+     * While deleting rounds, the toolbar is only for finishing: its title says what the table is for, and every other
+     * action is hidden, since deleting is all that's done until then
+     */
+    private fun updateDeleteRoundsMode(model: GameModel) {
+        val toolbar = _binding?.toolbar ?: return
+        val deleting = model.isDeletingRounds
+        toolbar.title = if (deleting) getString(R.string.deleteRounds) else model.settings.name
+        toolbar.menu.forEach { item -> item.isVisible = (item.itemId == R.id.actionDoneDeletingRounds) == deleting }
+        deleteRoundsBackCallback.isEnabled = deleting
     }
 
     private fun updateTableWidth(playerCount: Int) {
         tablePlayerCount = playerCount
         applyTableWidth()
     }
+
+    /**
+     * Makes room before the names and totals for the column of delete buttons while deleting rounds, so each name
+     * stays above its scores
+     */
+    private fun updateTableStart(isDeletingRounds: Boolean) {
+        val binding = _binding ?: return
+        // The delete button's width (holder_delete_round_row)
+        tableStartWidth = if (isDeletingRounds) resources.getDimensionPixelSize(R.dimen.min_touch_size) else 0
+        listOf(binding.nameRow, binding.totalsRow).forEach { row -> row.updatePaddingRelative(start = tableStartWidth) }
+        applyTableWidth()
+    }
+
+    /**
+     * Lets go of the focus in the table as it switches between deleting rounds and the scores. Otherwise the table
+     * hands it to whatever ends up in the same place, e.g. from a delete button (focused with a keyboard, or by Back's
+     * key) to a score, which would then be edited without being tapped.
+     */
+    private fun dropTableFocus() {
+        val rows = _binding?.scoreRows ?: return
+        rows.findFocus()?.clearFocus()
+        rows.preserveFocusAfterLayout = false
+        // Back to keeping the focused score as the table changes, once it has laid out the other way
+        rows.doOnNextLayout { rows.preserveFocusAfterLayout = true }
+    }
+
+    /** The round at the top of the table, and how far its row is from the top (negative when partly scrolled away) */
+    private fun firstVisibleRound(): Pair<Int, Int>? {
+        val rows = _binding?.scoreRows ?: return null
+        val manager = rows.layoutManager as? LinearLayoutManager ?: return null
+        val position = manager.findFirstVisibleItemPosition().takeIf { it != RecyclerView.NO_POSITION } ?: return null
+        val top = manager.findViewByPosition(position)?.top ?: return null
+        return position / manager.positionsPerRound to top - rows.paddingTop
+    }
+
+    /** Scrolls the table back to [firstVisibleRound]'s round, now laid out the other way */
+    private fun scrollToRound(roundIndex: Int, offset: Int, roundCount: Int) {
+        val manager = _binding?.scoreRows?.layoutManager as? LinearLayoutManager ?: return
+        if (roundCount == 0) return
+        manager.scrollToPositionWithOffset(roundIndex.coerceAtMost(roundCount - 1) * manager.positionsPerRound, offset)
+    }
+
+    /** A position for each score in the grid of scores, or one for each round's row while deleting rounds */
+    private val LinearLayoutManager.positionsPerRound get() = (this as? GridLayoutManager)?.spanCount ?: 1
 
     /**
      * For the keypad beside the table: shows its container only together with it (an empty one would still keep
@@ -296,7 +425,7 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
 
         // Scaled by the font scale directly, since large sp values barely grow with nonlinear font scaling
         val minColumnWidth = MIN_COLUMN_WIDTH_DP * resources.displayMetrics.density * resources.configuration.fontScale
-        val tableWidth = max(screenWidth, (tablePlayerCount * minColumnWidth).toInt())
+        val tableWidth = max(screenWidth, tableStartWidth + (tablePlayerCount * minColumnWidth).toInt())
         listOf(binding.nameRow, binding.scoreRows, binding.totalsRow).forEach { row ->
             if (row.layoutParams.width != tableWidth) {
                 row.updateLayoutParams { width = tableWidth }
@@ -342,22 +471,21 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
         dialog.show(parentFragmentManager, PlayerStandingDialog::class.java.name)
     }
 
-    private fun showRoundNotesDialog(player: Player, gameId: Long) {
-        logEvent(AnalyticsConstants.Event.SHOW_ROUND_NOTES_DIALOG)
-        val dialog = PlayerRoundNotesDialog.newInstance(player, gameId)
-        dialog.show(parentFragmentManager, PlayerRoundNotesDialog::class.java.name)
-    }
-
-    private fun showRoundDeleteDialog(gameId: Long) {
-        logEvent(AnalyticsConstants.Event.SHOW_ROUND_DELETE_DIALOG)
-        val appContext = requireContext().applicationContext // Can't be read off the main thread
-        lifecycleScope.launch(Dispatchers.IO) {
-            val ids = RoundRepository(appContext).getRoundIds(gameId)
-            withContext(Dispatchers.Main) {
-                val dialog = DeleteRoundDialog.newInstance(ids)
-                dialog.show(parentFragmentManager, DeleteRoundDialog::class.java.name)
+    /**
+     * Says which round was deleted, with an undo that saves it again. The undo goes to the loop the way a tap does,
+     * since the loop's effect handlers are let go of each time the screen stops (e.g. turning it off), while the
+     * snackbar can still be showing once it starts again.
+     */
+    private fun showRoundDeleted(effect: GameEffect.DeleteRound) {
+        val binding = _binding ?: return
+        Snackbar.make(binding.root, getString(R.string.roundDeleted, effect.roundNumber), Snackbar.LENGTH_LONG)
+            // Above the totals, which change with the round deleted, and back again with the undo
+            .setAnchorView(binding.totalsRow)
+            .setAction(R.string.undo) {
+                logEvent(AnalyticsConstants.Event.ROUND_DELETE_UNDONE)
+                eventConsumer?.accept(GameEvent.UndoDeleteRound(effect.round, effect.wasLastRound))
             }
-        }
+            .show()
     }
 
     override fun onResume() {
@@ -407,60 +535,34 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
             override fun accept(model: GameModel) {
                 if (model == lastModel) return
                 val isFirstLoad = lastModel?.settings?.id == null
+                val deletingChanged = model.isDeletingRounds != lastModel?.isDeletingRounds
 
+                if (model.settings != lastModel?.settings || deletingChanged) updateDeleteRoundsMode(model)
                 if (model.settings != lastModel?.settings) {
-                    binding.toolbar.title = model.settings.name
                     binding.calculatorKeyboard.isCalculatorEnabled = model.settings.useCalculator
                     // Opening the game, or changing its target, doesn't count as reaching it
                     wasGoalScoreReached = model.hasReachedGoalScore()
                 }
+                val notesChanged = model.showNotes != lastModel?.showNotes
+                if (model.settings != lastModel?.settings || notesChanged) updateNotesAction(model)
 
-                var manager = binding.scoreRows.layoutManager as? GridLayoutManager
-                val oldSpanCount = manager?.spanCount
-                if (model.settings.players.isNotEmpty()) {
-                    if (model.settings != lastModel?.settings) {
-                        setupHeaderAndFooter(model)
-                    }
-
-                    val spanCount = model.settings.players.size
-                    if (oldSpanCount != spanCount) {
-                        // Reset the layout manager if the number of players has changed
-                        manager = GridLayoutManager(requireContext(), spanCount)
-                        binding.scoreRows.layoutManager = manager
-                        GameScoreAdapter.sizeRecycledViewPool(binding.scoreRows.recycledViewPool, spanCount)
-                    }
-
-                    if (oldSpanCount != spanCount || model.rounds.size != lastModel?.rounds?.size) {
-                        manager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                            override fun getSpanSize(position: Int) =
-                                if (position == (model.rounds.size * spanCount)) spanCount else 1
-                        }
-                    }
+                if (model.settings.players.isNotEmpty() && model.settings != lastModel?.settings) {
+                    setupHeaderAndFooter(model)
                 }
 
-                // If count is not empty (account for empty with add round row), and new count is greater (added a row)
-                val oldCount = binding.scoreRows.adapter?.itemCount ?: 0
-                binding.scoreRows.swapAdapter(
-                    GameScoreAdapter(
-                        model.settings.hasDealer,
-                        model.settings.useCalculator,
-                        model.rounds,
-                        model.focusedScoreId,
-                        model.isGoalReached,
-                        eventConsumer,
-                        ::addRoundButtonOffset,
-                    ) { score -> binding.calculatorKeyboard.setInput(score) }, false
-                )
-                val newCount = binding.scoreRows.adapter!!.itemCount
-
-                if ((isFirstLoad && newCount > 0) || (oldCount in 2 until newCount && oldSpanCount == model.settings.players.size)) {
-                    // When a new round is being inserted, or it's the first load, scroll to the bottom so that new rounds can be added (likely action when loading up the game again)
-                    binding.scoreRows.post {
-                        _binding?.let {
-                            binding.scoreRows.scrollToPosition(newCount - 1)
-                        }
-                    }
+                // Switching between deleting rounds and the scores keeps the same rounds at the top of the table
+                val firstRound = if (deletingChanged && lastModel != null) firstVisibleRound() else null
+                if (deletingChanged) {
+                    updateTableStart(model.isDeletingRounds)
+                    if (lastModel != null) dropTableFocus()
                 }
+
+                if (model.isDeletingRounds) {
+                    showDeleteRounds(model, eventConsumer, isFirstLoad)
+                } else {
+                    showScores(model, eventConsumer, isFirstLoad, notesChanged || deletingChanged)
+                }
+                firstRound?.let { (roundIndex, offset) -> scrollToRound(roundIndex, offset, model.rounds.size) }
 
                 val totalsAdapter = TotalsAdapter(
                     model.settings.players,
@@ -474,8 +576,14 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                 val currentSingleLeadId = if (lastLeadPlayerIds.size == 1) lastLeadPlayerIds[0] else null
                 pendingSingleLeadId = currentSingleLeadId
 
-                if (isFirstLoad) {
+                if (isFirstLoad || model.isDeletingRounds || deletingChanged) {
+                    // Deleting a round can change who leads, or reach the target (by deleting a negative round),
+                    // which isn't worth celebrating
                     lastCelebratedPlayerId = currentSingleLeadId
+                    if (!isFirstLoad) {
+                        confettiJob?.cancel()
+                        wasGoalScoreReached = model.hasReachedGoalScore()
+                    }
                 } else {
                     val focusLost = lastModel?.focusedScoreId != null && model.focusedScoreId == null
                     val scoreChanged = model.rounds != lastModel?.rounds
@@ -495,6 +603,79 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                 }
 
                 lastModel = model
+            }
+
+            /** The table while deleting rounds: a row for each round, with its delete button (see DeleteRoundsAdapter) */
+            private fun showDeleteRounds(model: GameModel, eventConsumer: Consumer<GameEvent>, isFirstLoad: Boolean) {
+                val rows = binding.scoreRows
+                if (rows.layoutManager == null || rows.layoutManager is GridLayoutManager) {
+                    rows.layoutManager = LinearLayoutManager(requireContext())
+                }
+                rows.swapAdapter(DeleteRoundsAdapter(model.settings.hasDealer, model.rounds, eventConsumer), false)
+                if (isFirstLoad && model.rounds.isNotEmpty()) {
+                    // The same as the scores: the last rounds are the likely ones to delete
+                    rows.post { _binding?.scoreRows?.scrollToPosition(model.rounds.lastIndex) }
+                }
+            }
+
+            /**
+             * The table of scores (or notes) to play with
+             *
+             * @param tableSwitched whether the table showed the notes, or was deleting rounds, which aren't rounds added
+             */
+            private fun showScores(
+                model: GameModel,
+                eventConsumer: Consumer<GameEvent>,
+                isFirstLoad: Boolean,
+                tableSwitched: Boolean,
+            ) {
+                var manager = binding.scoreRows.layoutManager as? GridLayoutManager
+                val oldSpanCount = manager?.spanCount
+                if (model.settings.players.isNotEmpty()) {
+                    val spanCount = model.settings.players.size
+                    if (oldSpanCount != spanCount) {
+                        // Reset the layout manager if the number of players has changed
+                        manager = GridLayoutManager(requireContext(), spanCount)
+                        binding.scoreRows.layoutManager = manager
+                        GameScoreAdapter.sizeRecycledViewPool(binding.scoreRows.recycledViewPool, spanCount)
+                    }
+
+                    if (oldSpanCount != spanCount || model.rounds.size != lastModel?.rounds?.size) {
+                        manager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                            override fun getSpanSize(position: Int) =
+                                if (position == (model.rounds.size * spanCount)) spanCount else 1
+                        }
+                    }
+                }
+
+                // If count is not empty (account for empty with add round row), and new count is greater (added a row)
+                val oldCount = binding.scoreRows.adapter?.itemCount ?: 0
+                // The keypad callback checks the view is still there: a cell can gain focus from work it queued before
+                // this screen's view was destroyed
+                binding.scoreRows.swapAdapter(
+                    GameScoreAdapter(
+                        model.settings.hasDealer,
+                        model.settings.useCalculator,
+                        model.rounds,
+                        model.focusedScoreId,
+                        model.isGoalReached,
+                        eventConsumer,
+                        ::addRoundButtonOffset,
+                        model.showNotes,
+                    ) { score -> _binding?.calculatorKeyboard?.setInput(score) }, false
+                )
+                val newCount = binding.scoreRows.adapter!!.itemCount
+
+                // The add round button coming back with the scores isn't a new round either
+                val addedRound = !tableSwitched && oldCount in 2 until newCount
+                if ((isFirstLoad && newCount > 0) || (addedRound && oldSpanCount == model.settings.players.size)) {
+                    // When a new round is being inserted, or it's the first load, scroll to the bottom so that new rounds can be added (likely action when loading up the game again)
+                    binding.scoreRows.post {
+                        _binding?.let {
+                            binding.scoreRows.scrollToPosition(newCount - 1)
+                        }
+                    }
+                }
             }
 
             /**
@@ -606,6 +787,10 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                         }
                     }
 
+                    // The model already has the note (see GameEvent.UpdateNote). Sending it back once saved would put
+                    // this note over any typed since, until their saves came back too.
+                    is GameEffect.SaveNote -> roundRepository?.updateNote(effect.score)
+
                     is GameEffect.NewGame -> runWhenStarted {
                         listener?.onNewGame(effect.gameId, effect.initialPlayerId)
                         logEvent(AnalyticsConstants.Event.NEW_GAME_CLICKED)
@@ -615,11 +800,26 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
                         FinishGameDialog.newInstance()
                             .show(parentFragmentManager, FinishGameDialog::class.java.name)
                     }
+
+                    is GameEffect.DeleteRound -> {
+                        val repository = roundRepository ?: return // The screen closed first
+                        effect.round.id?.let { repository.deleteRounds(it) }
+                        // A game always has a round, so loading it again starts a new empty one
+                        if (effect.wasLastRound) eventConsumer.accept(GameEvent.RequestLoad)
+                        runWhenStarted { showRoundDeleted(effect) }
+                    }
+
+                    is GameEffect.RestoreRound -> {
+                        val repository = roundRepository ?: return
+                        repository.restoreRound(effect.gameId, effect.round, effect.replaceRoundId)
+                        eventConsumer.accept(GameEvent.RequestLoad)
+                    }
                 }.hashCode() // Exhaustive call
             }
 
             override fun dispose() {
-                // TODO("not implemented")
+                // Nothing to let go of: the repositories go with the fragment, and work on the screen waits for it to
+                // start (runWhenStarted), or is dropped with it
             }
         }
     }
@@ -631,15 +831,15 @@ class GameFragment : MobiusFragment<GameModel, GameEvent, GameEffect>() {
         private const val MIN_COLUMN_WIDTH_DP = 48f // A touch target wide at the default text size
 
         private const val ARG_GAME_ID = "game_id"
+        private const val STATE_SHOW_NOTES = "show_notes"
+        private const val STATE_DELETING_ROUNDS = "deleting_rounds"
 
-        const val REQUEST_DELETE_ROUND = "DELETE_ROUND"
         const val REQUEST_NEW_GAME = "NEW_GAME"
         const val REQUEST_CHART = "CHART"
         const val REQUEST_FINISH_GAME = "FINISH_GAME"
         const val REQUEST_CONTINUE_GAME = "CONTINUE_GAME"
 
         val requests = listOf(
-            REQUEST_DELETE_ROUND,
             REQUEST_NEW_GAME,
             REQUEST_CHART,
             REQUEST_FINISH_GAME,

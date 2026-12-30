@@ -52,9 +52,6 @@
         <item>Marron</item>
         <item>Gris</item>
     </string-array>
-    <string name="playerNotesTitle">Remarques pour %s</string>
-    <string name="playerRoundNumberFormat">Tour %d:</string>
-    <string name="playerRoundNumberHint">Remarques</string>
     <plurals name="playersHolder">
         <item quantity="one">%d joueur</item>
         <item quantity="many">%d joueurs</item>
@@ -69,7 +66,7 @@
     <string name="reversedScoringDescription">Le joueur avec le score le plus bas gagne, au lieu d\'avoir le score le plus élevé</string>
     <string name="reversedScoringTitle">Score inversé</string>
     <string name="scoreHint">Score</string>
-    <string name="showRoundNotesDescription">Appuyez sur le nom d\'un joueur pour afficher et modifier les notes de chaque manche</string>
+    <string name="showRoundNotesDescription">Ajoute un bouton pour basculer le tableau entre les scores et les remarques de chaque manche</string>
     <string name="showRoundNotesTitle">Afficher les notes rondes</string>
     <string name="playerStanding">#%d</string>
     <string name="playerStandingTitle">Classement des joueurs</string>
@@ -107,7 +104,11 @@
     <string name="settingsVersionTitle">Version</string>
     <string name="undo">annuler</string>
     <string name="deleteRounds">Supprimer les rondes</string>
-    <string name="deleteRoundItem">Tour %d</string>
+    <string name="doneDeletingRounds">Terminé</string>
+    <string name="deleteRoundDescription">Supprimer le tour %d</string>
+    <string name="deleteRoundScoresDescription">Tour %1$d : %2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">Tour %d supprimé</string>
     <string name="incomplete">Incomplète</string>
     <string name="maxScoreTitle">Score cible</string>
     <string name="maxScoreDescription">Terminer la partie une fois le score atteint</string>
@@ -128,7 +129,10 @@
     <string name="scoreCellHint">%1$s, tour %2$d</string>
     <string name="playerTotalDescription">%1$s, total %2$s</string>
     <string name="leading">En tête</string>
-    <string name="editNotes">Modifier les remarques</string>
+    <string name="showNotes">Afficher les remarques</string>
+    <string name="showScores">Afficher les scores</string>
+    <string name="noteCellHint">Remarque de %1$s, tour %2$d</string>
+    <string name="noteHint">Remarque n° %d</string>
     <string name="calculatorNextDescription">Suivant</string>
     <string name="calculatorMultiplyDescription">Multiplier</string>
     <string name="calculatorDivideDescription">Diviser</string>
@@ -146,4 +150,29 @@
     <string name="usageDataConsentMessage">Envoyer des statistiques d\'utilisation et des rapports de plantage pour aider à améliorer l\'application ? Ils sont collectés par Google Firebase. Les noms et les scores ne sont jamais partagés.</string>
     <string name="usageDataConsentAllow">Autoriser</string>
     <string name="usageDataConsentDeny">Ne pas autoriser</string>
+    <string name="settingsBackupHeader">Sauvegarde et export</string>
+    <string name="settingsExportBackupTitle">Exporter une sauvegarde</string>
+    <string name="settingsExportBackupSummary">Enregistrer une copie de toutes les parties</string>
+    <string name="settingsBackupNote">Si la sauvegarde de l\'appareil Android est activée, elle enregistre aussi les parties automatiquement.</string>
+    <string name="exportBackupSaved">Sauvegarde enregistrée</string>
+    <string name="exportFailed">Échec de l\'export. Réessayez.</string>
+    <string name="settingsExportSpreadsheetTitle">Exporter pour tableur (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">Pour consulter dans un tableur. Ne peut pas être réimporté dans Score Pad.</string>
+    <string name="exportSpreadsheetSaved">Export pour tableur enregistré</string>
+    <string name="settingsImportBackupTitle">Importer une sauvegarde</string>
+    <string name="settingsImportBackupSummary">Remplacer ou compléter vos parties avec une sauvegarde Score Pad (.db)</string>
+    <string name="importDialogTitle">Importer la sauvegarde ?</string>
+    <string name="importDialogMessage">Vos données actuelles sont d’abord sauvegardées, vous pourrez donc annuler l’une ou l’autre option.\n\n<b>Remplacer :</b> supprime vos parties et vos joueurs, et ne garde que ceux de la sauvegarde.\n\n<b>Fusionner :</b> ajoute les parties de la sauvegarde aux vôtres, en associant les joueurs par leur nom. Les parties que vous avez déjà ne sont pas ajoutées une deuxième fois.</string>
+    <string name="importReplace">Remplacer</string>
+    <string name="importMerge">Fusionner</string>
+    <string name="settingsUndoImportTitle">Annuler la dernière importation</string>
+    <string name="settingsUndoImportSummary">Restaure vos données d’avant l’importation du %1$s</string>
+    <string name="undoImportDialogTitle">Annuler l’importation ?</string>
+    <string name="undoImportDialogMessage">Vos données reviendront à leur état du %1$s. Les modifications depuis seront perdues.</string>
+    <string name="undoImportConfirm">Annuler</string>
+    <string name="importSucceeded">Sauvegarde importée</string>
+    <string name="importUndone">Importation annulée</string>
+    <string name="importNotABackup">Ce fichier n’est pas une sauvegarde Score Pad</string>
+    <string name="importTooNew">Cette sauvegarde vient d’une version plus récente de Score Pad. Mettez l’appli à jour pour l’importer.</string>
+    <string name="importFailed">Impossible d’importer la sauvegarde</string>
 </resources>

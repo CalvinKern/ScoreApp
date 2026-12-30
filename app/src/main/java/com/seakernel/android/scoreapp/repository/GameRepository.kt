@@ -10,6 +10,7 @@ import com.seakernel.android.scoreapp.database.AppDatabase
 import com.seakernel.android.scoreapp.database.daos.GameDao
 import com.seakernel.android.scoreapp.database.entities.GameEntity
 import com.seakernel.android.scoreapp.database.entities.GamePlayerJoin
+import com.seakernel.android.scoreapp.database.entities.PlayerEntity
 import com.seakernel.android.scoreapp.database.entities.ScoreEntity
 import com.seakernel.android.scoreapp.repository.GameRepository.Companion.gameSettingsSaves
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,15 +22,20 @@ import kotlinx.coroutines.flow.update
  * Created by Calvin on 12/21/18.
  * Copyright © 2018 SeaKernel. All rights reserved.
  */
-class GameRepository(val context: Context) {
-    private val database = AppDatabase.getInstance(context)
+class GameRepository(
+    val context: Context,
+    // Tests pass their own
+    private val database: AppDatabase = AppDatabase.getInstance(context),
+) {
     private val gameDao = database.gameDao()
     private val gamePlayerDao = database.gamePlayerDao()
 
-    fun loadAllGames(): List<GameSettings> {
-        return gameDao.getAllWithRoundCount().map {
-            convertToGame(it.game).copy(roundCount = it.roundCount)
-        }
+    /**
+     * Every game for the game list, most recently played first, from one query. The list only shows how many players
+     * and rounds each game has, so it counts them instead of loading them: [GameSettings.players] is empty here.
+     */
+    fun loadAllGames(): List<GameSettings> = gameDao.getAllWithCounts().map {
+        GameSettings(it.game, players = listOf()).copy(playerCount = it.playerCount, roundCount = it.roundCount)
     }
 
     fun gameNameSearch(): List<String> {
@@ -77,7 +83,7 @@ class GameRepository(val context: Context) {
         val round = List(settings.players.size) {
             Score(player = Player(settings.players[it].id))
         }
-        RoundRepository(context).addOrUpdateRound(id, Round(null, dealer, 0, round))
+        RoundRepository(context, database).addOrUpdateRound(id, Round(null, dealer, 0, round))
         id
     }
 
@@ -107,6 +113,13 @@ class GameRepository(val context: Context) {
         gamePlayerDao.updatePlayerPositions(oldPlayers.toTypedArray())
         gamePlayerDao.insertAll(newPlayers.toTypedArray())
 
+        // A deleted player keeps their seat and scores in the game, hidden. Their seats go after everyone's above, so
+        // no two seats share a position, and a deleted player brought back (by merging a backup) sits at the end.
+        val deletedSeats = gamePlayerDao.getDeletedPlayersSeats(settings.id)
+            .filterNot { it.playerId in currentPlayerIds }
+            .mapIndexed { i, seat -> seat.copy(playerPosition = settings.players.size + i) }
+        gamePlayerDao.updatePlayerPositions(deletedSeats.toTypedArray())
+
         val rounds = gameDao.getRounds(settings.id)
         // A game still on its first round can change who deals it
         val firstRound = rounds.singleOrNull()?.round
@@ -117,7 +130,7 @@ class GameRepository(val context: Context) {
 
         // Removed players keep their scores, which are hidden while they're out of the game (see convertToScores),
         // so picking them again brings their scores back. New players get a 0 in any round they don't have a score in.
-        val roundRepository = RoundRepository(context)
+        val roundRepository = RoundRepository(context, database)
         rounds.forEach { fullRound ->
             roundRepository.insertScores(
                 *newPlayers
@@ -132,8 +145,10 @@ class GameRepository(val context: Context) {
     }
 
     private fun loadPlayers(gameId: Long): List<Player> {
-        return gamePlayerDao.getPlayersForGame(gameId).map { player -> Player(player.uid, player.name, color = player.color) }
+        return gamePlayerDao.getPlayersForGame(gameId).map { it.toPlayer() }
     }
+
+    private fun PlayerEntity.toPlayer() = Player(uid, name, color = color)
 
     private fun convertToGame(game: GameEntity): GameSettings {
         return GameSettings(game, loadPlayers(game.uid))

@@ -50,9 +50,6 @@
         <item>茶</item>
         <item>グレー</item>
     </string-array>
-    <string name="playerNotesTitle">%sへのノート</string>
-    <string name="playerRoundNumberFormat">ラウンド%d：</string>
-    <string name="playerRoundNumberHint">ノート</string>
     <plurals name="playersHolder">
         <item quantity="other">%d人の選手</item>
     </plurals>
@@ -63,7 +60,7 @@
     <string name="reversedScoringDescription">最高得点ではなく、最低得点の選手が勝ちます</string>
     <string name="reversedScoringTitle">逆スコアリング</string>
     <string name="scoreHint">スコア</string>
-    <string name="showRoundNotesDescription">選手の名前を押して、各ラウンドのノートを表示および編集します</string>
+    <string name="showRoundNotesDescription">スコアと各ラウンドのノートを切り替えるボタンを追加します</string>
     <string name="showRoundNotesTitle">ラウンドのノート見せる</string>
     <string name="playerStanding">#%d</string>
     <string name="playerStandingTitle">プレーヤーの順位</string>
@@ -101,7 +98,11 @@
     <string name="settingsVersionTitle">バージョン</string>
     <string name="undo">元に戻す</string>
     <string name="deleteRounds">ラウンドを削除</string>
-    <string name="deleteRoundItem">ラウンド%d</string>
+    <string name="doneDeletingRounds">完了</string>
+    <string name="deleteRoundDescription">ラウンド%dを削除</string>
+    <string name="deleteRoundScoresDescription">ラウンド%1$d：%2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">ラウンド%dを削除しました</string>
     <string name="incomplete">不完全な</string>
     <string name="maxScoreTitle">目標スコア</string>
     <string name="maxScoreDescription">スコアに達したらゲームを終了します</string>
@@ -122,7 +123,10 @@
     <string name="scoreCellHint">%1$s、ラウンド%2$d</string>
     <string name="playerTotalDescription">%1$s、合計%2$s</string>
     <string name="leading">首位</string>
-    <string name="editNotes">ノートを編集</string>
+    <string name="showNotes">ノートを表示</string>
+    <string name="showScores">スコアを表示</string>
+    <string name="noteCellHint">%1$sのノート、ラウンド%2$d</string>
+    <string name="noteHint">ノート#%d</string>
     <string name="calculatorNextDescription">次へ</string>
     <string name="calculatorMultiplyDescription">掛ける</string>
     <string name="calculatorDivideDescription">割る</string>
@@ -140,4 +144,29 @@
     <string name="usageDataConsentMessage">アプリの改善のために、使用状況の統計とクラッシュレポートを送信しますか？これらは Google Firebase によって収集されます。名前とスコアが共有されることはありません。</string>
     <string name="usageDataConsentAllow">許可</string>
     <string name="usageDataConsentDeny">許可しない</string>
+    <string name="settingsBackupHeader">バックアップとエクスポート</string>
+    <string name="settingsExportBackupTitle">バックアップをエクスポート</string>
+    <string name="settingsExportBackupSummary">すべてのゲームのコピーを保存</string>
+    <string name="settingsBackupNote">Android のデバイスバックアップがオンの場合、ゲームも自動的に保存されます。</string>
+    <string name="exportBackupSaved">バックアップを保存しました</string>
+    <string name="exportFailed">エクスポートできませんでした。もう一度お試しください。</string>
+    <string name="settingsExportSpreadsheetTitle">スプレッドシート用にエクスポート (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">スプレッドシートアプリで見るためのものです。Score Pad に再びインポートすることはできません。</string>
+    <string name="exportSpreadsheetSaved">スプレッドシート用のエクスポートを保存しました</string>
+    <string name="settingsImportBackupTitle">バックアップをインポート</string>
+    <string name="settingsImportBackupSummary">Score Pad のバックアップ (.db) でゲームを置き換えるか追加します</string>
+    <string name="importDialogTitle">バックアップをインポートしますか？</string>
+    <string name="importDialogMessage">現在のデータは先にバックアップされるので、どちらを選んでも元に戻せます。\n\n<b>置き換え：</b>今のゲームとプレイヤーを削除し、バックアップの内容だけにします。\n\n<b>統合：</b>バックアップのゲームを追加し、プレイヤーは名前で照合します。すでにあるゲームは追加されません。</string>
+    <string name="importReplace">置き換え</string>
+    <string name="importMerge">統合</string>
+    <string name="settingsUndoImportTitle">前回のインポートを元に戻す</string>
+    <string name="settingsUndoImportSummary">%1$s のインポート前のデータに戻します</string>
+    <string name="undoImportDialogTitle">インポートを元に戻しますか？</string>
+    <string name="undoImportDialogMessage">データが %1$s の状態に戻ります。それ以降の変更は失われます。</string>
+    <string name="undoImportConfirm">元に戻す</string>
+    <string name="importSucceeded">バックアップをインポートしました</string>
+    <string name="importUndone">インポートを元に戻しました</string>
+    <string name="importNotABackup">このファイルは Score Pad のバックアップではありません</string>
+    <string name="importTooNew">このバックアップは新しいバージョンの Score Pad で作成されました。インポートするにはアプリを更新してください。</string>
+    <string name="importFailed">バックアップをインポートできませんでした</string>
 </resources>

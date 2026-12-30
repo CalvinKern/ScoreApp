@@ -52,9 +52,6 @@
         <item>Maro</item>
         <item>Gri</item>
     </string-array>
-    <string name="playerNotesTitle">Note pentru %s</string>
-    <string name="playerRoundNumberFormat">Runda %d:</string>
-    <string name="playerRoundNumberHint">notițe</string>
     <plurals name="playersHolder">
         <item quantity="one">%d jucător</item>
         <item quantity="few">%d jucători</item>
@@ -69,7 +66,7 @@
     <string name="reversedScoringDescription">Jucătorul cu cel mai mic scor câștigă, în loc să obțină cel mai mare scor</string>
     <string name="reversedScoringTitle">Scoring invers</string>
     <string name="scoreHint">Scor</string>
-    <string name="showRoundNotesDescription">Atingeți numele unui jucător pentru a vizualiza și edita notele pentru fiecare rundă</string>
+    <string name="showRoundNotesDescription">Adaugă un buton pentru a comuta tabelul între scoruri și notițele fiecărei runde</string>
     <string name="showRoundNotesTitle">Afișează note rotunde</string>
     <string name="playerStanding">#%d</string>
     <string name="playerStandingTitle">Clasamentul jucătorilor</string>
@@ -107,7 +104,11 @@
     <string name="settingsVersionTitle">Versiune</string>
     <string name="undo">Anula</string>
     <string name="deleteRounds">Ștergeți rundele</string>
-    <string name="deleteRoundItem">Runda %d</string>
+    <string name="doneDeletingRounds">Gata</string>
+    <string name="deleteRoundDescription">Ștergeți runda %d</string>
+    <string name="deleteRoundScoresDescription">Runda %1$d: %2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">Runda %d a fost ștearsă</string>
     <string name="incomplete">Incomplet</string>
     <string name="maxScoreTitle">Scor țintă</string>
     <string name="maxScoreDescription">Termină jocul când scorul este atins</string>
@@ -128,7 +129,10 @@
     <string name="scoreCellHint">%1$s, runda %2$d</string>
     <string name="playerTotalDescription">%1$s, total %2$s</string>
     <string name="leading">În frunte</string>
-    <string name="editNotes">Editați notițele</string>
+    <string name="showNotes">Afișare notițe</string>
+    <string name="showScores">Afișare scoruri</string>
+    <string name="noteCellHint">Notița lui %1$s, runda %2$d</string>
+    <string name="noteHint">Notița nr. %d</string>
     <string name="calculatorNextDescription">Următorul</string>
     <string name="calculatorMultiplyDescription">Înmulțire</string>
     <string name="calculatorDivideDescription">Împărțire</string>
@@ -146,4 +150,29 @@
     <string name="usageDataConsentMessage">Trimiteți statistici de utilizare și rapoarte de erori pentru a ajuta la îmbunătățirea aplicației? Acestea sunt colectate de Google Firebase. Numele și scorurile nu sunt partajate niciodată.</string>
     <string name="usageDataConsentAllow">Permiteți</string>
     <string name="usageDataConsentDeny">Nu permiteți</string>
+    <string name="settingsBackupHeader">Backup și export</string>
+    <string name="settingsExportBackupTitle">Exportă backupul</string>
+    <string name="settingsExportBackupSummary">Salvează o copie a tuturor jocurilor</string>
+    <string name="settingsBackupNote">Dacă backupul dispozitivului Android este activat, acesta salvează și jocurile automat.</string>
+    <string name="exportBackupSaved">Backup salvat</string>
+    <string name="exportFailed">Exportul a eșuat. Încercați din nou.</string>
+    <string name="settingsExportSpreadsheetTitle">Exportă pentru foi de calcul (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">Pentru vizualizare într-o foaie de calcul. Nu poate fi importat înapoi în Score Pad.</string>
+    <string name="exportSpreadsheetSaved">Exportul pentru foi de calcul a fost salvat</string>
+    <string name="settingsImportBackupTitle">Importă backup</string>
+    <string name="settingsImportBackupSummary">Înlocuiește sau adaugă jocuri dintr-un backup Score Pad (.db)</string>
+    <string name="importDialogTitle">Imporți backupul?</string>
+    <string name="importDialogMessage">Datele actuale sunt salvate mai întâi, ca să poți anula oricare dintre opțiuni.\n\n<b>Înlocuiește:</b> șterge jocurile și jucătorii tăi și păstrează doar ce e în backup.\n\n<b>Combină:</b> adaugă jocurile din backup la ale tale, potrivind jucătorii după nume. Jocurile pe care le ai deja nu sunt adăugate din nou.</string>
+    <string name="importReplace">Înlocuiește</string>
+    <string name="importMerge">Combină</string>
+    <string name="settingsUndoImportTitle">Anulează ultimul import</string>
+    <string name="settingsUndoImportSummary">Restabilește datele de dinainte de importul din %1$s</string>
+    <string name="undoImportDialogTitle">Anulezi importul?</string>
+    <string name="undoImportDialogMessage">Datele revin la cum erau pe %1$s. Modificările de atunci se pierd.</string>
+    <string name="undoImportConfirm">Anulează</string>
+    <string name="importSucceeded">Backup importat</string>
+    <string name="importUndone">Import anulat</string>
+    <string name="importNotABackup">Acest fișier nu este un backup Score Pad</string>
+    <string name="importTooNew">Acest backup este dintr-o versiune mai nouă de Score Pad. Actualizează aplicația ca să-l imporți.</string>
+    <string name="importFailed">Backupul nu a putut fi importat</string>
 </resources>

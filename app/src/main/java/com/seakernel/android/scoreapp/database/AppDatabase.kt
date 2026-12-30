@@ -26,13 +26,15 @@ import com.seakernel.android.scoreapp.database.migrations.Migration_9_10
 import com.seakernel.android.scoreapp.database.migrations.Migration_10_11
 import com.seakernel.android.scoreapp.database.migrations.Migration_11_12
 import com.seakernel.android.scoreapp.database.migrations.Migration_12_13
+import com.seakernel.android.scoreapp.database.migrations.Migration_13_14
+import com.seakernel.android.scoreapp.database.migrations.Migration_14_15
 
 /**
  * Created by Calvin on 12/20/18.
  * Copyright © 2018 SeaKernel. All rights reserved.
  */
 @Database(
-    version = 13,
+    version = AppDatabase.VERSION,
     entities = [PlayerEntity::class, GameEntity::class, GamePlayerJoin::class, RoundEntity::class, ScoreEntity::class]
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -43,6 +45,9 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         const val DB_NAME: String = "score_app"
+
+        /** The schema version, which Room also stores as the database file's user_version. Bump it with each migration. */
+        const val VERSION = 15
         private var db: AppDatabase? = null
 
         @Synchronized
@@ -60,7 +65,8 @@ abstract class AppDatabase : RoomDatabase() {
             db = null
         }
 
-        private fun migrations(): Array<Migration> {
+        /** Every migration, also used to bring an imported backup up to date */
+        internal fun migrations(): Array<Migration> {
             return arrayOf(
                 Migration_1_2(),
                 Migration_2_3(),
@@ -74,6 +80,8 @@ abstract class AppDatabase : RoomDatabase() {
                 Migration_10_11(),
                 Migration_11_12(),
                 Migration_12_13(),
+                Migration_13_14(),
+                Migration_14_15(),
             )
         }
     }

@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--Game List Screen-->
+    <string name="gameListTitle">Oyunlar</string>
+    <plurals name="playersHolder">
+        <item quantity="one">%d Oyuncu</item>
+        <item quantity="other">%d Oyuncu</item>
+    </plurals>
+    <plurals name="roundsHolder">
+        <item quantity="one">%d Tur</item>
+        <item quantity="other">%d Tur</item>
+    </plurals>
+    <string name="lastPlayedLabel">Son oynanma:</string>
+    <string name="gameListEmptyTitle">Oluşturulmuş oyun yok</string>
+    <string name="gameListEmptyMessage">Yeni bir oyun oluşturmak için aşağıdaki + düğmesine dokunun!</string>
+    <string name="copiedUrl">URL kopyalandı</string>
+    <string name="storeToReview">Değerlendirmek için lütfen uygulama mağazasını açın</string>
+    <string name="changelogUnavailable">Değişiklik günlüğü açılamadı</string>
+    <string name="errorGeneric">Bir şeyler ters gitti</string>
+
+    <!--Common Actions-->
+    <string name="actionClose">Kapat</string>
+    <string name="navigateUp">Geri git</string>
+    <string name="actionSave">Kaydet</string>
+    <string name="actionEdit">Düzenle</string>
+    <string name="actionSearch">Ara</string>
+    <string name="actionGraph">Grafiği Göster</string>
+    <string name="actionPlayerStanding">Sıralama</string>
+    <string name="actionRateApp">Uygulamayı Değerlendir</string>
+    <string name="actionChangelog">Değişiklik Günlüğü</string>
+    <string name="actionSettings">Ayarlar</string>
+
+    <!--Settings Screen-->
+    <string name="settingsAppearanceHeader">Görünüm</string>
+    <string name="settingsAboutHeader">Hakkında</string>
+    <string name="settingsDynamicColorTitle">Duvar Kağıdı Renkleri</string>
+    <string name="settingsDynamicColorSummary">Uygulama renklerini cihazınızın duvar kağıdına uydurun (dinamik renk)</string>
+    <string name="settingsTrueBlackTitle">Tam Siyah</string>
+    <string name="settingsTrueBlackSummary">Karanlık modda saf siyah arka plan kullan</string>
+    <string name="settingsGamesHeader">Oyunlar</string>
+    <string name="settingsAutoLoadSettingsTitle">Önceki Ayarları Yükle</string>
+    <string name="settingsAutoLoadSettingsSummary">Önceki bir oyun adını seçmek, o oyunun son ayarlarını ve oyuncularını doldurur</string>
+    <string name="settingsCalculatorDefaultSummary">Yeni oyunlar hesap makinesi klavyesi açık olarak başlar</string>
+    <string name="settingsPrivacyHeader">Gizlilik</string>
+    <string name="settingsShareDataTitle">Kullanım Verilerini Paylaş</string>
+    <string name="settingsShareDataSummary">Uygulamanın geliştirilmesine yardımcı olmak için kullanım istatistikleri gönderin. İsimler ve puanlar asla paylaşılmaz.</string>
+    <string name="settingsCrashReportsTitle">Çökme Raporları Gönder</string>
+    <string name="settingsCrashReportsSummary">Sorunun düzeltilmesine yardımcı olmak için uygulama çöktüğünde bir rapor gönderin. İsimler ve puanlar asla paylaşılmaz.</string>
+    <string name="usageDataConsentTitle">Kullanım verileri paylaşılsın mı?</string>
+    <string name="usageDataConsentMessage">Uygulamanın geliştirilmesine yardımcı olmak için kullanım istatistikleri ve çökme raporları gönderilsin mi? Bunlar Google Firebase tarafından toplanır. İsimler ve puanlar asla paylaşılmaz.</string>
+    <string name="usageDataConsentAllow">İzin ver</string>
+    <string name="usageDataConsentDeny">İzin verme</string>
+    <string name="settingsChangelogSummary">Her sürümdeki yenilikleri görün</string>
+    <string name="settingsRateSummary">Google Play\'de bir değerlendirme bırakın</string>
+    <string name="settingsVersionTitle">Sürüm</string>
+
+    <!--Create Game Screen-->
+    <string name="gameCreateTitle">Yeni Oyun</string>
+    <string name="gameSettingsTitle">Oyun Ayarları</string>
+    <string name="gameNameHint">Oyun Adı</string>
+    <string name="gamePlayersHeader">Oyuncular</string>
+    <string name="gamePlayersEmptyTitle">Oyuncu eklenmedi</string>
+    <string name="gamePlayersEmptyMessage">Bir oyuna başlamak için \"Düzenle\" düğmesiyle oyuncu ekleyin.</string>
+    <string name="dealerLabel">Dağıtan</string>
+    <string name="dealerDescription">İpucu: O turun dağıtanını değiştirmek için oyunda bir oyuncunun puanına uzun basın</string>
+    <string name="reversedScoringTitle">Ters Puanlama</string>
+    <string name="reversedScoringDescription">En yüksek puana sahip oyuncu yerine en düşük puana sahip oyuncu kazanır</string>
+    <string name="showRoundNotesTitle">Tur Notlarını Göster</string>
+    <string name="showRoundNotesDescription">Tabloyu puanlar ile her turun notları arasında değiştiren bir düğme ekler</string>
+    <string name="useCalculatorTitle">Hesap Makinesi Klavyesi</string>
+    <string name="useCalculatorDescription">Özel hesap makinesi klavyesini kullanın. Açık değilse sistem klavyesi kullanılır.</string>
+    <string name="maxScoreTitle">Hedef Puan</string>
+    <string name="maxScoreDescription">Puana ulaşıldığında oyunu bitir</string>
+    <string name="maxRoundsTitle">Hedef Tur</string>
+    <string name="maxRoundsDescription">Oynanacak en fazla tur sayısı</string>
+    <string name="gameNameRequired">Lütfen oyun için bir ad girin</string>
+    <string name="gamePlayersRequired">Lütfen bir oyuncu ekleyin</string>
+    <string name="saveStatusSaving">Kaydediliyor…</string>
+    <string name="saveStatusSaved">Tüm değişiklikler kaydedildi</string>
+    <string name="saveStatusNameNotSaved">Boş ad kaydedilmez</string>
+    <string name="saveStatusPlayersNotSaved">Boş oyuncu listesi kaydedilmez</string>
+    <string name="saveStatusAutomatic">Değişiklikler otomatik olarak kaydedilir</string>
+
+    <!--Select Player Screen-->
+    <string name="pickPlayers">Oyuncuları Seç</string>
+    <string name="playerCreateTitle">Yeni Oyuncu</string>
+    <string name="playerEditTitle">Oyuncuyu Düzenle</string>
+    <string name="playerDelete">Oyuncuyu Sil</string>
+    <string name="playerEmptyTitle">Oyuncu eklenmedi</string>
+    <string name="playerEmptyMessage">Yeni bir oyuncu eklemek için aşağıdaki + düğmesine dokunun!</string>
+    <string name="playerEmptySearchTitle">Eşleşen oyuncu yok</string>
+    <string name="playerEmptySearchMessage">Mevcut arama ölçütleriyle eşleşen oyuncu yok. Aşağıdaki + düğmesine dokunarak yeni bir oyuncu ekleyebilirsiniz!</string>
+
+    <!--Game Screen-->
+    <string name="addRound">Tur Ekle</string>
+    <string name="finishGame">Oyunu Bitir</string>
+    <string name="finishGameTitle">Hedefe Ulaşıldı!</string>
+    <string name="finishGameConfirmation">Oyunu bitirip sıralamayı görmek ister misiniz?</string>
+    <string name="finish">Bitir</string>
+    <string name="continuePlaying">Bir Tur Daha!</string>
+    <string name="makePlayerDealerMessage">Bu turda dağıtan %s olsun mu?</string>
+    <string name="setDealer">Dağıtanı Belirle</string>
+    <string name="scoreHint">Puan</string>
+    <string name="scoreCellHint">%1$s, tur %2$d</string>
+    <string name="playerTotalDescription">%1$s, toplam %2$s</string>
+    <string name="leading">Önde</string>
+    <string name="showNotes">Notları Göster</string>
+    <string name="showScores">Puanları Göster</string>
+    <string name="noteCellHint">%1$s için not, tur %2$d</string>
+    <string name="noteHint">Not #%d</string>
+    <string name="incomplete">Eksik</string>
+    <string name="calculatorNextDescription">Sonraki</string>
+    <string name="calculatorMultiplyDescription">Çarpı</string>
+    <string name="calculatorDivideDescription">Bölü</string>
+    <string name="calculatorOpenParenDescription">Parantez aç</string>
+    <string name="calculatorCloseParenDescription">Parantez kapat</string>
+    <string name="calculatorDecimalDescription">Ondalık ayırıcı</string>
+    <string name="calculatorMinusDescription">Eksi</string>
+    <string name="calculatorEqualsDescription">Eşittir</string>
+
+    <!--Graph Screen-->
+    <string name="graphByRoundsLabel">Turlara göre puan</string>
+    <string name="graphPodiumLabel">Kürsü</string>
+    <string name="graphSubtitle">İstatistikler</string>
+    <string name="graphDescription">Turlara göre puan, %1$s. %2$s</string>
+    <string name="graphPlayerRoundsDescription">%1$s: %2$s</string>
+    <string name="podiumDescription">Kürsü, %1$s. %2$s</string>
+
+    <!--Player Standing Dialog-->
+    <string name="playerStandingTitle">Oyuncu Sıralaması</string>
+    <string name="playerStanding">#%d</string>
+    <plurals name="playerStandingRoundsPlayed">
+        <item quantity="one">%d Tur Oynandı</item>
+        <item quantity="other">%d Tur Oynandı</item>
+    </plurals>
+
+    <!--Player dialog-->
+    <string name="playerName">Oyuncu Adı</string>
+    <string name="playerColor">Renk</string>
+    <string name="playerColorInvalid">Rengi 1E88E5 gibi 6 onaltılık basamak olarak girin</string>
+    <string-array name="seatColorNames">
+        <item>Yeşil</item>
+        <item>Mavi</item>
+        <item>Sarı</item>
+        <item>Kırmızı</item>
+        <item>Mor</item>
+        <item>Turuncu</item>
+        <item>Camgöbeği</item>
+        <item>Pembe</item>
+        <item>Kahverengi</item>
+        <item>Gri</item>
+    </string-array>
+    <string name="editPlayer">Düzenle: %s</string>
+
+    <!--Game List Delete Dialog-->
+    <string name="deleteGameConfirmation">Bu oyunu silmek istiyor musunuz?</string>
+    <string name="delete">Sil</string>
+    <string name="deleteFailed">Silinemedi</string>
+    <string name="deleteSuccessful">Silindi: %s</string>
+    <string name="undo">Geri al</string>
+
+    <!--Delete Round Dialog-->
+    <string name="deleteRounds">Turları Sil</string>
+    <string name="doneDeletingRounds">Bitti</string>
+    <string name="deleteRoundDescription">%d. turu sil</string>
+    <string name="deleteRoundScoresDescription">%1$d. tur: %2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">%d. tur silindi</string>
+    <string name="settingsBackupHeader">Yedekleme ve Dışa Aktarma</string>
+    <string name="settingsExportBackupTitle">Yedeği Dışa Aktar</string>
+    <string name="settingsExportBackupSummary">Tüm oyunlarınızın bir kopyasını kaydedin</string>
+    <string name="settingsBackupNote">Android cihaz yedeklemesi açıksa oyunlarınız da otomatik olarak kaydedilir.</string>
+    <string name="exportBackupSaved">Yedek kaydedildi</string>
+    <string name="exportFailed">Dışa aktarılamadı. Tekrar deneyin.</string>
+    <string name="settingsExportSpreadsheetTitle">Elektronik Tablolar İçin Dışa Aktar (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">Bir elektronik tablo uygulamasında görüntülemek için. Score Pad\'e geri aktarılamaz.</string>
+    <string name="exportSpreadsheetSaved">Elektronik tablo dışa aktarımı kaydedildi</string>
+    <string name="settingsImportBackupTitle">Yedeği İçe Aktar</string>
+    <string name="settingsImportBackupSummary">Oyunlarınızı bir Score Pad yedeğiyle (.db) değiştirin veya ekleyin</string>
+    <string name="importDialogTitle">Yedek içe aktarılsın mı?</string>
+    <string name="importDialogMessage">Mevcut verileriniz önce yedeklenir, böylece iki seçeneği de geri alabilirsiniz.\n\n<b>Değiştir:</b> oyunlarınızı ve oyuncularınızı siler, yalnızca yedektekileri kullanır.\n\n<b>Birleştir:</b> yedekteki oyunları sizinkilere ekler ve oyuncuları adlarına göre eşleştirir. Zaten olan oyunlar yeniden eklenmez.</string>
+    <string name="importReplace">Değiştir</string>
+    <string name="importMerge">Birleştir</string>
+    <string name="settingsUndoImportTitle">Son içe aktarmayı geri al</string>
+    <string name="settingsUndoImportSummary">%1$s tarihindeki içe aktarmadan önceki verilerinizi geri yükler</string>
+    <string name="undoImportDialogTitle">İçe aktarma geri alınsın mı?</string>
+    <string name="undoImportDialogMessage">Verileriniz %1$s tarihindeki haline döner. O zamandan beri yapılan değişiklikler kaybolur.</string>
+    <string name="undoImportConfirm">Geri al</string>
+    <string name="importSucceeded">Yedek içe aktarıldı</string>
+    <string name="importUndone">İçe aktarma geri alındı</string>
+    <string name="importNotABackup">Bu dosya bir Score Pad yedeği değil</string>
+    <string name="importTooNew">Bu yedek Score Pad’in daha yeni bir sürümünden. İçe aktarmak için uygulamayı güncelleyin.</string>
+    <string name="importFailed">Yedek içe aktarılamadı</string>
+</resources>

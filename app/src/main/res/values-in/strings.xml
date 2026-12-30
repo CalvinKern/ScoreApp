@@ -50,9 +50,6 @@
         <item>Cokelat</item>
         <item>Abu-abu</item>
     </string-array>
-    <string name="playerNotesTitle">Catatan untuk %s</string>
-    <string name="playerRoundNumberFormat">Babak %d:</string>
-    <string name="playerRoundNumberHint">Catatan</string>
     <plurals name="playersHolder">
         <item quantity="other">%d Pemain</item>
     </plurals>
@@ -63,7 +60,7 @@
     <string name="reversedScoringDescription">Pemain dengan skor terendah menang, alih-alih memiliki skor tertinggi</string>
     <string name="reversedScoringTitle">Membalikkan Skor</string>
     <string name="scoreHint">Skor</string>
-    <string name="showRoundNotesDescription">Ketuk nama pemain untuk melihat dan mengedit catatan untuk setiap putaran</string>
+    <string name="showRoundNotesDescription">Menambahkan tombol untuk mengganti tabel antara skor dan catatan untuk setiap putaran</string>
     <string name="showRoundNotesTitle">Tampilkan Catatan Bulat</string>
     <string name="copiedUrl">URL disalin</string>
     <string name="storeToReview">Silakan buka toko aplikasi untuk memberi ulasan</string>
@@ -101,7 +98,11 @@
     <string name="useCalculatorDescription">Gunakan keyboard kalkulator khusus. Akan menggunakan keyboard sistem jika tidak diaktifkan.</string>
     <string name="undo">Membuka</string>
     <string name="deleteRounds">Hapus Putaran</string>
-    <string name="deleteRoundItem">Putaran %d</string>
+    <string name="doneDeletingRounds">Selesai</string>
+    <string name="deleteRoundDescription">Hapus putaran %d</string>
+    <string name="deleteRoundScoresDescription">Putaran %1$d: %2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">Putaran %d dihapus</string>
     <string name="incomplete">Tidak lengkap</string>
     <string name="maxScoreTitle">Skor Target</string>
     <string name="maxScoreDescription">Akhiri permainan setelah skor tercapai</string>
@@ -122,7 +123,10 @@
     <string name="scoreCellHint">%1$s, putaran %2$d</string>
     <string name="playerTotalDescription">%1$s, total %2$s</string>
     <string name="leading">Memimpin</string>
-    <string name="editNotes">Edit catatan</string>
+    <string name="showNotes">Tampilkan Catatan</string>
+    <string name="showScores">Tampilkan Skor</string>
+    <string name="noteCellHint">Catatan untuk %1$s, putaran %2$d</string>
+    <string name="noteHint">Catatan #%d</string>
     <string name="calculatorNextDescription">Berikutnya</string>
     <string name="calculatorMultiplyDescription">Kali</string>
     <string name="calculatorDivideDescription">Bagi</string>
@@ -140,4 +144,29 @@
     <string name="usageDataConsentMessage">Kirim statistik penggunaan dan laporan error untuk membantu meningkatkan aplikasi? Data ini dikumpulkan oleh Google Firebase. Nama dan skor tidak pernah dibagikan.</string>
     <string name="usageDataConsentAllow">Izinkan</string>
     <string name="usageDataConsentDeny">Jangan izinkan</string>
+    <string name="settingsBackupHeader">Cadangan &amp; Ekspor</string>
+    <string name="settingsExportBackupTitle">Ekspor Cadangan</string>
+    <string name="settingsExportBackupSummary">Simpan salinan semua permainan Anda</string>
+    <string name="settingsBackupNote">Jika pencadangan perangkat Android aktif, permainan Anda juga disimpan secara otomatis.</string>
+    <string name="exportBackupSaved">Cadangan disimpan</string>
+    <string name="exportFailed">Gagal mengekspor. Coba lagi.</string>
+    <string name="settingsExportSpreadsheetTitle">Ekspor untuk Spreadsheet (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">Untuk dilihat di aplikasi spreadsheet. Tidak dapat diimpor kembali ke Score Pad.</string>
+    <string name="exportSpreadsheetSaved">Ekspor spreadsheet disimpan</string>
+    <string name="settingsImportBackupTitle">Impor Cadangan</string>
+    <string name="settingsImportBackupSummary">Ganti atau tambah game Anda dari cadangan Score Pad (.db)</string>
+    <string name="importDialogTitle">Impor cadangan?</string>
+    <string name="importDialogMessage">Data Anda saat ini dicadangkan dulu, jadi Anda bisa membatalkan kedua opsi.\n\n<b>Ganti:</b> menghapus game dan pemain Anda, dan hanya memakai yang ada di cadangan.\n\n<b>Gabungkan:</b> menambahkan game dari cadangan ke game Anda, dan mencocokkan pemain berdasarkan nama. Game yang sudah Anda miliki tidak ditambahkan lagi.</string>
+    <string name="importReplace">Ganti</string>
+    <string name="importMerge">Gabungkan</string>
+    <string name="settingsUndoImportTitle">Batalkan impor terakhir</string>
+    <string name="settingsUndoImportSummary">Memulihkan data Anda dari sebelum impor pada %1$s</string>
+    <string name="undoImportDialogTitle">Batalkan impor?</string>
+    <string name="undoImportDialogMessage">Data Anda kembali seperti pada %1$s. Perubahan sejak itu akan hilang.</string>
+    <string name="undoImportConfirm">Batalkan</string>
+    <string name="importSucceeded">Cadangan diimpor</string>
+    <string name="importUndone">Impor dibatalkan</string>
+    <string name="importNotABackup">File ini bukan cadangan Score Pad</string>
+    <string name="importTooNew">Cadangan ini dari versi Score Pad yang lebih baru. Perbarui aplikasi untuk mengimpornya.</string>
+    <string name="importFailed">Tidak dapat mengimpor cadangan</string>
 </resources>

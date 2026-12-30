@@ -7,6 +7,8 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
@@ -23,6 +25,7 @@ import com.seakernel.android.scoreapp.data.Score
 import com.seakernel.android.scoreapp.databinding.HolderRoundAddBinding
 import com.seakernel.android.scoreapp.databinding.HolderScoreRowDataBinding
 import com.seakernel.android.scoreapp.databinding.HolderScoreRowHeaderBinding
+import com.seakernel.android.scoreapp.databinding.HolderScoreRowNoteBinding
 import com.seakernel.android.scoreapp.ui.BaseViewHolder
 import com.seakernel.android.scoreapp.ui.ConfettiHost
 import com.seakernel.android.scoreapp.utility.ScoreFormat
@@ -37,6 +40,10 @@ private typealias CalculatorKeyboardCallback = (scoreView: EditText?) -> Unit
  * Created by Calvin on 12/21/18.
  * Copyright © 2018 SeaKernel. All rights reserved.
  */
+/**
+ * @param showNotes whether the cells show each player's note for the round instead of their score. Rounds are only
+ * added from the scores, so the add round button is left out.
+ */
 class GameScoreAdapter(
     private val hasDealer: Boolean,
     private val useCalculator: Boolean,
@@ -45,6 +52,7 @@ class GameScoreAdapter(
     private val isGoalReached: Boolean = false,
     private val eventConsumer: Consumer<GameEvent>? = null,
     private val addRoundButtonOffset: () -> Float = { 0f },
+    private val showNotes: Boolean = false,
     private val showCalculatorKeyboardCallback: CalculatorKeyboardCallback
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -52,20 +60,23 @@ class GameScoreAdapter(
         setHasStableIds(true)
     }
 
-    override fun getItemCount(): Int = (rounds.count() * playerCount()) + 1 // add round button
+    override fun getItemCount(): Int = (rounds.count() * playerCount()) + if (showNotes) 0 else 1 // add round button
 
     override fun getItemId(position: Int): Long =
         if (isAddRoundPosition(position)) Long.MAX_VALUE else rounds[toRoundIndex(position)].scores[toScoreIndex(
             position
         )].id
 
-    override fun getItemViewType(position: Int): Int {
-        return if (isAddRoundPosition(position)) VIEW_TYPE_ROUND_ADD else VIEW_TYPE_SCORE
+    override fun getItemViewType(position: Int): Int = when {
+        isAddRoundPosition(position) -> VIEW_TYPE_ROUND_ADD
+        showNotes -> VIEW_TYPE_NOTE
+        else -> VIEW_TYPE_SCORE
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         return when (viewType) {
             VIEW_TYPE_SCORE -> ScoreViewHolder(parent, showCalculatorKeyboardCallback)
+            VIEW_TYPE_NOTE -> NoteViewHolder(parent)
             VIEW_TYPE_ROUND_ADD -> AddRoundViewHolder(parent)
             else -> throw InvalidParameterException("viewType ($viewType) is not supported in the ${GameScoreAdapter::class.java.name}")
         }
@@ -73,6 +84,17 @@ class GameScoreAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (getItemViewType(position)) {
+            VIEW_TYPE_NOTE -> {
+                val round = rounds[toRoundIndex(position)]
+                (holder as NoteViewHolder).bind(
+                    hasDealer,
+                    rounds,
+                    round,
+                    round.scores[toScoreIndex(position)],
+                    focusedScoreId,
+                    eventConsumer,
+                )
+            }
             VIEW_TYPE_SCORE -> {
                 val round = rounds[toRoundIndex(position)]
                 (holder as ScoreViewHolder).bind(
@@ -94,14 +116,15 @@ class GameScoreAdapter(
 
     override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
         super.onViewRecycled(holder)
-        if (holder is ScoreViewHolder) {
-            holder.onRecycled()
+        when (holder) {
+            is ScoreViewHolder -> holder.onRecycled()
+            is NoteViewHolder -> holder.onRecycled()
         }
     }
 
     // Helper functions
 
-    private fun isAddRoundPosition(position: Int) = position == itemCount - 1
+    private fun isAddRoundPosition(position: Int) = !showNotes && position == itemCount - 1
 
     private fun playerCount() = rounds.firstOrNull()?.scores?.size ?: 0
 
@@ -112,6 +135,7 @@ class GameScoreAdapter(
     companion object {
         private const val VIEW_TYPE_SCORE = 0
         private const val VIEW_TYPE_ROUND_ADD = 1
+        private const val VIEW_TYPE_NOTE = 2
 
         // Rows of score cells the recycled view pool keeps for reuse while scrolling
         private const val RECYCLED_ROWS = 3
@@ -122,15 +146,12 @@ class GameScoreAdapter(
          */
         fun sizeRecycledViewPool(pool: RecyclerView.RecycledViewPool, playerCount: Int) {
             pool.setMaxRecycledViews(VIEW_TYPE_SCORE, playerCount * RECYCLED_ROWS)
+            pool.setMaxRecycledViews(VIEW_TYPE_NOTE, playerCount * RECYCLED_ROWS)
         }
     }
 }
 
-class PlayersAdapter(
-    private val showNotes: Boolean,
-    private val players: List<Player>,
-    private val playerHolderClickedListener: PlayerViewHolder.PlayerHolderClickedListener
-) : RecyclerView.Adapter<PlayerViewHolder>() {
+class PlayersAdapter(private val players: List<Player>) : RecyclerView.Adapter<PlayerViewHolder>() {
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PlayerViewHolder =
         PlayerViewHolder(
             HolderScoreRowHeaderBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -141,7 +162,7 @@ class PlayersAdapter(
     }
 
     override fun onBindViewHolder(holder: PlayerViewHolder, position: Int) {
-        holder.bind(showNotes, players[position], playerHolderClickedListener)
+        holder.bind(players[position])
     }
 }
 
@@ -196,31 +217,9 @@ class TotalsAdapter(
 class PlayerViewHolder(private val binding: HolderScoreRowHeaderBinding) :
     RecyclerView.ViewHolder(binding.root) {
 
-    interface PlayerHolderClickedListener {
-        fun playerHolderClicked(player: Player)
-    }
-
-    fun bind(
-        showNotes: Boolean,
-        player: Player,
-        clickListener: PlayerHolderClickedListener,
-    ) {
+    /** Just the name: screen readers hear the totals row for everyone's total and who's leading */
+    fun bind(player: Player) {
         binding.playerNameHeader.text = player.name
-        binding.playerNameNoteIcon.setVisible(showNotes)
-
-        // Screen readers hear just the name here, the totals row reads everyone's total and who's leading
-        val context = itemView.context
-        ViewCompat.replaceAccessibilityAction(
-            itemView,
-            AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
-            context.getString(R.string.editNotes),
-            null,
-        )
-
-        // The Show Round Notes setting only shows the notes icon as a hint. Tapping a name opens the notes either
-        // way on purpose, so notes are always reachable, even in games that don't use them much.
-        itemView.setOnClickListener { clickListener.playerHolderClicked(player) }
-        itemView.setOnLongClickListener { clickListener.playerHolderClicked(player); true }
     }
 }
 
@@ -326,23 +325,7 @@ class ScoreViewHolder(
             if (isCurrentDealer) itemView.context.getString(R.string.dealerLabel) else null,
         )
 
-        if (hasDealer && score.player == round.dealer) {
-            if (isCurrentDealer) {
-                binding.playerBorder.setBackgroundResource(R.drawable.border_dealer)
-            } else {
-                binding.playerBorder.setBackgroundResource(R.drawable.border_dealer_past)
-            }
-        } else {
-            binding.playerBorder.setBackgroundResource(0)
-        }
-
-        // Make odd rows with a slight gray background to look a little better. By position, since saved round numbers
-        // keep gaps after rounds are deleted.
-        if (roundNumber % 2 == 1) {
-            itemView.setBackgroundColor(itemView.context.themeColor(R.attr.colorSurfaceContainer))
-        } else {
-            itemView.setBackgroundColor(itemView.context.themeColor(R.attr.colorSurface))
-        }
+        decorateCell(itemView, binding.playerBorder, hasDealer && score.player == round.dealer, isCurrentDealer, roundNumber)
 
         if (!binding.playerScore.hasFocus()) {
             // Leave the text alone while it's being edited
@@ -426,8 +409,9 @@ class ScoreViewHolder(
                 if (scoreId != _focusedScoreId) {
                     // Wait one frame, then double check if the cell still has focus
                     //  If a deleted round was focused, it will be  given to the first cell in the recycler view, when we should wait for the intended cell to be focused
+                    // The table may be gone by then too (see below), and its game no longer listens
                     binding.playerScore.post {
-                        if (binding.playerScore.hasFocus()) {
+                        if (binding.playerScore.isAttachedToWindow && binding.playerScore.hasFocus()) {
                             _eventConsumer?.accept(GameEvent.ScoreFocused(scoreId))
                         }
                     }
@@ -447,9 +431,12 @@ class ScoreViewHolder(
         // Handle Focus Persistence and Automatic Focus
         if (score.id == focusedScoreId) {
             if (!binding.playerScore.hasFocus()) {
+                // Leaving the game can take the table off the screen before this runs (it isn't recycled then, so it
+                // still has its score). A cell off the screen doesn't take focus.
                 binding.playerScore.post {
-                    if (_score?.id == _focusedScoreId && !binding.playerScore.hasFocus()) {
-                        binding.playerScore.requestFocus()
+                    val cell = binding.playerScore
+                    if (cell.isAttachedToWindow && _score?.id == _focusedScoreId && !cell.hasFocus()) {
+                        cell.requestFocus()
                     }
                 }
             }
@@ -507,10 +494,10 @@ class ScoreViewHolder(
      * saved as 0, and showing the input in the error color makes the mistake easy to spot and fix.
      */
     private fun showSavedScore(score: Score) {
-        val input = score.input
-        hasInvalidInput = input != null && CalculatorUtils.eval(input) == null
-        if (input != null && hasInvalidInput) {
-            setScoreText(CalculatorUtils.toDisplayInput(input, itemView.context))
+        val invalidInput = score.invalidInput()
+        hasInvalidInput = invalidInput != null
+        if (invalidInput != null) {
+            setScoreText(CalculatorUtils.toDisplayInput(invalidInput, itemView.context))
             binding.playerScore.setTextColor(itemView.context.themeColor(R.attr.colorError))
         } else {
             setScoreText(formatScore(score.value))
@@ -588,4 +575,159 @@ class ScoreViewHolder(
         if (isSettingText || !binding.playerScore.hasFocus()) return
         updateScore(commit = false)
     }
+}
+
+/**
+ * A player's note for a round, typed right in the table while it shows notes. Each change is saved as it's typed, and
+ * the keyboard's Next moves on to the next note (Done on the last one), the same way as the scores.
+ */
+class NoteViewHolder(parent: ViewGroup) : BaseViewHolder<HolderScoreRowNoteBinding>(
+    HolderScoreRowNoteBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+), TextWatcher {
+
+    private var _eventConsumer: Consumer<GameEvent>? = null
+    private var _round: Round? = null
+    private var _score: Score? = null
+    private var _focusedScoreId: Long? = null
+
+    /** Text set by the app (instead of typed) isn't a new note */
+    private var isSettingText = false
+
+    // Read by screen readers after the note: who and which round it's for
+    private var accessibilityHint: String? = null
+
+    init {
+        val note = binding.playerNote
+        // Long notes wrap over a few lines, keeping the keyboard's Next key (a multi-line field gets Enter instead)
+        note.setHorizontallyScrolling(false)
+        note.maxLines = MAX_LINES
+        note.addTextChangedListener(this)
+        ViewCompat.setAccessibilityDelegate(note, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                accessibilityHint?.let { info.hintText = it }
+            }
+        })
+        // Next is left to the system, which moves focus on to the next note
+        note.setOnEditorActionListener { view, actionId, event ->
+            if (event != null) {
+                // A hardware keyboard's enter key, sent when it's pressed and again when it's released. On its own it
+                // moves focus down (from the last round, out of the table), so its release does what the keyboard's
+                // own key does instead (see ScoreViewHolder).
+                if (event.action == KeyEvent.ACTION_UP) view.onEditorAction(note.imeOptions and EditorInfo.IME_MASK_ACTION)
+                return@setOnEditorActionListener true
+            }
+            if (actionId != EditorInfo.IME_ACTION_DONE) return@setOnEditorActionListener false
+            view.clearFocus()
+            (view.context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
+                ?.hideSoftInputFromWindow(view.windowToken, 0)
+            true
+        }
+        note.setOnFocusChangeListener { _, hasFocus ->
+            val score = _score ?: return@setOnFocusChangeListener
+            if (hasFocus) {
+                note.setSelection(note.length())
+                // Once the focus has settled (see ScoreViewHolder)
+                note.post {
+                    if (note.isAttachedToWindow && note.hasFocus()) _eventConsumer?.accept(GameEvent.ScoreFocused(score.id))
+                }
+            } else {
+                _eventConsumer?.accept(GameEvent.ScoreFocusLost(score.id))
+            }
+        }
+    }
+
+    fun bind(
+        hasDealer: Boolean,
+        rounds: List<Round>,
+        round: Round,
+        score: Score,
+        focusedScoreId: Long?,
+        eventConsumer: Consumer<GameEvent>?,
+    ) {
+        _eventConsumer = eventConsumer
+        _round = round
+        _score = score
+        _focusedScoreId = focusedScoreId
+
+        val isCurrentDealer = hasDealer && score.player == round.dealer && rounds.last().id == round.id
+        val roundNumber = rounds.indexOfFirst { it.id == round.id } + 1
+        accessibilityHint = itemView.context.getString(R.string.noteCellHint, score.player.name, roundNumber)
+        decorateCell(itemView, binding.playerBorder, hasDealer && score.player == round.dealer, isCurrentDealer, roundNumber)
+
+        val note = binding.playerNote
+        note.hint = itemView.context.getString(R.string.noteHint, roundNumber)
+        val imeAction = if (score.id == rounds.last().scores.last().id) EditorInfo.IME_ACTION_DONE else EditorInfo.IME_ACTION_NEXT
+        if (note.imeOptions != imeAction) note.imeOptions = imeAction
+        // Leave the text alone while it's being edited
+        if (!note.hasFocus()) setNoteText(score.metadata)
+
+        // Keeps the focus on the same note as the table changes (see ScoreViewHolder)
+        if (score.id == focusedScoreId) {
+            if (!note.hasFocus()) {
+                note.post {
+                    if (note.isAttachedToWindow && _score?.id == _focusedScoreId && !note.hasFocus()) note.requestFocus()
+                }
+            }
+        } else if (focusedScoreId != null && note.hasFocus()) {
+            note.clearFocus()
+        }
+    }
+
+    fun onRecycled() {
+        if (binding.playerNote.hasFocus()) binding.playerNote.clearFocus()
+        _score = null
+        _round = null
+        _eventConsumer = null
+        _focusedScoreId = null
+    }
+
+    private fun setNoteText(text: CharSequence) {
+        isSettingText = true
+        binding.playerNote.setText(text)
+        isSettingText = false
+    }
+
+    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+
+    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+
+    override fun afterTextChanged(s: Editable?) {
+        // Only text typed into the focused note is a change to it
+        if (isSettingText || !binding.playerNote.hasFocus()) return
+        val roundId = _round?.id ?: return
+        val playerId = _score?.player?.id ?: return
+        _eventConsumer?.accept(GameEvent.UpdateNote(roundId, playerId, s?.toString().orEmpty()))
+    }
+
+    private companion object {
+        const val MAX_LINES = 3
+    }
+}
+
+/**
+ * The parts of a round's cell that are the same for its scores and its notes: the dealer's border, and every other
+ * row a slightly gray background to look a little better (by position, since saved round numbers keep gaps after
+ * rounds are deleted)
+ *
+ * @param roundNumber the round's position in the game, starting at 1
+ */
+internal fun decorateCell(cell: View, border: View, isDealer: Boolean, isCurrentDealer: Boolean, roundNumber: Int) {
+    border.setBackgroundResource(
+        when {
+            !isDealer -> 0
+            isCurrentDealer -> R.drawable.border_dealer
+            else -> R.drawable.border_dealer_past
+        }
+    )
+    decorateRow(cell, roundNumber)
+}
+
+/** What was typed for the score when it couldn't be calculated (e.g. dividing by zero), which saves it as 0 */
+internal fun Score.invalidInput(): String? = input?.takeIf { CalculatorUtils.eval(it) == null }
+
+/** Every other row a slightly gray background, see [decorateCell] */
+internal fun decorateRow(row: View, roundNumber: Int) {
+    val background = if (roundNumber % 2 == 1) R.attr.colorSurfaceContainer else R.attr.colorSurface
+    row.setBackgroundColor(row.context.themeColor(background))
 }

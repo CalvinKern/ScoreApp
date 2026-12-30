@@ -57,6 +57,31 @@
     <string name="settingsRateSummary">Leave a review on Google Play</string>
     <string name="settingsVersionTitle">Version</string>
     <string name="settingsVersionFormat" translatable="false">%1$s (%2$d)</string>
+    <string name="settingsBackupHeader">Backup &amp; Export</string>
+    <string name="settingsExportBackupTitle">Export Backup</string>
+    <string name="settingsExportBackupSummary">Save a copy of all your games</string>
+    <string name="settingsBackupNote">Android\'s device backup, if it\'s on, also saves your games automatically.</string>
+    <string name="exportBackupSaved">Backup saved</string>
+    <string name="exportFailed">Couldn\'t export. Try again.</string>
+    <string name="settingsExportSpreadsheetTitle">Export for Spreadsheets (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">To view in a spreadsheet app. Can\'t be imported back into Score Pad.</string>
+    <string name="exportSpreadsheetSaved">Spreadsheet export saved</string>
+    <string name="settingsImportBackupTitle">Import Backup</string>
+    <string name="settingsImportBackupSummary">Replace or add to your games from a Score Pad backup (.db)</string>
+    <string name="importDialogTitle">Import backup?</string>
+    <string name="importDialogMessage">Your current data is backed up first, so you can undo either option.\n\n<b>Replace:</b> Deletes your games and players, keeping only the backup\'s.\n\n<b>Merge:</b> Adds the backup\'s games to yours, matching players by name. Games you already have aren\'t added again.</string>
+    <string name="importReplace">Replace</string>
+    <string name="importMerge">Merge</string>
+    <string name="settingsUndoImportTitle">Undo last import</string>
+    <string name="settingsUndoImportSummary">Restores your data from before the import on %1$s</string>
+    <string name="undoImportDialogTitle">Undo import?</string>
+    <string name="undoImportDialogMessage">Your data goes back to how it was on %1$s. Changes since then are lost.</string>
+    <string name="undoImportConfirm">Undo</string>
+    <string name="importSucceeded">Backup imported</string>
+    <string name="importUndone">Import undone</string>
+    <string name="importNotABackup">This file isn\'t a Score Pad backup</string>
+    <string name="importTooNew">This backup is from a newer version of Score Pad. Update the app to import it.</string>
+    <string name="importFailed">Couldn\'t import the backup</string>
 
     <!--Create Game Screen-->
     <string name="gameCreateTitle">New Game</string>
@@ -70,7 +95,7 @@
     <string name="reversedScoringTitle">Reverse Scoring</string>
     <string name="reversedScoringDescription">The player with the lowest score wins, instead of having the highest score</string>
     <string name="showRoundNotesTitle">Show Round Notes</string>
-    <string name="showRoundNotesDescription">Tap a player\'s name to view and edit notes for each round</string>
+    <string name="showRoundNotesDescription">Adds a button to switch the table between scores and notes for each round</string>
     <string name="useCalculatorTitle">Calculator Keyboard</string>
     <string name="useCalculatorDescription">Use the custom calculator keyboard. Will use the system keyboard if not enabled.</string>
     <string name="maxScoreTitle">Target Score</string>
@@ -112,7 +137,13 @@
     <!-- Spoken by screen readers for a player's name at the top of the game, e.g. "Alice, total 12" -->
     <string name="playerTotalDescription">%1$s, total %2$s</string>
     <string name="leading">Leading</string>
-    <string name="editNotes">Edit notes</string>
+    <!-- Switch the score table between the scores and each round's notes -->
+    <string name="showNotes">Show Notes</string>
+    <string name="showScores">Show Scores</string>
+    <!-- Spoken by screen readers for a note cell, e.g. "Note for Alice, round 2" -->
+    <string name="noteCellHint">Note for %1$s, round %2$d</string>
+    <!-- Shown in an empty note, with its round, e.g. "Note #3" -->
+    <string name="noteHint">Note #%d</string>
     <string name="incomplete">Incomplete</string>
     <!-- Spoken by screen readers for calculator keys whose symbols don't read well -->
     <string name="calculatorNextDescription">Next</string>
@@ -133,11 +164,6 @@
     <string name="graphPlayerRoundsDescription">%1$s: %2$s</string>
     <!-- Spoken by screen readers for the podium, by score, e.g. "Podium, 3 Rounds. Alice, total 12. Bob, total 9" -->
     <string name="podiumDescription">Podium, %1$s. %2$s</string>
-
-    <!--Player Round Dialog-->
-    <string name="playerNotesTitle">Notes for %s</string>
-    <string name="playerRoundNumberFormat">Round %d:</string>
-    <string name="playerRoundNumberHint">Notes</string>
 
     <!--Player Standing Dialog-->
     <string name="playerStandingTitle">Player Standings</string>
@@ -175,9 +201,18 @@
     <string name="deleteSuccessful">Deleted %s</string>
     <string name="undo">Undo</string>
 
-    <!--Delete Round Dialog-->
+    <!--Delete Rounds, where the score table is read-only with a delete button for each round-->
     <string name="deleteRounds">Delete Rounds</string>
-    <string name="deleteRoundItem">Round %d</string>
+    <!-- Finishes deleting rounds, back to the game -->
+    <string name="doneDeletingRounds">Done</string>
+    <!-- Spoken by screen readers for a round's delete button, e.g. "Delete round 3" -->
+    <string name="deleteRoundDescription">Delete round %d</string>
+    <!-- Spoken by screen readers for a round's scores while deleting rounds, e.g. "Round 3: Alice 10, Bob 4" -->
+    <string name="deleteRoundScoresDescription">Round %1$d: %2$s</string>
+    <!-- One player's score in a round's scores above, e.g. "Alice 10" -->
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <!-- Shown once a round is deleted, with an undo, e.g. "Deleted round 3" -->
+    <string name="roundDeleted">Deleted round %d</string>
 
     <!--Calculator-->
     <!--TODO: Translate or reconfigure to allow for better calculator in different languages-->

@@ -286,6 +286,136 @@
                     />
             </LinearLayout>
 
+            <!-- Backup & export -->
+            <TextView
+                style="@style/AppTheme.SettingsSubheader"
+                android:text="@string/settingsBackupHeader"
+                />
+
+            <LinearLayout
+                android:id="@+id/exportBackupRow"
+                style="@style/AppTheme.SettingsRow"
+                >
+
+                <ImageView
+                    style="@style/AppTheme.SettingsRowIcon"
+                    android:src="@drawable/ic_save"
+                    tools:ignore="ContentDescription"
+                    />
+
+                <LinearLayout style="@style/AppTheme.SettingsRowText">
+
+                    <TextView
+                        style="@style/AppTheme.TextListHeadline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settingsExportBackupTitle"
+                        />
+
+                    <TextView
+                        style="@style/AppTheme.TextListSupporting"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settingsExportBackupSummary"
+                        />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/importBackupRow"
+                style="@style/AppTheme.SettingsRow"
+                >
+
+                <ImageView
+                    style="@style/AppTheme.SettingsRowIcon"
+                    android:src="@drawable/ic_upload_file"
+                    tools:ignore="ContentDescription"
+                    />
+
+                <LinearLayout style="@style/AppTheme.SettingsRowText">
+
+                    <TextView
+                        style="@style/AppTheme.TextListHeadline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settingsImportBackupTitle"
+                        />
+
+                    <TextView
+                        style="@style/AppTheme.TextListSupporting"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settingsImportBackupSummary"
+                        />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Only while there's a backup from before the last import -->
+            <LinearLayout
+                android:id="@+id/undoImportRow"
+                style="@style/AppTheme.SettingsRow"
+                android:visibility="gone"
+                >
+
+                <ImageView
+                    style="@style/AppTheme.SettingsRowIcon"
+                    android:src="@drawable/ic_history"
+                    tools:ignore="ContentDescription"
+                    />
+
+                <LinearLayout style="@style/AppTheme.SettingsRowText">
+
+                    <TextView
+                        style="@style/AppTheme.TextListHeadline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settingsUndoImportTitle"
+                        />
+
+                    <TextView
+                        android:id="@+id/undoImportSummary"
+                        style="@style/AppTheme.TextListSupporting"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/exportSpreadsheetsRow"
+                style="@style/AppTheme.SettingsRow"
+                >
+
+                <ImageView
+                    style="@style/AppTheme.SettingsRowIcon"
+                    android:src="@drawable/ic_table_chart"
+                    tools:ignore="ContentDescription"
+                    />
+
+                <LinearLayout style="@style/AppTheme.SettingsRowText">
+
+                    <TextView
+                        style="@style/AppTheme.TextListHeadline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settingsExportSpreadsheetTitle"
+                        />
+
+                    <TextView
+                        style="@style/AppTheme.TextListSupporting"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settingsExportSpreadsheetSummary"
+                        />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Android's own backup needs nothing from the user, unlike the exports above -->
+            <TextView
+                style="@style/AppTheme.SettingsFootnote"
+                android:text="@string/settingsBackupNote"
+                />
+
             <!-- About -->
             <TextView
                 style="@style/AppTheme.SettingsSubheader"

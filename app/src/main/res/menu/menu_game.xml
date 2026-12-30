@@ -11,6 +11,15 @@
         app:iconTint="?attr/colorOnSurfaceVariant"
         />
 
+    <!-- Its title and icon tint follow the table, and Show Round Notes puts it on the toolbar (see GameFragment) -->
+    <item
+        android:id="@+id/actionNotes"
+        android:title="@string/showNotes"
+        app:showAsAction="never"
+        android:icon="@drawable/ic_edit_note"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        />
+
     <item
         android:id="@+id/actionGraph"
         android:title="@string/actionGraph"
@@ -24,6 +33,16 @@
         android:title="@string/actionEdit"
         app:showAsAction="never"
         android:icon="@drawable/ic_settings"
+        app:iconTint="?attr/colorOnSurfaceVariant"
+        />
+
+    <!-- The only action while deleting rounds, and hidden otherwise (see GameFragment) -->
+    <item
+        android:id="@+id/actionDoneDeletingRounds"
+        android:title="@string/doneDeletingRounds"
+        android:visible="false"
+        app:showAsAction="always"
+        android:icon="@drawable/ic_check"
         app:iconTint="?attr/colorOnSurfaceVariant"
         />
 

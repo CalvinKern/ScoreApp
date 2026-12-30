@@ -50,8 +50,6 @@
         <item>棕色</item>
         <item>灰色</item>
     </string-array>
-    <string name="playerNotesTitle">%s的注释</string>
-    <string name="playerRoundNumberHint">笔记</string>
     <plurals name="playersHolder">
         <item quantity="other">%d人</item>
     </plurals>
@@ -59,11 +57,10 @@
         <item quantity="other">%d轮</item>
     </plurals>
     <string name="lastPlayedLabel">上次游玩：</string>
-    <string name="playerRoundNumberFormat">第%d回合</string>
     <string name="reversedScoringDescription">得分最低的玩家获胜，而不是得分最高的</string>
     <string name="reversedScoringTitle">反向计分</string>
     <string name="scoreHint">得分了</string>
-    <string name="showRoundNotesDescription">点击玩家的姓名以查看和编辑每一回合的备忘</string>
+    <string name="showRoundNotesDescription">添加一个按钮，在得分和每一回合的笔记之间切换表格</string>
     <string name="showRoundNotesTitle">显示回合笔记</string>
     <string name="playerStanding">#%d</string>
     <string name="playerStandingTitle">球员站立</string>
@@ -101,7 +98,11 @@
     <string name="settingsVersionTitle">版本</string>
     <string name="undo">撤消</string>
     <string name="deleteRounds">删除回合</string>
-    <string name="deleteRoundItem">第 %d 轮</string>
+    <string name="doneDeletingRounds">完成</string>
+    <string name="deleteRoundDescription">删除第 %d 轮</string>
+    <string name="deleteRoundScoresDescription">第 %1$d 轮：%2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">已删除第 %d 轮</string>
     <string name="incomplete">不完整</string>
     <string name="maxScoreTitle">目标分数</string>
     <string name="maxScoreDescription">达到该分数后结束游戏</string>
@@ -122,7 +123,10 @@
     <string name="scoreCellHint">%1$s，第 %2$d 轮</string>
     <string name="playerTotalDescription">%1$s，总分 %2$s</string>
     <string name="leading">领先</string>
-    <string name="editNotes">编辑笔记</string>
+    <string name="showNotes">显示笔记</string>
+    <string name="showScores">显示得分</string>
+    <string name="noteCellHint">%1$s的笔记，第 %2$d 轮</string>
+    <string name="noteHint">笔记 #%d</string>
     <string name="calculatorNextDescription">下一个</string>
     <string name="calculatorMultiplyDescription">乘</string>
     <string name="calculatorDivideDescription">除</string>
@@ -140,4 +144,29 @@
     <string name="usageDataConsentMessage">发送使用情况统计信息和崩溃报告以帮助改进应用？这些数据由 Google Firebase 收集。我们绝不会分享姓名和分数。</string>
     <string name="usageDataConsentAllow">允许</string>
     <string name="usageDataConsentDeny">不允许</string>
+    <string name="settingsBackupHeader">备份和导出</string>
+    <string name="settingsExportBackupTitle">导出备份</string>
+    <string name="settingsExportBackupSummary">保存所有游戏的副本</string>
+    <string name="settingsBackupNote">如果开启了 Android 设备备份，游戏也会自动备份。</string>
+    <string name="exportBackupSaved">备份已保存</string>
+    <string name="exportFailed">导出失败，请重试。</string>
+    <string name="settingsExportSpreadsheetTitle">导出为电子表格 (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">用于在电子表格应用中查看，无法导入回 Score Pad。</string>
+    <string name="exportSpreadsheetSaved">电子表格导出已保存</string>
+    <string name="settingsImportBackupTitle">导入备份</string>
+    <string name="settingsImportBackupSummary">用 Score Pad 备份 (.db) 替换或添加游戏</string>
+    <string name="importDialogTitle">导入备份？</string>
+    <string name="importDialogMessage">当前数据会先备份，因此两个选项都可以撤消。\n\n<b>替换：</b>删除你的游戏和玩家，只保留备份中的内容。\n\n<b>合并：</b>将备份中的游戏添加到你的游戏中，并按名字匹配玩家。已有的游戏不会重复添加。</string>
+    <string name="importReplace">替换</string>
+    <string name="importMerge">合并</string>
+    <string name="settingsUndoImportTitle">撤消上次导入</string>
+    <string name="settingsUndoImportSummary">恢复 %1$s 导入前的数据</string>
+    <string name="undoImportDialogTitle">撤消导入？</string>
+    <string name="undoImportDialogMessage">你的数据将恢复到 %1$s 时的状态，之后的更改将丢失。</string>
+    <string name="undoImportConfirm">撤消</string>
+    <string name="importSucceeded">已导入备份</string>
+    <string name="importUndone">已撤消导入</string>
+    <string name="importNotABackup">此文件不是 Score Pad 备份</string>
+    <string name="importTooNew">此备份来自较新版本的 Score Pad。请更新应用后再导入。</string>
+    <string name="importFailed">无法导入备份</string>
 </resources>

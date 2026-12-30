@@ -6,12 +6,13 @@ Feature: Settings
     Given I am on the game list
     When I tap the Settings icon
     Then the title is "Settings"
-    And I see "Games", "Appearance", "Privacy", and "About"
+    And I see "Games", "Appearance", "Privacy", "Backup & Export", and "About"
     And I see "Load Previous Settings"
     And I see "Calculator Keyboard"
     And I see "True Black"
     And I see "Share Usage Data"
     And I see "Send Crash Reports"
+    And I see "Export Backup" and "Export for Spreadsheets (CSV)"
     And I see "Changelog", "Rate App", and "Version"
 
   Scenario: The version matches the installed build

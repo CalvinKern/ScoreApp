@@ -30,6 +30,20 @@ interface GamePlayerJoinDao {
     )
     fun getPlayersForGame(gameId: Long): List<PlayerEntity>
 
+    /** The seats of the game's deleted (archived) players, which [getPlayersForGame] leaves out, in seat order */
+    @Query(
+        """
+        SELECT ${GamePlayerJoin.TABLE_NAME}.*
+        FROM ${GamePlayerJoin.TABLE_NAME}
+        INNER JOIN ${PlayerEntity.TABLE_NAME}
+        ON ${PlayerEntity.COLUMN_ID}=${GamePlayerJoin.COLUMN_PLAYER_ID}
+        WHERE ${GamePlayerJoin.COLUMN_GAME_ID}=:gameId
+        AND ${PlayerEntity.COLUMN_ARCHIVED}=1
+        ORDER BY ${GamePlayerJoin.COLUMN_PLAYER_POSITION}
+    """
+    )
+    fun getDeletedPlayersSeats(gameId: Long): List<GamePlayerJoin>
+
     @Query(
         """
         SELECT ${GameEntity.ALL_COLUMNS}

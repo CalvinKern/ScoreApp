@@ -52,9 +52,6 @@
         <item>Marrón</item>
         <item>Gris</item>
     </string-array>
-    <string name="playerNotesTitle">Notas para %s</string>
-    <string name="playerRoundNumberFormat">Ronda %d:</string>
-    <string name="playerRoundNumberHint">Notas</string>
     <plurals name="playersHolder">
         <item quantity="one">%d jugador</item>
         <item quantity="many">%d jugadores</item>
@@ -69,7 +66,7 @@
     <string name="reversedScoringTitle">Puntuación inversa</string>
     <string name="reversedScoringDescription">El jugador con el puntaje más bajo gana, en lugar de tener el puntaje más alto</string>
     <string name="scoreHint">Puntuación</string>
-    <string name="showRoundNotesDescription">Toque el nombre de un jugador para ver y editar notas para cada ronda</string>
+    <string name="showRoundNotesDescription">Añade un botón para cambiar la tabla entre las puntuaciones y las notas de cada ronda</string>
     <string name="showRoundNotesTitle">Mostrar notas redondas</string>
     <string name="copiedUrl">URL copiado</string>
     <string name="storeToReview">Abra la tienda de aplicaciones para dejar una reseña</string>
@@ -107,7 +104,11 @@
     <string name="useCalculatorDescription">Utilice el teclado de la calculadora personalizado. Utilizará el teclado del sistema si no está habilitado.</string>
     <string name="undo">Deshacer</string>
     <string name="deleteRounds">Eliminar rondas</string>
-    <string name="deleteRoundItem">Ronda %d</string>
+    <string name="doneDeletingRounds">Listo</string>
+    <string name="deleteRoundDescription">Eliminar ronda %d</string>
+    <string name="deleteRoundScoresDescription">Ronda %1$d: %2$s</string>
+    <string name="playerScoreDescription">%1$s %2$s</string>
+    <string name="roundDeleted">Ronda %d eliminada</string>
     <string name="incomplete">Incompleta</string>
     <string name="maxScoreTitle">Puntuación objetivo</string>
     <string name="maxScoreDescription">Terminar la partida al alcanzar la puntuación</string>
@@ -128,7 +129,10 @@
     <string name="scoreCellHint">%1$s, ronda %2$d</string>
     <string name="playerTotalDescription">%1$s, total %2$s</string>
     <string name="leading">En cabeza</string>
-    <string name="editNotes">Editar notas</string>
+    <string name="showNotes">Mostrar notas</string>
+    <string name="showScores">Mostrar puntuaciones</string>
+    <string name="noteCellHint">Nota de %1$s, ronda %2$d</string>
+    <string name="noteHint">Nota n.º %d</string>
     <string name="calculatorNextDescription">Siguiente</string>
     <string name="calculatorMultiplyDescription">Multiplicar</string>
     <string name="calculatorDivideDescription">Dividir</string>
@@ -146,4 +150,29 @@
     <string name="usageDataConsentMessage">¿Enviar estadísticas de uso e informes de fallos para ayudar a mejorar la aplicación? Los recopila Google Firebase. Los nombres y las puntuaciones nunca se comparten.</string>
     <string name="usageDataConsentAllow">Permitir</string>
     <string name="usageDataConsentDeny">No permitir</string>
+    <string name="settingsBackupHeader">Copia de seguridad y exportación</string>
+    <string name="settingsExportBackupTitle">Exportar copia de seguridad</string>
+    <string name="settingsExportBackupSummary">Guardar una copia de todos los juegos</string>
+    <string name="settingsBackupNote">Si la copia de seguridad del dispositivo Android está activada, también guarda los juegos automáticamente.</string>
+    <string name="exportBackupSaved">Copia de seguridad guardada</string>
+    <string name="exportFailed">No se pudo exportar. Inténtalo de nuevo.</string>
+    <string name="settingsExportSpreadsheetTitle">Exportar para hojas de cálculo (CSV)</string>
+    <string name="settingsExportSpreadsheetSummary">Para ver en una hoja de cálculo. No se puede volver a importar en Score Pad.</string>
+    <string name="exportSpreadsheetSaved">Exportación para hojas de cálculo guardada</string>
+    <string name="settingsImportBackupTitle">Importar copia de seguridad</string>
+    <string name="settingsImportBackupSummary">Reemplaza o añade partidas desde una copia de seguridad de Score Pad (.db)</string>
+    <string name="importDialogTitle">¿Importar copia de seguridad?</string>
+    <string name="importDialogMessage">Tus datos actuales se guardan primero, así que puedes deshacer cualquiera de las dos opciones.\n\n<b>Reemplazar:</b> borra tus partidas y jugadores, y deja solo los de la copia.\n\n<b>Combinar:</b> añade las partidas de la copia a las tuyas y relaciona a los jugadores por su nombre. Las partidas que ya tienes no se vuelven a añadir.</string>
+    <string name="importReplace">Reemplazar</string>
+    <string name="importMerge">Combinar</string>
+    <string name="settingsUndoImportTitle">Deshacer la última importación</string>
+    <string name="settingsUndoImportSummary">Restaura tus datos de antes de la importación del %1$s</string>
+    <string name="undoImportDialogTitle">¿Deshacer la importación?</string>
+    <string name="undoImportDialogMessage">Tus datos vuelven a como estaban el %1$s. Se pierden los cambios posteriores.</string>
+    <string name="undoImportConfirm">Deshacer</string>
+    <string name="importSucceeded">Copia de seguridad importada</string>
+    <string name="importUndone">Importación deshecha</string>
+    <string name="importNotABackup">Este archivo no es una copia de seguridad de Score Pad</string>
+    <string name="importTooNew">Esta copia es de una versión más nueva de Score Pad. Actualiza la app para importarla.</string>
+    <string name="importFailed">No se pudo importar la copia de seguridad</string>
 </resources>

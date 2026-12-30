@@ -26,8 +26,8 @@ class NewGameSetupTest {
         useCalculator = false,
     )
 
-    /** What the settings are compared on, everything a new game keeps except when it was last played */
-    private fun GameSettings.kept() = copy(lastPlayed = settings.lastPlayed)
+    /** What the settings are compared on, everything a new game keeps except when it was created and last played */
+    private fun GameSettings.kept() = copy(created = settings.created, lastPlayed = settings.lastPlayed)
 
     @Test
     fun keepsPlayersBySeat() {

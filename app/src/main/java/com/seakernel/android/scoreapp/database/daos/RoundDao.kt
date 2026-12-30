@@ -1,7 +1,6 @@
 package com.seakernel.android.scoreapp.database.daos
 
 import androidx.room.Dao
-import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -16,9 +15,6 @@ import com.seakernel.android.scoreapp.database.entities.ScoreEntity
  */
 @Dao
 interface RoundDao {
-    @Query("SELECT ${ScoreEntity.QUALIFIED_COLUMNS} FROM ${ScoreEntity.TABLE_NAME} INNER JOIN ${RoundEntity.TABLE_NAME} as ROUND_ ON ROUND_.${RoundEntity.COLUMN_ID}=${ScoreEntity.TABLE_NAME}.${ScoreEntity.COLUMN_ROUND_ID} WHERE ROUND_.${RoundEntity.COLUMN_GAME_ID}=:gameId AND ${ScoreEntity.COLUMN_PLAYER_ID}=:playerId ORDER BY ${RoundEntity.COLUMN_ROUND_NUMBER} DESC, ROUND_.${RoundEntity.COLUMN_ID} DESC")
-    fun getNotesForPlayer(playerId: Long, gameId: Long): List<ScoreNoteEntity>
-
     @Insert
     fun insertAll(rounds: Array<RoundEntity>): LongArray
 
@@ -27,9 +23,6 @@ interface RoundDao {
 
     @Query("SELECT * FROM ${RoundEntity.TABLE_NAME} WHERE ${RoundEntity.COLUMN_ID} = :id")
     fun getRound(id: Long): RoundEntity
-
-    @Query("SELECT ${RoundEntity.COLUMN_ID} FROM ${RoundEntity.TABLE_NAME} WHERE ${RoundEntity.COLUMN_GAME_ID} = :gameId ORDER BY ${RoundEntity.COLUMN_ROUND_NUMBER}, ${RoundEntity.COLUMN_ID}")
-    fun getRoundIds(gameId: Long): List<Long>
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
     fun update(round: RoundEntity)
@@ -74,10 +67,4 @@ interface RoundDao {
 
     @Query("DELETE FROM ${RoundEntity.TABLE_NAME} WHERE ${RoundEntity.COLUMN_ID} IN (:ids)")
     fun deleteRoundsById(ids: LongArray)
-
-    class ScoreNoteEntity {
-        @Embedded
-        lateinit var score: ScoreEntity
-    }
-
 }

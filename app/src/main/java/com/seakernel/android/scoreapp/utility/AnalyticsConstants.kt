@@ -20,8 +20,10 @@ object AnalyticsConstants {
         const val SHOW_CHANGELOG = "show_changelog"
         const val SHOW_RATING_DIALOG = "show_rating"
         const val SHOW_PLAYER_STANDING_DIALOG = "show_player_standing"
-        const val SHOW_ROUND_NOTES_DIALOG = "show_round_notes"
-        const val SHOW_ROUND_DELETE_DIALOG = "delete_round_dialog"
+        const val SHOW_ROUND_NOTES = "show_round_notes" // The score table switched to the notes
+        const val SHOW_DELETE_ROUNDS = "show_delete_rounds" // The score table switched to deleting rounds
+        const val ROUND_DELETED = "round_deleted"
+        const val ROUND_DELETE_UNDONE = "round_delete_undone"
         const val TOGGLE_GAME_SETTING = "game_setting_changed"
         const val TOGGLE_DYNAMIC_COLOR = "dynamic_color_changed"
         const val TOGGLE_TRUE_BLACK = "true_black_changed"
@@ -29,6 +31,14 @@ object AnalyticsConstants {
         const val TOGGLE_CALCULATOR_DEFAULT = "calculator_default_changed"
         const val GAME_SETTINGS_AUTO_LOADED = "game_settings_auto_loaded"
         const val NEW_GAME_CLICKED = "new_game_clicked"
+        // A file was picked to export to, and the export finished. Never with the file name or any data.
+        const val DATA_EXPORT_STARTED = "data_export_started"
+        const val DATA_EXPORT_SUCCEEDED = "data_export_succeeded"
+        const val DATA_EXPORT_FAILED = "data_export_failed"
+        // A backup was imported (or the last import undone). Only the mode and, on failure, why: never the file.
+        const val DATA_IMPORT_STARTED = "data_import_started"
+        const val DATA_IMPORT_SUCCEEDED = "data_import_succeeded"
+        const val DATA_IMPORT_FAILED = "data_import_failed"
     }
 
 
@@ -37,6 +47,9 @@ object AnalyticsConstants {
         const val ITEM_NAME = FirebaseAnalytics.Param.ITEM_NAME
         const val MESSAGE = FirebaseAnalytics.Param.CONTENT
         const val ENABLED = "enabled"
+        const val EXPORT_TYPE = "export_type" // Which export: backup or spreadsheets (see DataExport)
+        const val IMPORT_MODE = "import_mode" // replace, merge, or undo
+        const val IMPORT_FAILURE = "import_failure" // not_a_backup, too_new, or error
     }
 
     sealed class ScreenName(val value: String) {
